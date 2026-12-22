@@ -28,7 +28,8 @@ credentials*
 *.wav
 *.mp3
 *.blend1
-assets/mixamo/
+assets/mixamo/*
+!assets/mixamo/biblioteca.json
 public/mixamo/
 assets/pelo/
 # previews JPG sheets (≤2 MB) sí se suben

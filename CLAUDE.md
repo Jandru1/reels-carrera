@@ -66,12 +66,14 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 3 completada — prueba B2 v3 aprobada: `out/prueba_B2_v3.mp4` (carrera continua, balón siempre visible,
-  viñeta en frame 134 = **impacto real**, transición perfil→frontal suave 10 frames).
-  Catálogo Mixamo renderizado: `out/catalogo_animaciones.mp4` (68 animaciones, 2s c/u, nombres en pantalla).
-  Biblioteca JSON: `assets/mixamo/biblioteca.json` + función reutilizable `loadMixamoLibrary()` + `MixamoActor.apply()`.
-- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
-- **Siguiente**: Fase 4 — voz narrador, música tensión, efectos (chute, red, quienos, golpes).
+- **Fase**: 3 en revisión — catálogo Mixamo corregido: `out/catalogo_animaciones.mp4` (67 animaciones × 2 s = 134 s;
+  fuera `Ch38_nonPBR` por ser personaje, no animación). FBX copiados a `public/mixamo/`; `biblioteca.json` sí se versiona.
+  `mixamoLib` normaliza prefijos `mixamorig5`→`mixamorig`, centra el root motion y pone el muñeco de cara a cámara.
+  Previews: `previews/catalogo_animaciones_preview.mp4` (2,5 MB) y `previews/catalogo_animaciones_sheet.jpg` (2700×3360, 0,80 MB).
+  Verificado: 67/67 con movimiento, sin errores ni frames negros. **Listo para revisar (no aprobado)**.
+- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`, `out/prueba_B2_v3.mp4`.
+- **Siguiente**: revisar catálogo; después Fase 4 — voz narrador, música tensión, efectos (chute, red, quienos, golpes).
+- **Push pendiente**: commit local hecho; `git push` a origin/main devuelve HTTP 401 (autenticación). Falta renovar credenciales.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md.
 
 ## Biblia del proyecto

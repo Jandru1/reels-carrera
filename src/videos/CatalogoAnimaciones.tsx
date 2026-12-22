@@ -1,7 +1,7 @@
 // Catálogo de animaciones Mixamo aplicadas al muñeco V4
 // Muestra cada animación ~2s con su nombre encima
-import React, { useEffect, useRef, useState, useMemo, useCallback } from "react";
-import { AbsoluteFill, useCurrentFrame, staticFile, Img, continueRender, delayRender } from "remotion";
+import React, { useEffect, useLayoutEffect, useRef, useState, useMemo, useCallback } from "react";
+import { AbsoluteFill, useCurrentFrame, continueRender, delayRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -14,6 +14,7 @@ const FRAMES_PER_ANIM = SECS_PER_ANIM * FPS;
 const TOTAL_ANIMS = bibliotecaData.length;
 const TOTAL_FRAMES = TOTAL_ANIMS * FRAMES_PER_ANIM;
 
+const YOFF = -0.040; // suela en suelo (mismo que mixamoLib)
 const CAM = { fov: 42, near: 0.1, far: 900, position: [0, 1.2, -5] as [number, number, number] };
 const GL = { antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 };
 
@@ -37,9 +38,10 @@ const Label: React.FC<{ text: string }> = ({ text }) => (
   <AbsoluteFill
     style={{
       display: "flex",
-      justifyContent: "center",
-      alignItems: "flex-start",
+      justifyContent: "flex-start",
+      alignItems: "center",
       paddingTop: 80,
+      textAlign: "center",
       fontFamily: "monospace",
       fontSize: 36,
       color: "#fff",
@@ -50,6 +52,16 @@ const Label: React.FC<{ text: string }> = ({ text }) => (
     {text}
   </AbsoluteFill>
 );
+
+// Encuadre: mirar al centro del cuerpo del muñeco (y≈0.85) en vez de al suelo
+const CameraAim: React.FC = () => {
+  const { camera } = useThree();
+  useLayoutEffect(() => {
+    camera.lookAt(0, 0.85, 0);
+    camera.updateProjectionMatrix();
+  }, [camera]);
+  return null;
+};
 
 const Ready: React.FC<{ onReady: () => void }> = ({ onReady }) => {
   const done = useRef(false);
@@ -91,6 +103,7 @@ export const CatalogoAnimaciones: React.FC = () => {
         <ThreeCanvas width={1080} height={1920} camera={CAM} gl={GL}>
           <Ground />
           <Lights />
+          <CameraAim />
           <ActorView actor={world.actor} clipName={clipName} localFrame={localFrame} entry={entry} />
           <Ready onReady={release} />
         </ThreeCanvas>
@@ -139,14 +152,14 @@ type ActorViewProps = {
 };
 
 const ActorView: React.FC<ActorViewProps> = ({ actor, clipName, localFrame, entry }) => {
-  const frame = useCurrentFrame();
   const { scene } = useThree();
   useMemo(() => { scene.fog = new THREE.Fog(0x1a1a2e, 10, 50); }, [scene]);
 
-  actor.apply(frame, clipName, {
+  actor.apply(localFrame, clipName, {
     startFrame: 0,
-    containerPos: (f) => new THREE.Vector3(0, YOFF, 0),
-    containerRot: () => new THREE.Euler(0, 0, 0),
+    containerPos: () => new THREE.Vector3(0, YOFF, 0),
+    containerRot: () => new THREE.Euler(0, Math.PI, 0), // de cara a la cámara
+    center: true,
     gaze: { x: 0, y: -0.003 },
     expr: entry.nombre.includes("lamentarse") ? "triste" : entry.nombre.includes("celebrar") ? "celebracion" : "alegre",
   });

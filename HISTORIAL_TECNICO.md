@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-22 – Catálogo Mixamo corregido (listo para revisar, no aprobado)
+
+- **Causa del 404**: `Ch38_nonPBR.fbx` era un personaje (duración 0,033 s), no una animación, y no estaba en `public/mixamo/`. Se eliminó de `biblioteca.json` (68→67). Revisados los 67 FBX con `FBXLoader`: todos tienen 1 clip real >0,3 s y sus duraciones coinciden con la biblioteca. Todos copiados a `public/mixamo/` (ignorado en git). `.gitignore`: `assets/mixamo/*` + `!assets/mixamo/biblioteca.json` (FBX siguen excluidos).
+- **Animación que no se aplicaba**: 64 FBX usan prefijo de huesos `mixamorig5` y 3 usan `mixamorig` (incluido el esqueleto de referencia `correr_1.fbx`). `mixamoLib` ahora normaliza los nombres de pista al prefijo del esqueleto de referencia (y `clean()` admite dígitos), el catálogo usa el tiempo local (`localFrame`), `center:true` cancela el desplazamiento horizontal del root motion, rotación π para ver el muñeco de cara, cámara apuntando a y=0,85 y etiqueta arriba centrada.
+- **Render**: `out/catalogo_animaciones.mp4` (1080×1920, 30 fps, 4020 f = 134 s). Preview `previews/catalogo_animaciones_preview.mp4` (540×960, 2,48 MB) y hoja `previews/catalogo_animaciones_sheet.jpg` (2700×3360, 1 f/0,5 s, 0,80 MB; 268 muestras, relleno azul #1a1a2e). Muestreo desfasado 7 f (0,23 s) para captar el pico de clips cortos (p. ej. `pateo_lugar_2`, `portero_desplazamiento_izquierda`).
+- **Verificación**: 6 hojas de diagnóstico revisadas visualmente: 67/67 con cambio de pose visible, sin texto de error ni frames negros; diff medio de movimiento entre muestras mín 1,5 / mediana 14,5. Incluye en el commit la viñeta corregida de B2 v3 (`public/prueba_B3D/05_vineta_chute_comic.png`) y sus previews pendientes. Claves revisadas: solo patrones/referencias a `~/.fcc/.env`, sin claves reales. **Push fallido:** `git push` devuelve HTTP 401 (credenciales); commit local creado, pendiente de subir.
+
+---
+
 ## 2026-12-22 – Fase 3: correcciones prueba B2 → `out/prueba_B2_v3.mp4` + Catálogo Mixamo
 
 - **Biblioteca Mixamo** (`assets/mixamo/biblioteca.json`, 68 entradas): nombre, archivo, duración, `enBucle` (correr, trotar, quieto, sentado, aplaudir, hablar, regatear, portero_quieto), `tipo`, descripción, desplazamiento.

@@ -10,7 +10,7 @@ import bibliotecaData from "../../assets/mixamo/biblioteca.json";
 
 export type BiblioEntry = typeof bibliotecaData[0];
 
-const clean = (n: string) => n.replace(/^mixamorig[:_]?/i, "");
+const clean = (n: string) => n.replace(/^mixamorig\d*[:_]?/i, "");
 const UP = new THREE.Vector3(0, 1, 0);
 const FWD = new THREE.Vector3(0, 0, 1);
 const K_SCALE = 0.95;
@@ -153,6 +153,7 @@ export class MixamoActor {
     containerRot?: (f: number) => THREE.Euler;   // rotación del contenedor
     gaze?: Gaze;               // mirada opcional
     expr?: "triste" | "concentrado" | "alegre" | "celebracion";
+    center?: boolean;          // cancelar desplazamiento horizontal del root motion (catálogo)
   }) {
     if (!this.visible) return;
 
@@ -165,6 +166,13 @@ export class MixamoActor {
 
     c.updateMatrixWorld(true);
     const v = this.pelvisJoint.getWorldPosition(new THREE.Vector3());
+    if (opts.center) {
+      // mantener la pelvis centrada aunque el clip tenga root motion
+      c.position.x -= v.x;
+      c.position.z -= v.z;
+      c.updateMatrixWorld(true);
+      v.set(0, v.y, 0);
+    }
     this.shadow.x = v.x; this.shadow.z = v.z;
   }
 }
@@ -185,12 +193,28 @@ export const loadMixamoLibrary = async () => {
       const refEntry = loaded.find(l => l.file === "correr_1.fbx") || loaded[0];
       const refSkeleton = refEntry.group;
 
-      // Extraer clips de todos
+      // Prefijo de huesos del esqueleto de referencia (p.ej. "mixamorig" vs "mixamorig5")
+      let refPrefix = "";
+      refSkeleton.traverse((o) => {
+        if (!refPrefix && (o as THREE.Bone).isBone) {
+          const m = o.name.match(/^mixamorig\d*[:_]?/i);
+          if (m) refPrefix = m[0];
+        }
+      });
+
+      // Extraer clips de todos y normalizar nombres de pista al esqueleto de referencia
       const clips = new Map<string, THREE.AnimationClip>();
       for (const { file, group } of loaded) {
         const entry = bibliotecaData.find(e => e.archivo === file);
-        if (entry && group.animations.length > 0) {
-          clips.set(entry.nombre, group.animations[0]);
+        const raw = group.animations.find(a => a.tracks.length > 0 && a.duration > 0);
+        if (entry && raw) {
+          const tracks = raw.tracks.map((tr) => {
+            const [node, ...rest] = tr.name.split(".");
+            const t = tr.clone();
+            t.name = refPrefix + clean(node) + "." + rest.join(".");
+            return t;
+          });
+          clips.set(entry.nombre, new THREE.AnimationClip(raw.name, raw.duration, tracks));
         }
       }
 

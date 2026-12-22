@@ -1,0 +1,765 @@
+[
+  {
+    "nombre": "aplaudir",
+    "archivo": "aplaudir.fbx",
+    "duracion": 1.167,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "cabecear_1",
+    "archivo": "cabecear_1.fbx",
+    "duracion": 1.9,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Remate de cabeza",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "cabecear_2",
+    "archivo": "cabecear_2.fbx",
+    "duracion": 4.167,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Remate de cabeza",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "caer_tijera",
+    "archivo": "caer_tijera.fbx",
+    "duracion": 2.767,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Caída / entrada / recuperación",
+    "desplazamiento": {
+      "x": 17.63,
+      "z": -22.58,
+      "dist": 28.65
+    }
+  },
+  {
+    "nombre": "caido_suelo",
+    "archivo": "caido_suelo.fbx",
+    "duracion": 1.3,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Caída / entrada / recuperación",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "caminar",
+    "archivo": "caminar.fbx",
+    "duracion": 1.033,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "celebrar_1",
+    "archivo": "celebrar_1.fbx",
+    "duracion": 4.5,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Celebración de gol",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "celebrar_2_vitorea",
+    "archivo": "celebrar_2_vitorea.fbx",
+    "duracion": 2.9,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Celebración de gol",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "celebrar_3_giro",
+    "archivo": "celebrar_3_giro.fbx",
+    "duracion": 1.267,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Celebración de gol",
+    "desplazamiento": {
+      "x": 0,
+      "z": 338.37,
+      "dist": 338.37
+    }
+  },
+  {
+    "nombre": "chutar_derecha",
+    "archivo": "chutar_derecha.fbx",
+    "duracion": 1.333,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": {
+      "x": 0.01,
+      "z": 284.63,
+      "dist": 284.63
+    }
+  },
+  {
+    "nombre": "chutar_en_carrera",
+    "archivo": "chutar_en_carrera.fbx",
+    "duracion": 1.267,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": {
+      "x": 0.08,
+      "z": 274.06,
+      "dist": 274.06
+    }
+  },
+  {
+    "nombre": "chutar_izquierda",
+    "archivo": "chutar_izquierda.fbx",
+    "duracion": 1.3,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": {
+      "x": 0,
+      "z": 279.33,
+      "dist": 279.33
+    }
+  },
+  {
+    "nombre": "correr_1",
+    "archivo": "correr_1.fbx",
+    "duracion": 0.633,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "correr_2_alta_calidad",
+    "archivo": "correr_2_alta_calidad.fbx",
+    "duracion": 0.767,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "correr_atras",
+    "archivo": "correr_atras.fbx",
+    "duracion": 0.633,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": {
+      "x": 0,
+      "z": -179.81,
+      "dist": 179.81
+    }
+  },
+  {
+    "nombre": "correr_giro_180",
+    "archivo": "correr_giro_180.fbx",
+    "duracion": 0.667,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Reacción emocional",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "desplazamiento_lateral_derecha",
+    "archivo": "desplazamiento_lateral_derecha.fbx",
+    "duracion": 0.7,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "",
+    "desplazamiento": {
+      "x": 188.78,
+      "z": 0,
+      "dist": 188.78
+    }
+  },
+  {
+    "nombre": "desplazamiento_lateral_izquierda",
+    "archivo": "desplazamiento_lateral_izquierda.fbx",
+    "duracion": 0.733,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "",
+    "desplazamiento": {
+      "x": -157.6,
+      "z": 0.39,
+      "dist": 157.6
+    }
+  },
+  {
+    "nombre": "entrada_lugar",
+    "archivo": "entrada_lugar.fbx",
+    "duracion": 2.3,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Caída / entrada / recuperación",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "hablar_1",
+    "archivo": "hablar_1.fbx",
+    "duracion": 5.167,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "hablar_2",
+    "archivo": "hablar_2.fbx",
+    "duracion": 3.967,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "lamentarse",
+    "archivo": "lamentarse.fbx",
+    "duracion": 4.2,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Reacción emocional",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "levantarse",
+    "archivo": "levantarse.fbx",
+    "duracion": 1.667,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Caída / entrada / recuperación",
+    "desplazamiento": {
+      "x": -83.27,
+      "z": -4.87,
+      "dist": 83.41
+    }
+  },
+  {
+    "nombre": "pateo_hacia_arriba",
+    "archivo": "pateo_hacia_arriba.fbx",
+    "duracion": 1.333,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": {
+      "x": -5.17,
+      "z": -7.17,
+      "dist": 8.84
+    }
+  },
+  {
+    "nombre": "pateo_lugar_1",
+    "archivo": "pateo_lugar_1.fbx",
+    "duracion": 0.567,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "pateo_lugar_2",
+    "archivo": "pateo_lugar_2.fbx",
+    "duracion": 0.5,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "penalti",
+    "archivo": "penalti.fbx",
+    "duracion": 1.5,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": {
+      "x": -72.21,
+      "z": 269.52,
+      "dist": 279.02
+    }
+  },
+  {
+    "nombre": "portero_atrapar_1",
+    "archivo": "portero_atrapar_1.fbx",
+    "duracion": 2.1,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: atrapar 1",
+    "desplazamiento": {
+      "x": -70.16,
+      "z": 84.04,
+      "dist": 109.48
+    }
+  },
+  {
+    "nombre": "portero_atrapar_2",
+    "archivo": "portero_atrapar_2.fbx",
+    "duracion": 0.967,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: atrapar 2",
+    "desplazamiento": {
+      "x": -31.34,
+      "z": 41.02,
+      "dist": 51.62
+    }
+  },
+  {
+    "nombre": "portero_atrapar_3",
+    "archivo": "portero_atrapar_3.fbx",
+    "duracion": 2.7,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: atrapar 3",
+    "desplazamiento": {
+      "x": 67.19,
+      "z": 380.77,
+      "dist": 386.65
+    }
+  },
+  {
+    "nombre": "portero_atrapar_4",
+    "archivo": "portero_atrapar_4.fbx",
+    "duracion": 2.733,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: atrapar 4",
+    "desplazamiento": {
+      "x": -4.31,
+      "z": 50.57,
+      "dist": 50.75
+    }
+  },
+  {
+    "nombre": "portero_bloqueo_1",
+    "archivo": "portero_bloqueo_1.fbx",
+    "duracion": 2.633,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: bloqueo 1",
+    "desplazamiento": {
+      "x": 22.99,
+      "z": 61.64,
+      "dist": 65.79
+    }
+  },
+  {
+    "nombre": "portero_bloqueo_2",
+    "archivo": "portero_bloqueo_2.fbx",
+    "duracion": 2.467,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: bloqueo 2",
+    "desplazamiento": {
+      "x": -36.3,
+      "z": 43.33,
+      "dist": 56.52
+    }
+  },
+  {
+    "nombre": "portero_bloqueo_3",
+    "archivo": "portero_bloqueo_3.fbx",
+    "duracion": 3.4,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: bloqueo 3",
+    "desplazamiento": {
+      "x": 76.06,
+      "z": 20.73,
+      "dist": 78.83
+    }
+  },
+  {
+    "nombre": "portero_colocar_balon_1",
+    "archivo": "portero_colocar_balon_1.fbx",
+    "duracion": 3.433,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: colocar balon 1",
+    "desplazamiento": {
+      "x": -2.27,
+      "z": 111.15,
+      "dist": 111.17
+    }
+  },
+  {
+    "nombre": "portero_colocar_balon_2",
+    "archivo": "portero_colocar_balon_2.fbx",
+    "duracion": 7.967,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: colocar balon 2",
+    "desplazamiento": {
+      "x": 7.23,
+      "z": 306.4,
+      "dist": 306.49
+    }
+  },
+  {
+    "nombre": "portero_desplazamiento_derecha",
+    "archivo": "portero_desplazamiento_derecha.fbx",
+    "duracion": 0.533,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: desplazamiento derecha",
+    "desplazamiento": {
+      "x": 112.48,
+      "z": 0,
+      "dist": 112.48
+    }
+  },
+  {
+    "nombre": "portero_desplazamiento_izquierda",
+    "archivo": "portero_desplazamiento_izquierda.fbx",
+    "duracion": 0.5,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: desplazamiento izquierda",
+    "desplazamiento": {
+      "x": -140.37,
+      "z": 0,
+      "dist": 140.37
+    }
+  },
+  {
+    "nombre": "portero_estirada_derecha",
+    "archivo": "portero_estirada_derecha.fbx",
+    "duracion": 3.4,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: estirada derecha",
+    "desplazamiento": {
+      "x": 202.27,
+      "z": 168.69,
+      "dist": 263.38
+    }
+  },
+  {
+    "nombre": "portero_estirada_izquierda",
+    "archivo": "portero_estirada_izquierda.fbx",
+    "duracion": 3.233,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: estirada izquierda",
+    "desplazamiento": {
+      "x": -251.5,
+      "z": 95.02,
+      "dist": 268.86
+    }
+  },
+  {
+    "nombre": "portero_fallo",
+    "archivo": "portero_fallo.fbx",
+    "duracion": 2.867,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: fallo",
+    "desplazamiento": {
+      "x": -47.56,
+      "z": 52.83,
+      "dist": 71.09
+    }
+  },
+  {
+    "nombre": "portero_indicar_1",
+    "archivo": "portero_indicar_1.fbx",
+    "duracion": 7.167,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: indicar 1",
+    "desplazamiento": {
+      "x": 1.09,
+      "z": 166.9,
+      "dist": 166.9
+    }
+  },
+  {
+    "nombre": "portero_indicar_2",
+    "archivo": "portero_indicar_2.fbx",
+    "duracion": 7.667,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: indicar 2",
+    "desplazamiento": {
+      "x": 12.44,
+      "z": -87.45,
+      "dist": 88.33
+    }
+  },
+  {
+    "nombre": "portero_lanzamiento_mano",
+    "archivo": "portero_lanzamiento_mano.fbx",
+    "duracion": 2.833,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: lanzamiento mano",
+    "desplazamiento": {
+      "x": 2.76,
+      "z": 352.28,
+      "dist": 352.29
+    }
+  },
+  {
+    "nombre": "portero_pase",
+    "archivo": "portero_pase.fbx",
+    "duracion": 3.133,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: pase",
+    "desplazamiento": {
+      "x": 11.88,
+      "z": 73.15,
+      "dist": 74.11
+    }
+  },
+  {
+    "nombre": "portero_quieto_1",
+    "archivo": "portero_quieto_1.fbx",
+    "duracion": 4.6,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción de portero: quieto 1",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "portero_quieto_2",
+    "archivo": "portero_quieto_2.fbx",
+    "duracion": 3.233,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción de portero: quieto 2",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "portero_recoger_suelo",
+    "archivo": "portero_recoger_suelo.fbx",
+    "duracion": 2.433,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: recoger suelo",
+    "desplazamiento": {
+      "x": -44.91,
+      "z": 358.02,
+      "dist": 360.82
+    }
+  },
+  {
+    "nombre": "portero_saque_pie",
+    "archivo": "portero_saque_pie.fbx",
+    "duracion": 3.9,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Acción de portero: saque pie",
+    "desplazamiento": {
+      "x": -20.84,
+      "z": 310.23,
+      "dist": 310.93
+    }
+  },
+  {
+    "nombre": "quieto_ofensivo",
+    "archivo": "quieto_ofensivo.fbx",
+    "duracion": 10.233,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Pose estática en bucle",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "regatear_1",
+    "archivo": "regatear_1.fbx",
+    "duracion": 3.267,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "regatear_2",
+    "archivo": "regatear_2.fbx",
+    "duracion": 2.133,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "regatear_3",
+    "archivo": "regatear_3.fbx",
+    "duracion": 2.3,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "regatear_4",
+    "archivo": "regatear_4.fbx",
+    "duracion": 1.833,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "regatear_espejo",
+    "archivo": "regatear_espejo.fbx",
+    "duracion": 3.267,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción cíclica repetitiva",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "rodar_pateando",
+    "archivo": "rodar_pateando.fbx",
+    "duracion": 2.267,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": {
+      "x": 8.45,
+      "z": -44.73,
+      "dist": 45.52
+    }
+  },
+  {
+    "nombre": "rodilla_balon_1",
+    "archivo": "rodilla_balon_1.fbx",
+    "duracion": 0.9,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Control con rodilla",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "rodilla_balon_2",
+    "archivo": "rodilla_balon_2.fbx",
+    "duracion": 0.6,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Control con rodilla",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "saque_banda",
+    "archivo": "saque_banda.fbx",
+    "duracion": 2.767,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Recepción / saque de banda",
+    "desplazamiento": {
+      "x": -37.36,
+      "z": 293.07,
+      "dist": 295.44
+    }
+  },
+  {
+    "nombre": "sentado",
+    "archivo": "sentado.fbx",
+    "duracion": 0.767,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Pose estática en bucle",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "trotar_adelante",
+    "archivo": "trotar_adelante.fbx",
+    "duracion": 0.833,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": {
+      "x": 0,
+      "z": 193.06,
+      "dist": 193.06
+    }
+  },
+  {
+    "nombre": "trotar_atras",
+    "archivo": "trotar_atras.fbx",
+    "duracion": 0.8,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": {
+      "x": 0,
+      "z": -170.6,
+      "dist": 170.6
+    }
+  },
+  {
+    "nombre": "trotar_diagonal_adelante",
+    "archivo": "trotar_diagonal_adelante.fbx",
+    "duracion": 0.8,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": {
+      "x": -146.4,
+      "z": 146.49,
+      "dist": 207.1
+    }
+  },
+  {
+    "nombre": "trotar_diagonal_atras",
+    "archivo": "trotar_diagonal_atras.fbx",
+    "duracion": 0.833,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": {
+      "x": 133.99,
+      "z": -136.19,
+      "dist": 191.05
+    }
+  },
+  {
+    "nombre": "trotar_diagonal_derecha",
+    "archivo": "trotar_diagonal_derecha.fbx",
+    "duracion": 0.833,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": {
+      "x": 144.93,
+      "z": 143.1,
+      "dist": 203.67
+    }
+  },
+  {
+    "nombre": "trotar_diagonal_izquierda_atras",
+    "archivo": "trotar_diagonal_izquierda_atras.fbx",
+    "duracion": 0.733,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento continuo",
+    "desplazamiento": {
+      "x": -107.5,
+      "z": -105.63,
+      "dist": 150.72
+    }
+  },
+  {
+    "nombre": "vaselina",
+    "archivo": "vaselina.fbx",
+    "duracion": 1.667,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Chute a portería",
+    "desplazamiento": {
+      "x": 0,
+      "z": 470.37,
+      "dist": 470.37
+    }
+  }
+]
