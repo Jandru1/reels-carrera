@@ -1,0 +1,37 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "duration": 2.6,
+ "focal_length": 1400.0,
+ "base_zoom": 1.0,
+ "vignette": 0.1,
+ "output_name": "p3_dolly_zoom.mp4",
+ "crf": 16,
+ "preset": "medium",
+ "camera": {
+  "preset": "dolly_zoom",
+  "amp_x": 44,
+  "amp_y": 14,
+  "dolly_z": 45,
+  "yaw_deg": -1.2,
+  "pitch_deg": 0.4,
+  "dolly_zoom_lock_z": 1000
+ },
+ "fx": {
+  "type": "none",
+  "count": 0,
+  "seed": 42
+ },
+ "layers": [
+  {
+   "file": "L1.png",
+   "z": 2400,
+   "blur_sigma": 1.0
+  },
+  {
+   "file": "L2.png",
+   "z": 1000
+  }
+ ]
+}

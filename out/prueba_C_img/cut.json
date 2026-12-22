@@ -1,0 +1,96 @@
+{
+ "04_pose_corriendo": [
+  {
+   "file": "04_pose_corriendo.png",
+   "frac": 0.9984,
+   "bbox": [
+    156,
+    396,
+    1332,
+    2402
+   ],
+   "size": [
+    1176,
+    2006
+   ]
+  }
+ ],
+ "05_pose_chutando": [
+  {
+   "file": "05_pose_chutando.png",
+   "frac": 0.9191,
+   "bbox": [
+    60,
+    468,
+    1418,
+    2290
+   ],
+   "size": [
+    1358,
+    1822
+   ]
+  },
+  {
+   "file": "05_pose_chutando_comp1.png",
+   "frac": 0.0793,
+   "bbox": [
+    1184,
+    1341,
+    1474,
+    1628
+   ],
+   "size": [
+    290,
+    287
+   ]
+  }
+ ],
+ "06_pose_ojeador1": [
+  {
+   "file": "06_pose_ojeador1.png",
+   "frac": 0.9992,
+   "bbox": [
+    399,
+    285,
+    1156,
+    2572
+   ],
+   "size": [
+    757,
+    2287
+   ]
+  }
+ ],
+ "07_pose_ojeador2_senala": [
+  {
+   "file": "07_pose_ojeador2_senala.png",
+   "frac": 0.9989,
+   "bbox": [
+    124,
+    284,
+    1220,
+    2570
+   ],
+   "size": [
+    1096,
+    2286
+   ]
+  }
+ ],
+ "08_pose_ojeador2_neutro": [
+  {
+   "file": "08_pose_ojeador2_neutro.png",
+   "frac": 0.9982,
+   "bbox": [
+    420,
+    284,
+    1178,
+    2604
+   ],
+   "size": [
+    758,
+    2320
+   ]
+  }
+ ]
+}

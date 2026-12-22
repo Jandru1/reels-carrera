@@ -1,0 +1,209 @@
+{
+  "name": "Leo Marín",
+  "description": "Protagonista de 17 años, delantero del CD Atlético Riberas. Complexión atlética y delgada, 1.78m, piel mediterránea, pelo corto castaño despeinado, ojos marrones. Look juvenil y deportivo: camiseta deportiva azul con emblema, vaqueros y zapatillas deportivas blancas.",
+  "version": "1.0",
+  "macro": {
+    "gender": 0.0,
+    "age": 0.47,
+    "height": 0.72,
+    "weight": 0.3,
+    "muscle": 0.74,
+    "proportions": 0.55,
+    "cupsize": 0.0,
+    "firmness": 0.5,
+    "race": {
+      "caucasian": 0.7,
+      "asian": 0.0,
+      "african": 0.3
+    }
+  },
+  "skin": {
+    "material_file": "young_caucasian_male/young_caucasian_male.mhmat",
+    "skin_type": "GAMEENGINE",
+    "material_instances": false,
+    "color": [
+      0.72,
+      0.52,
+      0.4,
+      1.0
+    ]
+  },
+  "eyes": {
+    "asset": "high-poly/high-poly.mhclo",
+    "material_type": "PROCEDURAL_EYES",
+    "iris_color": [
+      0.35,
+      0.22,
+      0.15,
+      1.0
+    ],
+    "pupil_size": 0.45,
+    "texture_material": "materials/brown.mhmat"
+  },
+  "eyebrows": {
+    "asset": "eyebrow001/eyebrow001.mhclo",
+    "color": [
+      0.5,
+      0.36,
+      0.28,
+      1.0
+    ]
+  },
+  "eyelashes": {
+    "asset": "eyelashes01/eyelashes01.mhclo"
+  },
+  "hair": {
+    "asset": "short02/short02.mhclo",
+    "color": [
+      0.5,
+      0.34,
+      0.24,
+      1.0
+    ]
+  },
+  "teeth": {
+    "asset": "teeth_base/teeth_base.mhclo"
+  },
+  "tongue": {
+    "asset": "tongue01/tongue01.mhclo"
+  },
+  "clothes": [
+    {
+      "slot": "full",
+      "asset": "male_casualsuit04/male_casualsuit04.mhclo"
+    },
+    {
+      "slot": "feet",
+      "asset": "shoes05/shoes05.mhclo"
+    }
+  ],
+  "rig": {
+    "type": "mixamo",
+    "import_weights": true
+  },
+  "pose": {
+    "type": "t_pose",
+    "adjustments": {
+      "head_turn": 0.0,
+      "spine_bend": 0.0,
+      "arm_angle": 0.0
+    }
+  },
+  "render": {
+    "engine": "EEVEE",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "samples": 128,
+    "camera_angles": [
+      {
+        "name": "frente",
+        "location": [
+          0,
+          -3.1,
+          0.95
+        ],
+        "rotation": [
+          1.45,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0.92
+        ]
+      },
+      {
+        "name": "perfil",
+        "location": [
+          -3.1,
+          0,
+          0.95
+        ],
+        "rotation": [
+          1.45,
+          0,
+          1.57
+        ],
+        "target": [
+          0,
+          0,
+          0.92
+        ]
+      },
+      {
+        "name": "tres_cuartos",
+        "location": [
+          -2.2,
+          -2.2,
+          0.95
+        ],
+        "rotation": [
+          1.35,
+          0,
+          0.785
+        ],
+        "target": [
+          0,
+          0,
+          0.92
+        ]
+      }
+    ],
+    "lighting": {
+      "type": "three_point",
+      "key_light": {
+        "location": [
+          2.2,
+          -1.8,
+          2.5
+        ],
+        "energy": 85,
+        "color": [
+          1.0,
+          0.95,
+          0.88
+        ],
+        "size": 1.6
+      },
+      "fill_light": {
+        "location": [
+          -2.2,
+          -1.6,
+          1.6
+        ],
+        "energy": 10,
+        "color": [
+          0.75,
+          0.86,
+          1.0
+        ],
+        "size": 2.5
+      },
+      "rim_light": {
+        "location": [
+          -0.6,
+          2.2,
+          2.3
+        ],
+        "energy": 70,
+        "color": [
+          1.0,
+          0.9,
+          0.8
+        ],
+        "size": 1.2
+      },
+      "ambient_light": {
+        "color": [
+          0.1,
+          0.13,
+          0.22
+        ],
+        "energy": 5
+      }
+    }
+  }
+}

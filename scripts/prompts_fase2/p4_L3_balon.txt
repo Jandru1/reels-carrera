@@ -1,0 +1,3 @@
+CAPA DE OBJETO sobre fondo verde croma. Usa la imagen adjunta como original.
+
+De la imagen adjunta dibuja SOLO el balón de fútbol clásico de pentágonos blancos y negros que vuela a la derecha del jugador, EXACTAMENTE igual que en la imagen: mismo tamaño, mismos pentágonos, mismo contorno de tinta y misma luz cálida. Consérvalo en la MISMA posición y el MISMO tamaño que ocupa en la imagen original dentro del lienzo vertical 9:16 (a media altura, en el lado derecho). NO incluyas las líneas de velocidad, ni el polvo, ni la estela. Sustituye TODO lo demás (el campo, el jugador, la portería, las casas, el cielo) por un fondo VERDE CROMA puro y uniforme (#00FF00), plano y liso, sin degradados, sin texturas. No lo amplíes ni lo muevas. Borde limpio y nítido. SIN texto.

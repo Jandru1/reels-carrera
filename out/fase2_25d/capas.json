@@ -1,0 +1,172 @@
+{
+ "p1": {
+  "L1": {
+   "raw": "p1_L1_fondo",
+   "kind": "fondo"
+  },
+  "L2": {
+   "raw": "p1_L2_chico",
+   "kind": "croma",
+   "score": 0.9925,
+   "scale": 1.0,
+   "x": 88,
+   "y": 222,
+   "w": 1442,
+   "h": 2498,
+   "bbox_croma": [
+    88,
+    222,
+    1530,
+    2720
+   ],
+   "desplazamiento_nativo": [
+    0,
+    0
+   ]
+  }
+ },
+ "p2": {
+  "L1": {
+   "raw": "p2_L1_fondo",
+   "kind": "fondo"
+  },
+  "L2": {
+   "raw": "p2_L2_jugador",
+   "kind": "croma",
+   "score": 0.9911,
+   "scale": 1.0,
+   "x": 276,
+   "y": 1196,
+   "w": 642,
+   "h": 1250,
+   "bbox_croma": [
+    276,
+    1196,
+    918,
+    2446
+   ],
+   "desplazamiento_nativo": [
+    0,
+    0
+   ]
+  },
+  "L3": {
+   "raw": "p2_L3_balon",
+   "kind": "croma",
+   "score": 0.9934,
+   "scale": 1.0,
+   "x": 742,
+   "y": 2025,
+   "w": 174,
+   "h": 203,
+   "bbox_croma": [
+    742,
+    2025,
+    916,
+    2228
+   ],
+   "desplazamiento_nativo": [
+    0,
+    0
+   ]
+  }
+ },
+ "p3": {
+  "L1": {
+   "raw": "p3_L1_fondo",
+   "kind": "fondo"
+  },
+  "L2": {
+   "raw": "p3_L2_ojeadores",
+   "kind": "croma",
+   "score": 0.9942,
+   "scale": 1.0,
+   "x": 47,
+   "y": 724,
+   "w": 1434,
+   "h": 1671,
+   "bbox_croma": [
+    47,
+    724,
+    1481,
+    2395
+   ],
+   "desplazamiento_nativo": [
+    0,
+    0
+   ]
+  }
+ },
+ "p4": {
+  "L1": {
+   "raw": "p4_L1_fondo",
+   "kind": "fondo"
+  },
+  "L2": {
+   "raw": "p4_L2_jugador",
+   "kind": "croma",
+   "score": 0.9925,
+   "scale": 1.0,
+   "x": 37,
+   "y": 690,
+   "w": 1148,
+   "h": 1518,
+   "bbox_croma": [
+    37,
+    690,
+    1185,
+    2208
+   ],
+   "desplazamiento_nativo": [
+    0,
+    0
+   ]
+  },
+  "L3": {
+   "raw": "p4_L3_balon",
+   "kind": "croma",
+   "score": 0.9873,
+   "scale": 1.0,
+   "x": 1199,
+   "y": 1538,
+   "w": 234,
+   "h": 237,
+   "bbox_croma": [
+    1199,
+    1538,
+    1433,
+    1775
+   ],
+   "desplazamiento_nativo": [
+    0,
+    0
+   ]
+  }
+ },
+ "p5": {
+  "L1": {
+   "raw": "p5_L1_fondo",
+   "kind": "fondo"
+  },
+  "L2": {
+   "raw": "p5_L2_balon",
+   "kind": "croma",
+   "score": 0.9016,
+   "scale": 1.0,
+   "x": 976,
+   "y": 1204,
+   "w": 164,
+   "h": 169,
+   "bbox_croma": [
+    976,
+    1204,
+    1140,
+    1373
+   ],
+   "desplazamiento_nativo": [
+    0,
+    0
+   ]
+  }
+ }
+}

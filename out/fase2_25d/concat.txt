@@ -1,0 +1,5 @@
+file '/Users/jandru/Documents/reels-carrera/out/fase2_25d/tasks/p1/output/p1_figure8_loop.mp4'
+file '/Users/jandru/Documents/reels-carrera/out/fase2_25d/tasks/p2/output/p2_push_in.mp4'
+file '/Users/jandru/Documents/reels-carrera/out/fase2_25d/tasks/p3/output/p3_dolly_zoom.mp4'
+file '/Users/jandru/Documents/reels-carrera/out/fase2_25d/tasks/p4/output/p4_dolly_zoom.mp4'
+file '/Users/jandru/Documents/reels-carrera/out/fase2_25d/tasks/p5/output/p5_push_in_balon.mp4'

@@ -1,0 +1,50 @@
+# dependencias y entornos locales (se reinstalan con npm install / uv)
+node_modules/
+.venv-img/
+.venv*/
+venv/
+pycache/
+tmp_remotion/
+
+# metadatos de macOS
+.DS_Store
+**/.DS_Store
+
+# claves y secretos (nunca subir)
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+credentials*
+*secret*
+*token*
+
+# archivos pesados y no redistribuibles
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.blend1
+assets/mixamo/
+public/mixamo/
+assets/pelo/
+# *.blend  # Comentado: los .blend de assets/personajes/ SÍ se incluyen (son nuestros personajes)
+
+# fotogramas intermedios de render y pruebas (pesados y regenerables con scripts/ y las composiciones)
+out/frames_A/
+out/sim_test/
+out/prueba_C_mc_stills/
+out/prueba_B_stills/
+out/fase2_25d/raw/
+out/prueba_C_motioncomic.mp4
+out/sim_final.mp4
+out/prueba_B_stills/sheet.png
+out/prueba_B_stills/sheet_video.png
+out/prueba_C_mc_stills/*.png
+out/fase2_25d/tasks/*/layers/L1.png
+
+# límites de GitHub
+# Los FBX de Mixamo (~52 MB c/u) NO se suben (assets/mixamo/ y public/mixamo/ están excluidos)
+# Ningún archivo >20 MB debe entrar en el repo

@@ -1,0 +1,358 @@
+[
+ {
+  "file": "hoja_novela_grafica.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [],
+  "usage": {
+   "prompt_tokens": 386,
+   "completion_tokens": 2414,
+   "total_tokens": 2800,
+   "cost": 0.056484,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.056484,
+    "upstream_inference_prompt_cost": 0.000579,
+    "upstream_inference_completions_cost": 0.055905
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 734,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "02_fondo_campo.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1398,
+   "completion_tokens": 2157,
+   "total_tokens": 3555,
+   "cost": 0.0560745,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0560745,
+    "upstream_inference_prompt_cost": 0.002097,
+    "upstream_inference_completions_cost": 0.0539775
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 477,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "03_fondo_grada.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1352,
+   "completion_tokens": 2256,
+   "total_tokens": 3608,
+   "cost": 0.056748,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.056748,
+    "upstream_inference_prompt_cost": 0.002028,
+    "upstream_inference_completions_cost": 0.05472
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 576,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "04_pose_corriendo.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1410,
+   "completion_tokens": 2174,
+   "total_tokens": 3584,
+   "cost": 0.05622,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.05622,
+    "upstream_inference_prompt_cost": 0.002115,
+    "upstream_inference_completions_cost": 0.054105
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 494,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "05_pose_chutando.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1418,
+   "completion_tokens": 2144,
+   "total_tokens": 3562,
+   "cost": 0.056007,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.056007,
+    "upstream_inference_prompt_cost": 0.002127,
+    "upstream_inference_completions_cost": 0.05388
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 464,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "06_pose_ojeador1.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1411,
+   "completion_tokens": 2138,
+   "total_tokens": 3549,
+   "cost": 0.0559515,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0559515,
+    "upstream_inference_prompt_cost": 0.0021165,
+    "upstream_inference_completions_cost": 0.053835
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 458,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "07_pose_ojeador2_senala.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1411,
+   "completion_tokens": 2196,
+   "total_tokens": 3607,
+   "cost": 0.0563865,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0563865,
+    "upstream_inference_prompt_cost": 0.0021165,
+    "upstream_inference_completions_cost": 0.05427
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 516,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "03b_fondo_grada.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [],
+  "usage": {
+   "prompt_tokens": 232,
+   "completion_tokens": 2142,
+   "total_tokens": 2374,
+   "cost": 0.054213,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.054213,
+    "upstream_inference_prompt_cost": 0.000348,
+    "upstream_inference_completions_cost": 0.053865
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 462,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "08_pose_ojeador2_neutro.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1406,
+   "completion_tokens": 2219,
+   "total_tokens": 3625,
+   "cost": 0.0565515,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0565515,
+    "upstream_inference_prompt_cost": 0.002109,
+    "upstream_inference_completions_cost": 0.0544425
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 539,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "09_vineta_regate.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1444,
+   "completion_tokens": 2252,
+   "total_tokens": 3696,
+   "cost": 0.056856,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.056856,
+    "upstream_inference_prompt_cost": 0.002166,
+    "upstream_inference_completions_cost": 0.05469
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 572,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "10_vineta_chute.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1396,
+   "completion_tokens": 2332,
+   "total_tokens": 3728,
+   "cost": 0.057384,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.057384,
+    "upstream_inference_prompt_cost": 0.002094,
+    "upstream_inference_completions_cost": 0.05529
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 652,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "file": "11_closeup_cara.png",
+  "model": "google/gemini-nano-banana-3",
+  "refs": [
+   "hoja_novela_grafica.png"
+  ],
+  "usage": {
+   "prompt_tokens": 1390,
+   "completion_tokens": 2137,
+   "total_tokens": 3527,
+   "cost": 0.0559125,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0559125,
+    "upstream_inference_prompt_cost": 0.002085,
+    "upstream_inference_completions_cost": 0.0538275
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 457,
+    "image_tokens": 1680,
+    "audio_tokens": 0
+   }
+  }
+ }
+]

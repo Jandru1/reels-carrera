@@ -1,0 +1,34 @@
+{
+  "name": "reels-carrera",
+  "version": "1.0.0",
+  "description": "Reel Modo Carrera - Leo Marín",
+  "main": "index.js",
+  "scripts": {
+    "start": "remotion studio",
+    "build": "remotion render CareerModeReel out/prueba.mp4",
+    "still": "remotion still CareerModeReel out/frame.png --frame=0",
+    "still:mid": "remotion still CareerModeReel out/frame_mid.png --frame=225",
+    "still:end": "remotion still CareerModeReel out/frame_end.png --frame=449",
+    "gif": "remotion render CareerModeReel out/prueba.gif --codec=gif",
+    "compositions": "remotion compositions"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/player": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "@types/three": "^0.187.0",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  }
+}
