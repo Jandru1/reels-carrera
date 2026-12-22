@@ -89,7 +89,16 @@ const ballPts: BallState[] = [];
       const hop = 0.04 * (1 - p) * (1 - p) * Math.abs(Math.sin(2 * Math.PI * p));
       ballPts.push({ x: bx, y: BALL_R + hop, z: P0.z + 0.02 * Math.sin(Math.PI * p), rz: roll });
     } else if (f <= KICK_F) {
+      // fase de chute: el balón está en el punto de chute hasta el impacto
       ballPts.push({ x: KICK.x, y: BALL_R, z: KICK.z, rz: roll });
+    } else if (f < SHOT.PANEL) {
+      // después del impacto hasta la viñeta: el balón vuela pero se ve en cámara
+      // mantener el balón visible en la cámara frontal (un poco más alto y centrado)
+      const t = (f - KICK_F) / FPS;
+      const bx = KICK.x + vx * t;
+      const by = BALL_R + vy0 * t - 4.9 * t * t;
+      const bz = KICK.z + vz * t;
+      ballPts.push({ x: bx, y: Math.max(by, BALL_R + 0.15), z: bz, rz: -(vx * t) / BALL_R * 0.3 });
     } else if (f < ENTRY_F) {
       const t = (f - KICK_F) / FPS;
       ballPts.push({ x: KICK.x + vx * t, y: BALL_R + vy0 * t - 4.9 * t * t, z: KICK.z + vz * t, rz: -(vx * t) / BALL_R * 0.3 });
@@ -116,7 +125,7 @@ export const NET_RIPPLE: number[] = Array.from({ length: TOTAL }, (_, f) => {
   return 0.34 * (1 - Math.exp(-t / 0.035)) * Math.exp(-t / 0.2) * Math.cos((2 * Math.PI * t) / 0.19);
 });
 
-// ---- cámara: 4 planos con corte seco ----
+// ---- cámara: 4 planos con transición suave perfil -> frontal ----
 export type Cam = { pos: [number, number, number]; look: [number, number, number]; fov: number };
 export const camAt = (f: number): Cam => {
   if (f < SHOT.KICK) {
@@ -125,8 +134,24 @@ export const camAt = (f: number): Cam => {
     return { pos: [a.x + 0.85 + 0.1 * Math.sin(w), 1.12 + 0.04 * Math.sin(w * 0.8 + 1), -4.3], look: [a.x + 0.3, 0.92, a.z], fov: 42 };
   }
   if (f < SHOT.PANEL) {
+    // transición suave 90-100: interpola entre cámara lateral y cámara 3/4 frontal
     const a = actorAt(f);
-    return { pos: [a.x + 4.4, 1.36, a.z - 3.0], look: [a.x + 0.45, 1.02, a.z + 0.1], fov: 42 };
+    const t = f <= 100 ? (f - SHOT.KICK) / 10 : 1; // 10 frames de transición
+    const sidePos: [number, number, number] = [a.x + 0.85, 1.12, -4.3];
+    const sideLook: [number, number, number] = [a.x + 0.3, 0.92, a.z];
+    const frontPos: [number, number, number] = [a.x + 4.4, 1.36, a.z - 3.0];
+    const frontLook: [number, number, number] = [a.x + 0.45, 1.02, a.z + 0.1];
+    const pos = [
+      sidePos[0] + (frontPos[0] - sidePos[0]) * t,
+      sidePos[1] + (frontPos[1] - sidePos[1]) * t,
+      sidePos[2] + (frontPos[2] - sidePos[2]) * t,
+    ] as [number, number, number];
+    const look = [
+      sideLook[0] + (frontLook[0] - sideLook[0]) * t,
+      sideLook[1] + (frontLook[1] - sideLook[1]) * t,
+      sideLook[2] + (frontLook[2] - sideLook[2]) * t,
+    ] as [number, number, number];
+    return { pos, look, fov: 42 };
   }
   if (f < SHOT.CELEB) {
     const t = clamp01((f - SHOT.GOAL) / 19);

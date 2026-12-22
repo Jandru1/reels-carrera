@@ -15,6 +15,7 @@ import { MotionComic, MOTIONCOMIC_FRAMES } from './videos/motionComic/MotionComi
 import { VariantesMuneco, VariantesMunecoPlus } from './videos/variantes/VariantesMuneco';
 import { ExpresionesV4 } from './videos/variantes/ExpresionesV4';
 import { PruebaB1, PruebaB2 } from './videos/pruebaB3D/PruebaB3D';
+import { CatalogoAnimaciones, CATALOGO_META } from './videos/CatalogoAnimaciones';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -123,6 +124,15 @@ export const Root = () => {
         component={HojaPersonajes}
         durationInFrames={1}
         fps={30}
+        width={1080}
+        height={1920}
+      />
+
+      <Composition
+        id="CatalogoAnimaciones"
+        component={CatalogoAnimaciones}
+        durationInFrames={CATALOGO_META.durationInFrames}
+        fps={CATALOGO_META.fps}
         width={1080}
         height={1920}
       />

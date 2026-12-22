@@ -1,0 +1,210 @@
+// Biblioteca Mixamo para muñeco V4 - función reutilizable
+// Carga FBX, crea actor V4 con holders por hueso, y aplica animaciones por nombre
+import * as THREE from "three";
+import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { staticFile } from "remotion";
+import { buildV4 } from "./variantes/v4RealIntermedia";
+import { JOINTS, JointName, Rig } from "./variantes/rig";
+import type { Gaze } from "./variantes/v4RealIntermedia";
+import bibliotecaData from "../../assets/mixamo/biblioteca.json";
+
+export type BiblioEntry = typeof bibliotecaData[0];
+
+const clean = (n: string) => n.replace(/^mixamorig[:_]?/i, "");
+const UP = new THREE.Vector3(0, 1, 0);
+const FWD = new THREE.Vector3(0, 0, 1);
+const K_SCALE = 0.95;
+const YOFF = -0.040; // suela en suelo
+
+/** base ortonormal: −Y local de la pieza apunta a `dir` (hacia el hueso hijo) */
+const basisLimb = (dir: THREE.Vector3) => {
+  const y = dir.clone().multiplyScalar(-1).normalize();
+  const z = FWD.clone().addScaledVector(y, -FWD.dot(y)).normalize();
+  const x = new THREE.Vector3().crossVectors(y, z);
+  return new THREE.Matrix4().makeBasis(x, y, z);
+};
+/** base para el pie: +Z local hacia la punta */
+const basisFoot = (dir: THREE.Vector3) => {
+  const z = new THREE.Vector3(dir.x, 0, dir.z).normalize();
+  const x = new THREE.Vector3().crossVectors(UP, z);
+  return new THREE.Matrix4().makeBasis(x, UP.clone(), z);
+};
+
+type ClipName = string;
+
+const fetchFbx = async (filename: string): Promise<THREE.Group> => {
+  const res = await fetch(staticFile(`mixamo/${filename}`));
+  if (!res.ok) throw new Error(`FBX ${filename}: ${res.status}`);
+  const buf = await res.arrayBuffer();
+  return new FBXLoader().parse(buf, "");
+};
+
+export class MixamoActor {
+  container = new THREE.Group();
+  private mixer: THREE.AnimationMixer;
+  private actions: Map<string, THREE.AnimationAction> = new Map();
+  private curClip: string | null = null;
+  private refSkeleton: THREE.Group; // esqueleto de referencia (T-pose) para holders
+  private bones: Map<string, THREE.Bone> = new Map();
+  private restInv3: Map<string, THREE.Matrix4> = new Map();
+  private restPos: Map<string, THREE.Vector3> = new Map();
+  private pelvisJoint: THREE.Group;
+  shadow = { x: 0, z: 0 };
+  visible = true;
+
+  constructor(refSkeleton: THREE.Group, clips: Map<string, THREE.AnimationClip>, rig: Rig) {
+    this.refSkeleton = refSkeleton;
+    this.container.add(refSkeleton);
+
+    // 1) ocultar malla original Mixamo
+    refSkeleton.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.visible = false; });
+    refSkeleton.scale.setScalar(K_SCALE * 0.01); // cm -> metros * K_SCALE
+    refSkeleton.updateMatrixWorld(true);
+
+    // 2) capturar huesos en reposo (T-pose)
+    refSkeleton.traverse((o) => {
+      if ((o as THREE.Bone).isBone) {
+        const k = clean(o.name);
+        const bone = o as THREE.Bone;
+        this.bones.set(k, bone);
+        this.restPos.set(k, bone.getWorldPosition(new THREE.Vector3()));
+        const m = new THREE.Matrix4().copy(bone.matrixWorld);
+        m.setPosition(0, 0, 0);
+        this.restInv3.set(k, m.invert());
+      }
+    });
+    const rp = (k: string) => {
+      if (!this.restPos.has(k)) throw new Error(`hueso no encontrado: ${k}`);
+      return this.restPos.get(k)!;
+    };
+
+    // 3) piezas V4 cuelgan de los huesos
+    for (const j of JOINTS) rig.joints[j].removeFromParent();
+    this.pelvisJoint = rig.joints.pelvis;
+
+    const attach = (joint: JointName, bone: string, W: THREE.Matrix4, c: THREE.Vector3 = new THREE.Vector3()) => {
+      const holder = new THREE.Group();
+      holder.matrixAutoUpdate = false;
+      holder.matrix.copy(new THREE.Matrix4().copy(this.restInv3.get(bone)!).multiply(new THREE.Matrix4().makeTranslation(c.x, c.y, c.z)).multiply(W));
+      const g = rig.joints[joint];
+      g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.set(1, 1, 1);
+      holder.add(g);
+      this.bones.get(bone)!.add(holder);
+    };
+    const I = new THREE.Matrix4();
+    // tronco y cabeza
+    attach("pelvis", "Hips", I);
+    attach("spine", "Spine", I, new THREE.Vector3(0, -0.03, 0));
+    attach("neck", "Neck", I);
+    attach("head", "Head", I);
+    // extremidades
+    const limbs: Array<[JointName, string, string, boolean]> = [
+      ["shoulderL", "LeftArm", "LeftForeArm", false], ["elbowL", "LeftForeArm", "LeftHand", false], ["wristL", "LeftHand", "LeftForeArm", true],
+      ["shoulderR", "RightArm", "RightForeArm", false], ["elbowR", "RightForeArm", "RightHand", false], ["wristR", "RightHand", "RightForeArm", true],
+      ["hipL", "LeftUpLeg", "LeftLeg", false], ["kneeL", "LeftLeg", "LeftFoot", false],
+      ["hipR", "RightUpLeg", "RightLeg", false], ["kneeR", "RightLeg", "RightFoot", false],
+    ];
+    for (const [joint, bone, child, rev] of limbs) {
+      const dir = new THREE.Vector3().subVectors(rp(child), rp(bone));
+      if (rev) dir.multiplyScalar(-1);
+      attach(joint, bone, basisLimb(dir));
+    }
+    // pies
+    for (const [joint, bone, toe] of [["ankleL", "LeftFoot", "LeftToeBase"], ["ankleR", "RightFoot", "RightToeBase"]] as Array<[JointName, string, string]>) {
+      const dir = new THREE.Vector3().subVectors(rp(toe), rp(bone));
+      attach(joint, bone, basisFoot(dir));
+    }
+
+    // 4) mezclador con todos los clips
+    this.mixer = new THREE.AnimationMixer(refSkeleton);
+    for (const [name, clip] of clips) {
+      const action = this.mixer.clipAction(clip);
+      const entry = bibliotecaData.find(e => e.nombre === name);
+      if (entry?.enBucle) {
+        action.setLoop(THREE.LoopRepeat, Infinity);
+      } else {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+      }
+      this.actions.set(name, action);
+    }
+  }
+
+  /** Cambia de clip y pone el tiempo (para bucle: módulo duración; para única: clamp) */
+  private setClip(name: string, t: number) {
+    if (this.curClip !== name) {
+      for (const a of this.actions.values()) a.stop();
+      const action = this.actions.get(name);
+      if (!action) throw new Error(`Clip no encontrado: ${name}`);
+      action.reset().play();
+      this.curClip = name;
+    }
+    const action = this.actions.get(name)!;
+    const dur = action.getClip().duration;
+    const isLoop = action.loop === THREE.LoopRepeat;
+    action.time = isLoop ? ((t % dur) + dur) % dur : Math.min(Math.max(0, t), dur - 1e-4);
+    this.mixer.update(0);
+  }
+
+  /** Aplica la animación en el frame f (frame absoluto del vídeo) con configuración por clip */
+  apply(f: number, clipName: string, opts: {
+    startFrame: number;        // frame donde empieza este clip
+    containerPos?: (f: number) => THREE.Vector3; // posición del contenedor (para clips con root motion: null/constante)
+    containerRot?: (f: number) => THREE.Euler;   // rotación del contenedor
+    gaze?: Gaze;               // mirada opcional
+    expr?: "triste" | "concentrado" | "alegre" | "celebracion";
+  }) {
+    if (!this.visible) return;
+
+    const localT = (f - opts.startFrame) / 30; // tiempo local en segundos
+    this.setClip(clipName, localT);
+
+    const c = this.container;
+    if (opts.containerPos) c.position.copy(opts.containerPos(f));
+    if (opts.containerRot) c.rotation.copy(opts.containerRot(f));
+
+    c.updateMatrixWorld(true);
+    const v = this.pelvisJoint.getWorldPosition(new THREE.Vector3());
+    this.shadow.x = v.x; this.shadow.z = v.z;
+  }
+}
+
+let cache: Promise<{ actor: MixamoActor; rig: Rig }> | null = null;
+
+/** Carga TODOS los FBX de la biblioteca una sola vez y devuelve actor + rig */
+export const loadMixamoLibrary = async () => {
+  if (!cache) {
+    cache = (async () => {
+      // Cargar todos los FBX únicos
+      const uniqueFiles = [...new Set(bibliotecaData.map(e => e.archivo))];
+      const loaded = await Promise.all(
+        uniqueFiles.map(f => fetchFbx(f).then(g => ({ file: f, group: g })))
+      );
+
+      // Usar el primero como esqueleto de referencia (correr_1 suele ser bueno)
+      const refEntry = loaded.find(l => l.file === "correr_1.fbx") || loaded[0];
+      const refSkeleton = refEntry.group;
+
+      // Extraer clips de todos
+      const clips = new Map<string, THREE.AnimationClip>();
+      for (const { file, group } of loaded) {
+        const entry = bibliotecaData.find(e => e.archivo === file);
+        if (entry && group.animations.length > 0) {
+          clips.set(entry.nombre, group.animations[0]);
+        }
+      }
+
+      // Construir rig V4
+      const rig = buildV4("alegre", { x: 0, y: -0.003 });
+
+      const actor = new MixamoActor(refSkeleton, clips, rig);
+      return { actor, rig };
+    })();
+    cache.catch(() => { cache = null; });
+  }
+  return cache;
+}
+
+/** Helper: busca entrada en biblioteca */
+export const getBiblio = (nombre: string): BiblioEntry | undefined =>
+  bibliotecaData.find(e => e.nombre === nombre);
