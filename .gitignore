@@ -31,6 +31,8 @@ credentials*
 assets/mixamo/
 public/mixamo/
 assets/pelo/
+# previews JPG sheets (≤2 MB) sí se suben
+!previews/*.jpg
 # *.blend  # Comentado: los .blend de assets/personajes/ SÍ se incluyen (son nuestros personajes)
 
 # fotogramas intermedios de render y pruebas (pesados y regenerables con scripts/ y las composiciones)

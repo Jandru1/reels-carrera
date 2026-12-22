@@ -1,76 +1,78 @@
-
 # Proyecto: "Modo Carrera" – Reels de Instagram animados en 3D
 
 ## Qué es
 
-Serie de Reels (vertical 1080x1920, 30 fps, 30-45 s) sobre la carrera de un futbolista ficticio, Leo Marín
-(17 años, delantero del CD Atlético Riberas, Tercera División). Cada episodio termina con una decisión A/B
-que vota el público ("Comenta A o B"). Clubes y jugadores SIEMPRE ficticios.
-Estilo de referencia: escenas 3D tipo videojuego indie, iluminación nocturna azulada, cortes cada 1-2 s,
-cámara cinematográfica, narrador con voz grave, subtítulos palabra a palabra arriba, gancho en el segundo 0.
+Serie de Reels (vertical 1080x1920, 30 fps, 30-45 s) sobre la carrera de un futbolista ficticio de 16 años
+(tú). Vives a la sombra de tu hermano (21 años), que acaba de fichar por el Real Madrid. Cada episodio
+termina con una decisión A/B que vota el público ("Comenta A o B"). El protagonista no tiene nombre
+(siempre "tú"); el hermano tampoco (siempre "tu hermano"). Clubes y jugadores ficticios, salvo el Real
+Madrid del hermano.
+
+Estilo: muñecos 3D sencillos tipo juguete hechos por código (muñeco V4 en `src/videos/variantes/`) dentro
+de escenarios 3D (three.js + Remotion), con viñetas de cómic estáticas en momentos clave. Animaciones:
+Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para lo simple.
 
 ## Herramientas y comandos
 
-- Blender 5.3.1 en segundo plano: /Applications/Blender.app/Contents/MacOS/Blender -b -P <script.py>
-Usar motor EEVEE (no Cycles). Extensión MPFB 2.0.18 instalada (generador de personajes) con system assets.
-Docs de la API de MPFB: clonar https://github.com/makehumancommunity/mpfb2 en /tmp/mpfb2 y leer docs/services.
-- Revisión de imágenes/vídeos con Gemini (los vídeos hay que subirlos antes):
-FILE_URI=$(gemini-api files upload <archivo> --wait --output-format json --jq '.name')
-gemini-api analyze -m gemini-flash-lite-latest --input "$FILE_URI" "<pregunta>"
-Las imágenes PNG se pueden pasar directamente con --input <imagen>.
-- Remotion + skills de motion graphics y GSAP instaladas, para el montaje final.
+- Remotion + three.js (`@remotion/three`, `@react-three/fiber`) para montaje y render.
+- `gemini-api` CLI para revisión de imágenes/vídeos y generación de assets estáticos.
+- Skills instaladas (ver `SKILLS.md`): animation-principles, banana3-25d-parallax, cartoon-3d-short,
+  find-skills, gemini-api-cli, motion-art-direction, remotion-video.
 
 ## Estructura
 
-- assets/personajes/ -> leo.json (parámetros editables) y leo.blend
-- assets/mixamo/ -> animaciones descargadas de Mixamo (FBX)
-- scripts/ -> scripts de Blender y de montaje
-- guiones/ -> guiones de cada episodio
-- out/ -> renders e imágenes de prueba
+- `src/` — composiciones Remotion (TSX + three.js).
+- `scripts/` — scripts de generación (imágenes, audio, recorte, utilidades).
+- `assets/` — personajes propios (`.blend`/`.json`), animaciones Mixamo en `assets/mixamo/animaciones/`.
+- `public/` — recursos estáticos servidos por Remotion (FBX, imágenes, capas).
+- `out/` — renders finales e imágenes de aprobación.
+- `previews/` — vídeos ligeros (540x960, <5 MB) y hojas JPG (1 frame/0.5 s, ≤2 MB).
+- `guiones/` — guiones de episodios.
+- `referencias/` — vídeo de referencia.
 
 ## Reglas de trabajo (obligatorias)
 
-1. Lee la sección "Estado actual" al empezar y ACTUALÍZALA al terminar cada tarea. **Estado actual nunca debe superar 15 líneas** (solo fase actual, qué está aprobado, qué es lo siguiente; detalle técnico en HISTORIAL_TECNICO.md).
-2. Toda revisión con Gemini debe ser exigente: comparar con lo pedido, decirle qué es intencionado,
-pedir lista de fallos y nota del 1 al 10. Rehacer si la nota es menor que 7 (máximo 2-3 rondas).
-3. Nunca digas que algo funciona sin comprobarlo en las imágenes o el vídeo renderizado.
-4. No construyas personajes ni objetos orgánicos con cubos o primitivas: usa MPFB, Mixamo o assets ya hechos.
-5. El sujeto principal siempre bien iluminado y ocupando buena parte del encuadre. Nada de pantallas casi negras.
-6. Trabaja de forma concisa: no muestres salidas largas de comandos. Las conversaciones largas fallan
-con los modelos gratuitos.
-7. Si algo falla por "servicio ocupado" o límites del proveedor, no reintentes en bucle: guarda el progreso
-en "Estado actual" y avisa.
-8. No me hagas preguntas salvo que sea imprescindible: decide tú los detalles razonables.
-9. **Previews obligatorios**: tras renderizar cualquier vídeo, crea en `previews/` una versión ligera (misma duración, 540x960, <5 MB) y una hoja de fotogramas PNG (1 frame cada 0.5 s). Súbelas al repo y di el nombre del archivo. Excepción en `.gitignore` para `previews/*.mp4`.
+1. Lee "Estado actual" al empezar y ACTUALÍZALA al terminar. **Máximo 15 líneas** (fase, aprobados,
+   siguiente; detalle en HISTORIAL_TECNICO.md).
+2. Revisión Gemini exigente: comparar con lo pedido, señalar intencionado, lista de fallos, nota 1-10.
+   Rehacer si <7 (máx 2-3 rondas).
+3. Nunca digas que funciona sin comprobar en imagen/vídeo renderizado.
+4. **Los personajes son el muñeco V4 hecho por código; no uses imágenes de IA para personajes animados.**
+5. Sujeto principal bien iluminado y ocupando buen encuadre. Nada de pantallas casi negras.
+6. Trabaja conciso: no salidas largas de comandos.
+7. Si "servicio ocupado" o límites, no reintentes en bucle: guarda en "Estado actual" y avisa.
+8. No preguntes salvo imprescindible: decide detalles razonables.
+9. **Previews obligatorios**: tras renderizar vídeo, crea en `previews/` versión ligera (misma duración,
+   540x960, <5 MB) y hoja JPG (1 frame cada 0.5 s, ≤2 MB). Sube y di el nombre. Excepción en
+   `.gitignore` para `previews/*.mp4` y `previews/*.jpg`.
 
 ## Repositorio
 
-- Al terminar cada tarea, revisa las claves como en el punto 1 de los requisitos de GitHub (busca `sk-or-`, `nvapi-`, `AIza`, `sk_`, `ELEVENLABS_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY` en los archivos que se van a subir). Si aparece alguna clave real, NO subas nada y avisa.
-- Nunca uses push forzado ni borres el historial.
-- Haz commit con un mensaje en español que explique qué se hizo, y push.
+- Al terminar, revisa claves (`sk-or-`, `nvapi-`, `AIza`, `sk_`, `ELEVENLABS_API_KEY`,
+  `OPENROUTER_API_KEY`, `GEMINI_API_KEY`). Si hay clave real, NO subas y avisa.
+- Nunca push forzado ni borrar historial.
+- Commit en español explicando qué se hizo, y push.
 
 ## Hoja de ruta
 
-- [x]  Fase 0: herramientas instaladas (FCC, skills, gemini-api, Node, Blender, MPFB).
-- [x]  Fase 1b: crear a Leo con MPFB por script (leo.json + scripts/crear_leo.py -> leo.blend),
-en T-pose (necesaria para Mixamo, NO cambiarla), renders frente/perfil/tres cuartos, revisión Gemini completada.
-- [ ]  Fase 1c: subir a Leo a Mixamo (MPFB "Mixamo reduced doll") y descargar ~20 animaciones aplicadas a él.
-- [ ]  Fase 2: estadio de noche por script (césped, porterías, gradas, focos, afición) + revisión.
-- [ ]  Fase 3: primera jugada de 5 s (Leo chuta y marca, cámara detrás) + revisión.
-- [ ]  Fase 4: kit de planos reutilizables (primer plano, detrás, balón en la red, grada, cámara lenta).
-- [ ]  Fase 5: sonido (voz de narrador, música, efectos).
-- [ ]  Fase 6: montaje en Remotion (clips 3D + subtítulos + carta del jugador, ruleta, decisión A/B + audio).
-- [ ]  Fase 7: episodio 1 completo + descripción de Instagram.
-- [ ]  Fase 8: automatización total (un mensaje = un episodio).
+- [x] **Fase 1**: Estilo y muñeco definidos (V4 en `src/videos/variantes/`, hoja aprobada `out/hoja_personajes.png`).
+- [ ] **Fase 2**: Biblioteca animaciones Mixamo (correr, chutar, regatear, pasar, celebrar, caer,
+  lamentarse, andar, quieto) aplicadas al muñeco V4.
+- [ ] **Fase 3**: Correcciones — carrera natural, balón pegado al pie, ojos de perfil, viñetas en
+  estilo muñeco.
+- [ ] **Fase 4**: Voz narrador, música tensión, efectos (chute, red, quienos, golpes).
+- [ ] **Fase 5**: Episodio 1 completo + descripción Instagram.
+- [ ] **Fase 6**: Automatización total (un mensaje = un episodio).
 
 ## Estado actual
 
-- **Fase**: 1b completada (Leo en T-pose, listo para Mixamo). Pruebas A/B/C y simFinal renderizadas.
-- **Aprobado**: hoja personajes v4 (`out/hoja_personajes.png`), sim_cast.png. Pendiente: expresiones V4, variantes V4/V5, prueba B, fase2_25d, storyboard v2.
-- **Siguiente**: Fase 1c (subir Leo a Mixamo y descargar ~20 animaciones).
-- **Repo**: https://github.com/Jandru1/reels-carrera (público, 317 archivos, ~186 MB). Detalle técnico en HISTORIAL_TECNICO.md.
+- **Fase**: 1 completada (muñeco V4 + hoja aprobada). Opción B aprobada: B2 (Mixamo) para acciones
+  complejas; B1 (código) para lo sencillo.
+- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
+- **Siguiente**: Fase 2 — descargar y aplicar animaciones Mixamo al muñeco V4.
+- **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md.
 
 ## Biblia del proyecto
 
-Antes de escribir guiones o episodios, lee SIEMPRE BIBLIA.md (historia, personajes, reglas del juego y estilo).
-Importante: el protagonista no tiene nombre (siempre "tú") y el hermano tampoco (siempre "tu hermano").
+Lee SIEMPRE BIBLIA.md antes de escribir guiones o episodios. Protagonista = "tú" (16 años), hermano =
+"tu hermano" (21 años, Real Madrid), sin nombres.
