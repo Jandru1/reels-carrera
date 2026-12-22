@@ -761,5 +761,32 @@
       "z": 470.37,
       "dist": 470.37
     }
+  },
+  {
+    "nombre": "quieto_2",
+    "archivo": "Soccer Idle.fbx",
+    "duracion": 6.2,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción de quieto / idle",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "pase_1",
+    "archivo": "Soccer Pass.fbx",
+    "duracion": 1.6,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Pase con el pie derecho",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "pase_1_espejo",
+    "archivo": "Soccer Pass (1).fbx",
+    "duracion": 1.6,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "Pase con el pie derecho (espejo)",
+    "desplazamiento": null
   }
 ]

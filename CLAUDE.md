@@ -66,15 +66,16 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 3 en revisión — catálogo Mixamo corregido: `out/catalogo_animaciones.mp4` (67 animaciones × 2 s = 134 s;
-  fuera `Ch38_nonPBR` por ser personaje, no animación). FBX copiados a `public/mixamo/`; `biblioteca.json` sí se versiona.
+- **Fase**: 3 en revisión — catálogo Mixamo actualizado: `out/catalogo_animaciones.mp4` (70 animaciones × 2 s = 140 s;
+  fuera `Ch38_nonPBR`, añadidas `quieto_2` (idle 6,2 s), `pase_1` y `pase_1_espejo` (mirror 1,6 s c/u).
+  FBX copiados a `public/mixamo/`; `biblioteca.json` sí se versiona.
   `mixamoLib` normaliza prefijos `mixamorig5`→`mixamorig`, centra el root motion y pone el muñeco de cara a cámara.
-  Previews: `previews/catalogo_animaciones_preview.mp4` (2,5 MB) y `previews/catalogo_animaciones_sheet.jpg` (2700×3360, 0,80 MB).
-  Verificado: 67/67 con movimiento, sin errores ni frames negros. **Listo para revisar (no aprobado)**.
+  Previews: `previews/catalogo_animaciones_preview.mp4` (2,6 MB) y `previews/catalogo_animaciones_sheet.jpg` (2700×3360, 0,83 MB).
+  Verificado: 70/70 con movimiento, sin errores ni frames negros. **Listo para revisar (no aprobado)**.
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`, `out/prueba_B2_v3.mp4`.
 - **Siguiente**: revisar catálogo; después Fase 4 — voz narrador, música tensión, efectos (chute, red, quienos, golpes).
-- **Push pendiente**: commit local hecho; `git push` a origin/main devuelve HTTP 401 (autenticación). Falta renovar credenciales.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md.
+- **Push pendiente**: commit local hecho; `git push` a origin/main devuelve HTTP 401 (autenticación). Falta renovar credenciales.
 
 ## Biblia del proyecto
 

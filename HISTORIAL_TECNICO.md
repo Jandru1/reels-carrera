@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-12-22 – Catálogo Mixamo actualizado (70 animaciones, listo para revisar)
+
+- **Nuevas 3 animaciones**: analizadas con FBXLoader, renombradas y añadidas a `biblioteca.json`:
+  - `quieto_2` (Soccer Idle.fbx, 6,200 s, bucle) — idle/respiración.
+  - `pase_1` (Soccer Pass.fbx, 1,600 s, acción única) — pase pie derecho.
+  - `pase_1_espejo` (Soccer Pass (1).fbx, 1,600 s, acción única) — **mirror** del anterior (huesos Spine/LeftArm invertidos), NO borrado.
+  Total: 67→70 entradas. Ch38_nonPBR sigue fuera.
+- **Sentado**: revisado — el clip tiene 19 keys de cadera en 0,767 s y **cambio de pose real** (diff máx 8,5 en los 16 primeros frames): el personaje respira/gira ligeramente sentado; no es estático roto. `enBucle: true` correcto.
+- **FBX**: copiados a `public/mixamo/` (ignorado). `.gitignore` mantiene excepción para `biblioteca.json`.
+- **Render**: `out/catalogo_animaciones.mp4` (1080×1920, 30 fps, 4200 f = 140 s). Preview 2,6 MB, hoja 0,83 MB (2700×3360). Muestreo desfasado 7 f.
+- **Verificación**: 70/70 con movimiento, sin errores ni frames negros; diff mediano 14,5. `sentado` y `quieto_2` tienen micro-movimiento (respiración), `pase_1` y espejo gran movimiento (acción única).
+- **Push**: commit local creado; pendiente `git push` (HTTP 401 — credenciales).
+
+---
+
 ## 2026-12-22 – Fase 3: correcciones prueba B2 → `out/prueba_B2_v3.mp4` + Catálogo Mixamo
 
 - **Biblioteca Mixamo** (`assets/mixamo/biblioteca.json`, 68 entradas): nombre, archivo, duración, `enBucle` (correr, trotar, quieto, sentado, aplaudir, hablar, regatear, portero_quieto), `tipo`, descripción, desplazamiento.
