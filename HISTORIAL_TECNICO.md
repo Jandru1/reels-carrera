@@ -1,0 +1,146 @@
+# Historial Técnico Detallado – Modo Carrera
+
+> Movido desde `CLAUDE.md > Estado actual` para reducir tokens. Consultar solo cuando se necesite detalle técnico completo.
+
+---
+
+## 2026-12-22 – Preparación repositorio público
+
+- `.gitignore` completado: claves (`.env*`, secretos), pesados (`*.mp4`, `*.mov`, `*.wav`, `*.blend1`, `assets/mixamo/`, `assets/pelo/`, FBX ~52 MB, PNGs >20 MB, vídeos >20 MB), `node_modules/`, `.venv*/`, `tmp_remotion/`, fotogramas intermedios (`out/frames_A/`, `out/sim_test/`, `out/prueba_C_mc_stills/`, `out/prueba_B_stills/`, `out/fase2_25d/raw/`, archivos sueltos grandes en `out/`).
+- Verificación claves: solo referencias a `~/.fcc/.env` en `scripts/gen_imagenes_B.py` y `scripts/gen_imagenes_C.py` (lean, no contienen).
+- Creados: `SKILLS.md` (7 skills + fuentes), `README.md` actualizado, sección "Repositorio" en CLAUDE.md.
+- **Repo GitHub CREADO Y PUSHEADO**: https://github.com/Jandru1/reels-carrera (público, 317 archivos, ~186 MB trackeados).
+
+---
+
+## 2026-12-22 – Expresiones faciales V4
+
+- `out/v4_expresiones.png` (1080x1920, composición `ExpresionesV4`, `src/videos/variantes/ExpresionesV4.tsx`): 4 bustos frente (TRISTE, CONCENTRADO, ALEGRE, CELEBRACIÓN) + fila 3/4.
+- API: `buildV4(expr)` en `v4RealIntermedia.ts` con `Expr = "triste" | "concentrado" | "alegre" | "celebracion"` (`EXPRS`, `BROWS`); default `"alegre"` reproduce V4 anterior byte a byte (verificado still f40 PruebaB1 md5 idéntico).
+- Cambios solo ojos/párpados, cejas (tabla `BROWS`: 3 puntos + radio, espejo lado izq), nariz igual, boca; resto cuerpo/pelo/ropa intacto.
+- **TRISTE**: cejas interior alzado/exterior caído, párpado 0.86 (mirada baja gy −0.007), lágrima azul `#bfe3f7` con brillo pico exterior-inferior ojo, boca cerrada comisuras caídas (tubo ∩) + labio inferior puchero pegado cara.
+- **CONCENTRADO**: cejas bajas fruncidas hacia dentro + 2 arrugas `#d39d7c` entre ellas, párpado 0.52, boca apretada recta labio fino.
+- **ALEGRE**: V4 aprobado (ojos abiertos brillos, cejas arqueadas asimétricas, sonrisa abierta con dientes).
+- **CELEBRACIÓN**: párpado piel casi plano + arco pestañas ∩ `#2b1d22` (ojos cerrados), cejas muy alzadas, boca grande abierta: hueco `#4a1f20`, lengua `#c9585c`, dientes arriba/abajo, labios estirados.
+- En expresiones abiertas globo ocular se achica desde arriba (`op`: párpado baja desde arriba, iris/pupila/brillos escalan k = 0.55 + 0.45·op).
+- Coste: $0 (código puro). Gemini r1 7.5/10 → fixes → r2 9/10 "ningún fallo grave". Pendiente aprobación usuario.
+
+---
+
+## 2026-12-22 – Prueba Opción B (B1 vs B2) COMPLETADA
+
+- Vídeos 1080x1920, 30 fps, 240 f (8 s), h264 yuv420p CRF 16: `out/prueba_B1.mp4` (6.0 MB), `out/prueba_B2.mp4` (5.4 MB), `out/comparativa_B1_B2.mp4` (3.5 MB; lado a lado 522x928 c/u, panel oscuro, rótulos PIL).
+- Código: `src/videos/pruebaB3D/` (`timeline.ts`, `scene.ts`, `animB1.ts`, `animB2.ts`, `PruebaB3D.tsx`). Copias Remotion: `public/mixamo/` (FBX de `assets/mixamo/animaciones/`), `public/prueba_B3D/04_chute_lateral.png`.
+- **Guion idéntico**: 0-3 s (f 0-89) carrera perfil cámara lateral; 3-5 s (f 90-149) chute 3/4 (impacto f=133); 5-6 s (f 150-179) viñeta estática `04_chute_lateral.png` con destello blanco 2 f entrada (150-151) y salida (178-179) — verificado píxeles: únicos YAVG>245 [150,151,178,179] en ambos; 6-8 s balón red f=183 (cámara portería, sin muñeco f 180-198) + celebración f 199-239.
+- **Balón idéntico**: bota delante al correr (x = corredor + 0.64), parado hasta f=133, parábola red (20.02, 1.88, 1.5), rebote/rodadura.
+- **B1** (`animB1.ts`, 20 canales grados, tablas hermite): ciclo carrera 19 fases (contacto/impulso/vuelo, φ=0 contacto izq, pelvis doble rebote, tronco inclinado), chute tablas alrededor contacto (prep x=−7…−2, golpeo x=−1…0, seguimiento hasta x=16), celebración brazos V + balanceo; auto-apoyo suelo suela mínima.
+- **B2** (`animB2.ts`, FBXLoader + AnimationMixer): 3 FBX (54 MB c/u) `fetch` + `delayRender`; 6 SkinnedMeshes ocultas; `run.scale = K_SCALE*0.01` (FBXLoader cm); captura matriz mundo reposo (T-pose) 65 huesos; cada pieza V4 cuelga con `holder.matrix = (parte 3x3 matriz mundo reposo hueso)⁻¹ · T(c) · R(W)` `matrixAutoUpdate=false` → pieza pivota en origen hueso (clave: usar posición pieza como traslación dejaba palanca ~0.2 m hombros, ~0.5 m codos); W = identidad tronco/cabeza, `basisLimb` extremidades (−Y pieza → hueso hijo), `basisFoot` pies; c=(0,−0.03,0) spine para torso solape pantalón; YOFF −0.040 suelas tocan suelo; clips: correr bucle t=f/30 contenedor avanza 5 m/s, chutar root motion (contenedor fijo P0), celebrar t=(f−199+10)/30.
+- **Cámara**: plano 1 [a.x+0.85, 1.12, a.z−4.3] fov 42; plano 2 [a.x+4.4, 1.36, a.z−3.0]; plano 3 [15.9, 1.52, −3.05] look [20.75, 1.32, 1.3]; plano 4 [11.95, 1.26, −3.5]→[11.65, 1.41, −3.2] (t en s).
+- **Gemini**: B1 r1 7.5/10 (cumple 4 planos, fases claras, red creíble; chute brusco, viñeta brusca intencionada, sliding leve pie apoyo). B2 r1 6.5/10 (penalizó corte perfil→3/4 intencionado y fin 8 s) → r2 explicando intencionado: 8.5/10 (pie atraviesa leve balón impacto, sliding leve; sin piezas despegadas ni frames negros). YAVG mín 104.7 (B1), 103.8 (B2). Comparativa 9/10. Coste $0. Pendiente aprobación.
+
+---
+
+## 2026-12-22 – Variantes V4/V5 muñeco 3D
+
+- `out/variantes_muneco_plus.png` (1080x1920, `VariantesMunecoPlus`, `VariantesMuneco.tsx` parametrizado `Sheet`/`SHEET_3`/`SHEET_PLUS`): 2 filas frente+perfil: V4 `v4RealIntermedia.ts` (base V2, ~4.6 cabezas) y V5 `v5RealIndie.ts` (base V3, ~6.8 cabezas).
+- Cambios vs V2/V3: articulaciones integradas (sin bolas: muslo/espinilla y brazo/antebrazo solapan; manga nace tronco), pelo rubio `hairShell` (casquete recortado línea pelo proyectada, sin sierra) + volumen peinado lado + flequillo barrido + patillas, cara más expresiva (ojos 2 brillos, cejas arqueadas asimétricas, sonrisa abierta con dientes/labios, nariz con punta), pantalón corto hasta casi rodilla, banda media tipo vuelta. Perfil: tobillos pierden giro fuera (pies paralelos, una zapatilla oculta).
+- Geometría: V4 19 ms (incluye calentamiento), V5 9.0 ms; `render still` ~2.2 s bundle caché.
+- Gemini r1 6.5/10 (zapatillas cruzadas perfil V5, pestañas, cuello, flequillo flotante) → corregido; r2 8.5/10. Coste $0 (5 variantes V1–V5 código puro). Pendiente aprobación.
+
+---
+
+## 2026-12-22 – Variantes muñeco hoja APROBABLE
+
+- `out/variantes_muneco.png` (1080x1920, `VariantesMuneco`, `src/videos/variantes/`): 3 filas frente+perfil: V1 JUGUETE (~2.8 cabezas, plástico satinado, bolas hombros/codos/rodillas); V2 INTERMEDIA (~4.4 cabezas, torso forma, cejas/nariz/orejas, codo/rodilla bola); V3 ESTILIZADA·INDIE (~6.8 cabezas, hombros/cintura/piernas forma, pelo flequillo+nuca).
+- Jerarquía joints: pelvis→cadera→rodilla→tobillo; pelvis→columna→hombro→codo→muñeca; columna→cuello→cabeza.
+- Geometría: 9.3/9.4/10 ms por variante; `render still` ~2.2 s. `loftY` normaliza secciones y creciente (si no, caras invertidas y ropa atraviesa piel).
+- Gemini hoja 7.5/10 (fallos estilo/rigidez diseño y T-pose; nada geometría rota). Pendiente aprobación.
+
+---
+
+## 2026-12-21 – Escena ojeadores FASE 2 (capas 2.5D) COMPLETADA
+
+- `out/fase2_capas.mp4` (12.7 s, 381 f, 1080x1920, 30 fps, h264, 9.95 MB): 5 clips (p1 2.5s figure8_loop; p2 2.6s push_in; p3 2.6s dolly_zoom; p4 2.4s dolly_zoom; p5 2.6s push_in balón red) cortes secos f 75,153,231,303.
+- Capas `out/fase2_25d/tasks/pX/layers/` (L1 fondo opaco + L2/L3 RGBA), configs `scene_config.json`, QA `qa_recomp.jpg` y `qa_video_keyframes.png`, prompts `out/fase2_25d/prompts.md` y `scripts/prompts_fase2/`.
+- Método (skill banana3-25d-parallax adaptada OpenRouter): sin alfa → personajes/balón sobre verde croma, recorte `scripts/capas_fase2.py` (clave croma `recortar_C.py` + alineado bordes original; 7 recortes escala 1.0, desplazamiento 0); fondos placas editadas original. 12 llamadas imagen (máx 14), coste real $0.6685 (`out/fase2_25d/log.json`).
+- Capas: p1 fondo+chico; p2 fondo (grada VACÍA)+jugador+balón; p3 fondo+2 ojeadores; p4 fondo+jugador+balón; p5 fondo (red continua sin balón)+balón (motion.flight: empieza 2.3x primer plano (0.40, 0.82) → red (0.691, 0.4735)).
+- Render `render_25d_parallax.py` skill (OpenCV `.venv-img` uv). r1: pan_drift p3/p4 cortaban dedo ojeador 2 y balón borde → p3/p4 a dolly_zoom bloqueando sujeto (base_zoom 1.008). r2: p1 figure8_loop, dolly zoom más suaves, balón inicial 2.3x más centrado.
+- Gemini r1 4/10 (penalizaba intencionado); r2 explicando: 7.5/10. Verificado píxeles 381 frames: 0 px borde casi negros, 0 px verdosos. FASE 3 (ciclo carrera 6 poses/3 f) NO empezada.
+
+---
+
+## 2026-12-21 – Escena ojeadores FASE 1 (storyboard v2)
+
+- 5 ilustraciones 1530x2720 (9:16) `out/storyboard_v2/` (prompts `scripts/prompts_storyboard_v2/`, log `out/storyboard_v2/log.json`): `01_closeup_determinacion.png`, `02_general_corriendo.png`, `03_ojeadores_grada.png`, `04_chute_lateral.png`, `05_balon_en_red.png`. Modelo `google/gemini-nano-banana-3`, ref `out/hoja_novela_grafica.png`. Coste $0.2865 total (~$0.057/img); cap 5 imágenes agotado.
+- Gemini: p1 8/10; p2,p3 6/10; p4,p5 6/10. Fallos reales: p2 dos ojeadores DE PIE en grada (deberían sentados/no salir), balón despegado pie; p3 dedos mano bolígrafo/índice rígidos; p4 vista 3/4 más que perfil, hueco bota-balón (ya golpeado con estela); p5 guante portero raro, trazos confusos primer plano. No r2 por límite 5 imágenes. FASE 2 y 3 NO empezadas.
+
+---
+
+## 2026-12-21 – Prueba estilo C "motion comic 2.5D" COMPLETADA
+
+- `out/prueba_C_motioncomic.mp4` (15 s, 450 f, 1080x1920, 30 fps, h264 CRF 16 + AAC estéreo, 29.1 MB).
+- 12 imágenes OpenRouter `google/gemini-nano-banana-3` ($0.6748 total, ~$0.056/img; log `out/prueba_C_img/log.json`, script `scripts/gen_imagenes_C.py`, prompts `scripts/prompts_C/`): hoja personajes `out/hoja_novela_grafica.png` (TÚ rubio 16 años camiseta blanca ribetes granate + pantalón azul + medias blancas; ojeador 1 canoso bigote cazadora oliva libreta bolígrafo; ojeador 2 gorra plana tweed abrigo azul botones bufanda clara) ref en todas; fondos vacíos `02_fondo_campo`, `03b_fondo_grada` (1er intento `03_fondo_grada` salió con personajes → rehecho sin ref); poses croma `04_pose_corriendo`, `05_pose_chutando`, `06_pose_ojeador1`, `07_pose_ojeador2_senala`, `08_pose_ojeador2_neutro`; viñetas `09_vineta_regate`, `10_vineta_chute`; `11_closeup_cara`. Recorte croma PNG transparentes `scripts/recortar_C.py` (`.venv-img` pillow+numpy) → `public/prueba_C/`; balón (`balon.png`) extraído componente conexo `05_pose_chutando`.
+- Montaje: `MotionComic` (`src/videos/motionComic/MotionComic.tsx` + `timeline.ts`), three.js Remotion capas planas distintas profundidades (parallax real: travelling lateral campo, dolly-in grada), polvo dorado 3 profundidades (THREE.Points), sombras contacto ojeadores, fuga luz, viñeta, grano. Secuencia: gancho 0-2s (primer plano acercamiento), campo 2-6.5s, grada 6.5-9.5s (ojeador 2 neutro→señala f=237 pop), viñetas 9.5-11.6s zoom lento, líneas velocidad hierven cada 2f, trama Ben-Day, destellos blancos EXACTAMENTE 2f (285-286, 315-316, 347-348; mismo destella cierra viñeta 1 y abre 2; verificado píxeles MP4), gol 11.6-13.3s (figura chutando + balón parábola detrás/delante cabeza hasta red f=383 con ondas), corte grada 13.3-15s (ojeador 1 escribiendo temblor mano + manecillas tinta).
+- Sonido `scripts/sfx_C.py` → `public/prueba_C/sfx.wav` (3 golpes destellos, chute 357, red 383, golpe suave 237, whooshes viento).
+- Texturas deben cargarse decodificadas (`<img>` precargadas `AssetGate` + `new THREE.Texture(img)`); TextureLoader asíncrono → planos blancos stills.
+- Gemini vídeo r1 6/10 (destello 4f entre viñetas, recortes estáticos sin sombra, escritura rígida, artefacto IA pierna defensa viñeta); r2 tras destellos 2f, sombras contacto, microanimación escritura+manecillas: 8.2/10 (fallos menores: destellos bruscos intencionados, escritura algo rígida, artefacto defensa en imagen IA). `tmp_remotion/` vacío. 12 imágenes agotadas.
+
+---
+
+## 2026-12-21 – Simulación "final Champions" VERSIÓN CORREGIDA
+
+- `out/sim_final.mp4` (15 s, 450 f, 1080x1920, 30 fps, h264 CRF 16, 18.2 MB, YAVG mín 88 media 99), composición `SimFinal` (`src/videos/simFinal/`, motor cartoon-3d-short).
+- **5 cambios usuario aplicados**:
+  1) Proporciones atléticas `simFinal/toonV2.ts`: `BUILDS` (BuildB: hw/tot/sh/chest/waist/hip; teen 132/790, athletic 138/812/130/122/84/90, adult 136/800, stout 142/785), tronco V, pantalón corto ajustado (`legW=41`, `sHemY=crotchY+0.115*legH`), brazos largos (muñeca shoulderY+30+armLen ≈ medio muslo), piernas largas muslo/gemelo, cabeza menor, hombros redondeados, manos manopla. Hoja aprobación `out/sim_cast.png` (`SimCast`).
+  2) 6 planos (`story.ts`): S1 0-66 GANCHO primer plano cara hermano mirándote (cámara 1.5m, fov 30→27, DOF cInf 13, ceja/pupila centro; rig `look:0`); S2 66-126 aéreo grúa círculo central; S3 126-234 DUELO LATERAL banda (cámara z≈8.3, dos frente escalonados x: tú izq, él der; él entra balón, amaga der (tilt +14), tú picas desequilibras der (tilt 62°, pivotX 22), él toca balón izq arranca izq pasando detrás (z=-0.65), cámara panea izq siguiéndole balón; `broX3`, `youX3`, `broTilt3`, `broPhase3`, `ball3`); S4 234-274 cámara retrocede delante él, planta chuta (kickF 249, strikeF 256) balón pasa junto cámara ~f271; S5 274-352 cámara LADO PORTERÍA desde césped (pos 42.8→43.1 / 1.5→1.44 / -5.0→-4.3; look 50.05,1.42,1.3; fov 44→41): red solo detrás línea gol, balón entra escuadra lejana f=290 (`ballNet`), portero (rig adult, amarillo) se lanza; S6 352-450 celebración puño alto + TÚ visible detrás levantándote césped (P6.youX 44.9, z 3.9; tablas tilt/lift/stepX/brazos 58°→4°, expr dazed→stern).
+  3) Publicidad LED (`adTex` `build.ts`, 2048x128, 2 paneles lógicos 420x100): "MODO CARRERA" (azul/oro), "COPA DE EUROPA" (grana), legibles plano gol.
+- Fix rig: `eyeV2` y barba pintaban `g.arc`/gradientes/`clip` sin `Pen.rot` → con tilt/headTilt/bob iris se desplazaban (ojos blancos primer plano); añadido `applyRot(p)` tras `clip`.
+- Ajustes: `tierK` máx 3.2 (tarjetas 4480x3200 primer plano), `broPhase3` fase negativa (corre izq), polvo solo pisadas carrera. Kits genéricos sin escudos: `KIT_BARCA` (azul/rayas grana), `KIT_MADRID` (blanco/oro), `KIT_GK` (amarillo).
+- Gemini vídeo final r1 7/10: P2 gancho CUMPLE, P3 regate CUMPLE, P5 visible tras caer CUMPLE; P4 PARCIAL (red detrás balón entrada 00:09); P1 NO CUMPLE según Gemini (cabezas cartoon grandes "chibi") aunque hoja aprobada usuario y en acción figura ~5 cabezas con pelo. No r2 (nota ≥7). `tmp_remotion` limpio.
+- Nota: `simFinal/toonV2.ts` parte v3 + proporciones atléticas + fix ojos; hoja v4 `pruebaC/toonV2.ts` (cuello/bufanda/ojeadores) no portada.
+
+---
+
+## 2026-12-21 – Estilo personajes v4 – HOJA APROBADA
+
+- `out/hoja_personajes.png` (1080x1920, `HojaPersonajes`, `src/videos/pruebaC/toonV2.ts`). Reglas en BIBLIA.md §13 "Estilo de personajes" (usar SIEMPRE).
+- Cambios v4 vs v3: **hombros redondeados** (puntos tronco: cuello → trapecio pendiente → deltoides redondeado máx shoulderY+62 → axila → cintura; mangas chupa/sudadera dibujadas ANTES tronco para que hombro las tape sin costura, tope empieza bajo e interior hombro sin bulto), **tronco V** (teen 134/128/94/102, athletic 166/154/104/108 con torso 200 y pierna 1.06: hermano más alto y hombros más anchos), **brazos hasta medio muslo** (codo shoulderY+42+136*arm, muñeca +42+272*arm), **manos manopla simple con pulgar** (`hand` reescrita), **mandíbula hermano más marcada** (`jaw: 3.0`), **barba pocos días** (sombra + puntitos), **mismos ojos azules** (`EYE_BLUE #4f74c4`) y **misma nariz/sonrisa**; franja dorada chupa curvada; **ojeador 1** libreta rectangular esquinas redondeadas mano der + bolígrafo curvado mano izq levantada (`notebook: true` dobla codo izq), piernas algo más largas (adult leg 1.035) y zapatos mayores; **ojeador 2** bufanda rayas granate/crema cruzada X cuello, nudo + extremo colgante flecos (`scarf`, `scarfStripe`), hombro brazo que señala algo elevado.
+- Gemini hoja r1 7.5/10 (hombros cuadrados hermano [grave], nariz distinta, bufanda poco clara, libreta angulosa, manos planas); r2 tras redondear hombros, cruzar bufanda, redondear libreta, abultar manoplas: 7.5/10 (pendientes menores corregidos sin nueva r: franja curvada, piernas/pies ojeador 1, hombro inclinado ojeador 2).
+- **Pendiente**: `src/videos/simFinal/toonV2.ts` copia animada versión anterior; portar v4 al portar personajes animados. `pruebaC/toon.ts` (v1) sigue siendo PruebaC.
+
+---
+
+## 2026-12-21 – Prueba estilo C COMPLETADA
+
+- `out/prueba_C.mp4` (15 s, 1080x1920, 30 fps, 450 frames, h264 CRF 16), skill cartoon-3d-short (personajes 2D planos contorno tinta mundo 3D pintado, three.js + Remotion, cadena post tinta→DOF→bloom→tone map→grade).
+- Código `src/videos/pruebaC/` (`PruebaC` en `Root.tsx`): `story.ts` (4 planos: travelling lateral chico corriendo 0-4s, plano bajo balón 4-8s, disolvencia dolly-in grada ojeadores 8-12s, primer plano corriendo 12-15s), `world.ts` (campo tierra líneas tiza pintadas, gradas hormigón, pueblo casas/iglesia/árboles, colinas, torre focos, balón), `cast.ts` + `toon.ts` (chico 16 años kit blanco pantalón azul, ciclo carrera nuevo, 2 ojeadores sentados: uno libreta bolígrafo escribe, otro señala habla; polvo pisadas), `build.ts` (texturas pintadas). Módulos ink/lensblur/grade/shade/lights/cardshade de plantilla skill; instalados `postprocessing` y `@react-three/postprocessing`.
+- Gemini vídeo r1 7.5/10; r2 tras añadir disolvencia grada, balón menos flotante, zancada variable: 7.5/10. Fallos: rebotes raros balón plano bajo, disolvencia grada brusca, sombras muy azuladas, reacciones ojeadores robóticas. TEMP/TMP/REMOTION_TMP en `tmp_remotion/` (vacío). Sin sonido/subtítulos. Stills `out/prueba_C_test/`.
+
+---
+
+## 2026-12-20 – Fase 1b completada (rehecha look deportivo-juvenil)
+
+- Leo recreado T-pose (`leo.blend`) nuevos assets: pelo `short02` castaño, camiseta azul emblema + vaqueros `male_casualsuit04`, zapatillas `shoes05` blancas; edad macro 0.47, piel GAMEENGINE tinte cálido, ojos textura `materials/brown.mhmat` (material procedural ojos falla Blender 5.3). Render AgX, luces suaves, cámara apuntando vacío 0.92 m (encuadre cuerpo entero).
+- Probadas camisetas `shirts01` (`elvs_crude_t-shirt_male`, `toigo_basic_tucked_t-shirt`): quedan cortas/borde dentado sobre pantalón → usa camiseta `male_casualsuit04`.
+- Gemini: 6/10 frente, 5/10 3/4 (6.5/10 con polo). Fallos restantes (rigidez T-pose, manos mecánicas, ropa plástica, rostro joven) son propios assets MPFB y T-pose obligatoria Mixamo.
+- Paquetes MPFB: 10 principales + hair01 + system_hair_materials01 (faltan opcionales pants03, shoes02, shirts03). Listo Fase 1c (Mixamo).
+- Inventario capacidades/herramientas en CAPACIDADES.md.
+
+---
+
+## 2026-12-21 – Prueba estilo A COMPLETADA
+
+- `out/prueba_A.mp4` (10 s, 1080x1920, 30 fps, EEVEE).
+- Personajes: `scripts/crear_ojeadores.py` → `assets/personajes/ojeador1.blend` (chaqueta `male_casualsuit05` + `shoes05`, pelo `short04`, libreta bolígrafo) y `ojeador2.blend` (traje `male_elegantsuit01` + `shoes04`, pelo `short01`). Rigs MPFB en A-pose (brazos ~50° bajo horizontal), no T-pose.
+- Escena: `scripts/escena_prueba_a.py` (campo tierra líneas cal desgastadas, círculo central, grada 4 filas murete torres focos, pueblo/iglesia/árboles/colinas fondo, cielo atardecer procedural halo+disco solar). 3 planos: general Leo+balón (20mm), 2 ojeadores grada contraluz (85mm), primer plano Leo (85mm, DoF f/2.2). Poses/animación sutil rotación huesos Mixamo script (sin clips Mixamo). Modos: `-- stills [pct] [samples]` y `-- anim [samples] [start end]`; frames PNG `out/frames_A`, montaje ffmpeg CRF 17.
+- Gemini r1 7.5/10 (pies ojeador traje atravesaban banco); corregido subiendo asiento re-render: r2 8.5/10. Fallos menores: gesto señalar cíclico, salto luz corte primer plano, artefactos sombreado cuello/hombros MPFB. Render ~2s/frame 20 muestras.
+
+---
+
+## 2026-12-20 – Prueba estilo B COMPLETADA
+
+- Versión 2D ilustrada IA + Remotion, campo tierra atardecer.
+- 4 imágenes OpenRouter `google/gemini-nano-banana-3` ($0.2238 total, ~$0.056/img, 1680 tokens img a $0.00003): hoja personaje `out/prueba_B_img/01_hoja_personaje.png` ref en 3 planos (`02_plano_general`, `03_ojeadores`, `04_primer_plano`; 1530x2720, 9:16). Script `scripts/gen_imagenes_B.py` (prompts `scripts/prompts_B/`, log `out/prueba_B_img/log.json`).
+- Personaje: chico español 16 años, pelo castaño despeinado, camiseta blanca ribetes granate, pantalón azul marino.
+- Montaje: composición `PruebaB` (`src/components/PruebaB.tsx`, imágenes `public/prueba_B/`) zoom/pan lento, transiciones empuje blur, polvo dorado 2 capas parallax, fuga luz, viñeta, grano → `out/prueba_B.mp4` (10 s, 1080x1920, 30 fps, 300 frames, h264).
+- Gemini vídeo 7.5/10 (1ª revisión con hoja contacto descartada: modelo leyó mal frames). Fallos: piernas delgadas/bota izq rara plano general, ojeadores más realistas que resto, mano bolígrafo rígida, transición primer plano brusca, ligeras variaciones rasgos entre planos. Quedan 4 de 8 imágenes sin usar.
