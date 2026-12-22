@@ -9,12 +9,12 @@ import * as THREE from "three";
 
 export const FPS = 30;
 export const TOTAL = 240;
-export const SHOT = { RUN: 0, KICK: 90, PANEL: 150, GOAL: 180, CELEB: 199 } as const;
+export const SHOT = { RUN: 0, KICK: 90, PANEL: 133, GOAL: 163, CELEB: 182 } as const;
 export const KICK_F = 133; // fotograma de impacto: el pie (punta) toca el balón en el clip chutar F14 (120 + 13)
 export const CLIP_START = 120; // fotograma en que empieza el clip chutar (B2) / la carrera de aproximación final (B1)
 export const CLIP_CONTACT = 14; // F15 (1-based) del clip chutar = índice 14
-export const ENTRY_F = 183; // el balón cruza la línea de gol
-export const PANEL_FLASH = [150, 151, 178, 179]; // destellos blancos de 2 fotogramas
+export const ENTRY_F = 166; // el balón cruza la línea de gol (3 f tras SHOT.GOAL=163, igual que antes era 183=180+3)
+export const PANEL_FLASH = [133, 134, 161, 162]; // destellos blancos de 2 f en entrada (133-134) y salida (161-162) del panel
 
 // ---- geometría de la escena (1 unidad = 1 m; el muñeco V4 mide ~1,8) ----
 export const GOAL_X = 20;
