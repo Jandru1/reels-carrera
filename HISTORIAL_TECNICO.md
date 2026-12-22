@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-22 – Fase 3: correcciones prueba B2 → `out/prueba_B2_v2.mp4`
+
+- **Carrera en bucle** (`animB2.ts`): `setClip` envuelve `a.time` módulo la duración del clip cuando es `LoopRepeat` (correr.fbx dura 0,6333 s = 19 f; antes se quedaba clavado en `dur-1e-4` hacia los 0,63 s). Velocidad `RUN_V = 5,0 m/s` medida del apoyo real en correr.fbx (punta V4 retrocede ~5,0 m/s en apoyo: f6-10 pie izq, f15-18 pie der); `RUN_X0 = P0.x - RUN_V*4`.
+- **Balón conducido** (`timeline.ts`): ciclo de zancada 19 f; toque del pie izquierdo en fase f=4 (punta V4 a +0,462 m del cuerpo); distancia por delante del cuerpo `DRIB_MIN 0,50 + DRIB_AMP 0,06·sin(πp)` → 0,50→0,56→0,50 m (toques f=4,23,42,61,80, cada dos zancadas); tras el toque el balón gana velocidad (~5,3 m/s) y frena (~4,7 m/s) hasta el siguiente: media = RUN_V; elevación 0,04·(1-p)²·|sin(2πp)|, lateral ±0,02 m y giro acumulado `-dist/BALL_R`.
+- **Ojos V4** (`v4RealIntermedia.ts`): `buildV4(expr, gaze={x,y})`; ojos en un grupo girado a la normal del elipsoide de la cabeza en cada ojo: esclerótica casi a ras (0,026×0,029×0,008 a -4 mm), párpados de piel arriba/abajo (apertura 0,014·op / -0,017), iris 0,0135 y pupila 0,0072 (más pequeñas), brillos menores; B2 usa gaze {0, -0,003} (mira algo abajo, hacia el balón). De perfil solo se ve el ojo cercano integrado en la cara; de frente mirada más suave.
+- **Viñeta cómic** (`scripts/vineta_comic.py` → `public/prueba_B3D/05_vineta_chute_comic.png`, 1080×1920): generada desde el still f133 del render 3D (impacto del chute): saturación ×1,5, V^0,72×1,18, posterizado 7 niveles, trama Ben-Day girada 24° (periodo 11 px, solo sombras), contorno de tinta Canny 80/170 + dilatado 3×3, 54 líneas de velocidad radiales en el cielo desde el foco (520,1430) excluyendo elipse del muñeco y círculo del balón, 20 chispas de impacto, marco crema (34/58 px) + borde negro. `Panel` de `PruebaB3D.tsx` usa la nueva imagen; destellos blancos 2 f en 150-151 y 178-179 conservados (único YAVG>245 [150,151,178,179]).
+- **Render**: `out/prueba_B2_v2.mp4` (1080×1920, 30 fps, 240 f, 8 s, h264 crf 16 yuv420p, 6,4 MB); `previews/prueba_B2_v2_preview.mp4` (540×960, 0,74 MB), `previews/prueba_B2_v2_sheet.jpg` (2700×3840, 0,73 MB, 1 f/0,5 s). Comprobado: piernas cambian cada fotograma (diff mín 8,5 en f0-85), balón 0,50-0,56 m delante, viñeta con el mismo muñeco, YAVG mín 103,1. Claves revisadas: solo referencias a `~/.fcc/.env` en scripts; sin claves reales.
+
+---
+
 ## 2026-12-22 – Preparación repositorio público
 
 - `.gitignore` completado: claves (`.env*`, secretos), pesados (`*.mp4`, `*.mov`, `*.wav`, `*.blend1`, `assets/mixamo/`, `assets/pelo/`, FBX ~52 MB, PNGs >20 MB, vídeos >20 MB), `node_modules/`, `.venv*/`, `tmp_remotion/`, fotogramas intermedios (`out/frames_A/`, `out/sim_test/`, `out/prueba_C_mc_stills/`, `out/prueba_B_stills/`, `out/fase2_25d/raw/`, archivos sueltos grandes en `out/`).

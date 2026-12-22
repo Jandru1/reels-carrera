@@ -66,10 +66,11 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 1 completada (muñeco V4 + hoja aprobada). Opción B aprobada: B2 (Mixamo) para acciones
-  complejas; B1 (código) para lo sencillo.
+- **Fase**: 3 en curso — prueba B2 corregida: `out/prueba_B2_v2.mp4` (carrera en bucle continuo a 5 m/s,
+  balón conducido a 0,50-0,56 m con toque cada dos zancadas, ojos V4 integrados, viñeta cómic del
+  fotograma 133). Previews: `previews/prueba_B2_v2_preview.mp4` y `previews/prueba_B2_v2_sheet.jpg`.
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
-- **Siguiente**: Fase 2 — descargar y aplicar animaciones Mixamo al muñeco V4.
+- **Siguiente**: revisión Gemini/visual de v2 y extensión a B1 (mismos ojos/viñeta) y más clips Mixamo.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md.
 
 ## Biblia del proyecto

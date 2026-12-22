@@ -17,7 +17,10 @@ const BROWS: Record<Expr, { p: Array<[number, number]>; r: number }> = {
   celebracion: { p: [[0.024, 0.262], [0.066, 0.279], [0.110, 0.262]], r: 0.012 }, // muy arqueadas
 };
 
-export const buildV4 = (expr: Expr = "alegre"): Rig => {
+/** mirada: desplazamiento (m) de iris y pupila sobre el plano del ojo (x = hacia su izquierda, y = arriba) */
+export type Gaze = { x?: number; y?: number };
+
+export const buildV4 = (expr: Expr = "alegre", gaze: Gaze = {}): Rig => {
   const b = new RigBuilder(makeMats({}, 0.54));
   const root = b.root;
 
@@ -113,13 +116,27 @@ export const buildV4 = (expr: Expr = "alegre"): Rig => {
     } else {
       const op = expr === "triste" ? 0.86 : expr === "concentrado" ? 0.52 : 1; // apertura del ojo (el párpado baja desde arriba)
       const gy = expr === "triste" ? -0.007 : 0; // mirada baja si está triste
-      const ry = 0.046 * op, eyC = ey - 0.046 + ry;
       const k = 0.55 + 0.45 * op;
-      b.add(head, ellipsoid(0.038, ry, 0.022), PAL.sclera, [ex, eyC, z - 0.008]);
-      b.add(head, ellipsoid(0.026, 0.031 * k, 0.015), PAL.iris, [ex - 0.002 * s, eyC - 0.002 * k + gy, z + 0.007]);
-      b.add(head, ellipsoid(0.014, 0.0165 * k, 0.011), PAL.pupil, [ex - 0.002 * s, eyC - 0.002 * k + gy, z + 0.014]);
-      b.add(head, ellipsoid(0.007, 0.0078 * k, 0.006), "#ffffff", [ex - 0.012 * s, eyC + 0.013 * k + gy, z + 0.021]);
-      b.add(head, ellipsoid(0.003, 0.0034 * k, 0.004), "#ffffff", [ex + 0.01 * s, eyC - 0.013 * k + gy, z + 0.021]);
+      // ojo integrado en la cara: marco tangente al elipsoide de la cabeza en (ex, ey), girado hacia su normal
+      const nx = ex / (RX * RX), ny = (ey - CY) / (RY * RY), nz = (z - CZ) / (RZ * RZ);
+      const nl = Math.hypot(nx, ny, nz);
+      const eye = new THREE.Group();
+      eye.position.set(ex, ey, z);
+      eye.rotation.y = Math.atan2(nx / nl, nz / nl);
+      head.add(eye);
+      // apertura entre párpados (en el plano del ojo, z = hacia fuera): el superior baja con op
+      const top = 0.014 * op, bot = -0.017;
+      // globo ocular casi a ras (solo 4 mm por delante de la superficie): de perfil queda dentro del contorno de la cara
+      b.add(eye, ellipsoid(0.026, 0.029, 0.008), PAL.sclera, [0, 0, -0.004]);
+      // párpados superior e inferior en piel: dan forma de almendra y funden el ojo con la cara
+      b.add(eye, ellipsoid(0.031, 0.015, 0.010), PAL.skin, [0, top + 0.015, -0.002]);
+      b.add(eye, ellipsoid(0.030, 0.012, 0.010), PAL.skin, [0, bot - 0.012, -0.002]);
+      // iris y pupila algo más pequeños, con la mirada (gaze) hacia donde va la acción
+      const gx = gaze.x ?? 0, gyv = (gaze.y ?? 0) + gy;
+      b.add(eye, ellipsoid(0.0135, 0.0145 * k, 0.004), PAL.iris, [-0.0015 * s + gx, gyv, 0.002]);
+      b.add(eye, ellipsoid(0.0072, 0.0086 * k, 0.003), PAL.pupil, [-0.0015 * s + gx, gyv, 0.004]);
+      b.add(eye, ellipsoid(0.0034, 0.0038 * k, 0.0025), "#ffffff", [-0.0015 * s + gx - 0.005, 0.0058 * k + gyv, 0.0055]);
+      b.add(eye, ellipsoid(0.0016, 0.0018 * k, 0.002), "#ffffff", [-0.0015 * s + gx + 0.0042, -0.0055 * k + gyv, 0.0055]);
       if (expr === "triste") {
         // lágrima: gota azulada en el pico exterior-inferior del ojo, con su brillo
         const tx = ex + 0.031 * s, ty = eyC - 0.022 + gy;

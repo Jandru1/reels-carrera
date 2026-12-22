@@ -1,6 +1,7 @@
 // Prueba de la opción B: muñeco V4 (mismo en las dos versiones) dentro de la escena 3D del campo al atardecer.
 // PruebaB1 = animación por código (animB1.ts) · PruebaB2 = clips de Mixamo por FBXLoader (animB2.ts).
-// Balón, cámara, red y viñeta son idénticos en las dos versiones (timeline.ts / scene.ts).
+// Balón, cámara y red son idénticos en las dos versiones (timeline.ts / scene.ts).
+// Viñeta (Panel): fotograma 133 del render 3D pasado a cómic con scripts/vineta_comic.py.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AbsoluteFill, Img, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
@@ -25,11 +26,13 @@ const World: React.FC<{ field: Field; actor: Actor }> = ({ field, actor }) => {
   return <primitive object={field.root} dispose={null} />;
 };
 
+// Viñeta de cómic generada por código (scripts/vineta_comic.py) a partir del fotograma 133 del propio render 3D
+// (momento del chute): mismo muñeco V4, con tinta, trama de puntos, líneas de velocidad y marco.
 const Panel: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      <Img src={staticFile("prueba_B3D/04_chute_lateral.png")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      <Img src={staticFile("prueba_B3D/05_vineta_chute_comic.png")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       {PANEL_FLASH.includes(frame) && <AbsoluteFill style={{ backgroundColor: "#fff" }} />}
     </AbsoluteFill>
   );

@@ -71,7 +71,7 @@ export class ActorB2 {
       return restPos[k];
     };
     // 2) piezas del muñeco V4 (se separan de su raíz y se cuelgan de los huesos)
-    const rig = buildV4();
+    const rig = buildV4("alegre", { x: 0, y: -0.003 }); // mirada algo baja, hacia el balón / la acción
     for (const j of JOINTS) rig.joints[j].removeFromParent();
     this.pelvisJoint = rig.joints.pelvis;
 
@@ -126,7 +126,9 @@ export class ActorB2 {
       this.cur = name;
     }
     const a = this.actions[name];
-    a.time = Math.min(Math.max(0, t), a.getClip().duration - 1e-4);
+    const dur = a.getClip().duration;
+    // correr en bucle continuo durante todo el plano: el tiempo se envuelve módulo la duración del clip
+    a.time = a.loop === THREE.LoopRepeat ? ((t % dur) + dur) % dur : Math.min(Math.max(0, t), dur - 1e-4);
     this.mixer.update(0);
   }
 

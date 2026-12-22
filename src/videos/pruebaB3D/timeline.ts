@@ -35,8 +35,13 @@ export const BALL_LOCAL_Z = 1.80 * K_SCALE; // distancia del balón al origen de
 export const P0 = { x: KICK.x - BALL_LOCAL_Z * FWD[0], z: KICK.z - BALL_LOCAL_Z * FWD[1] }; // inicio de la aproximación final (f=120)
 export const CELEB = { x: 10.6, z: 1.0 };
 export const E = { x: GOAL_X + 0.02, y: 1.88, z: 1.5 }; // punto de entrada en la portería
-export const RUN_V = 5.0; // m/s durante la carrera (f 0-120): 20 m en 4 s
-export const RUN_X0 = P0.x - 20;
+export const RUN_V = 5.0; // m/s durante la carrera (f 0-120): velocidad medida del apoyo del pie en correr.fbx (~5,0 m/s)
+export const RUN_X0 = P0.x - RUN_V * 4;
+// ciclo de zancada del clip correr (0,6333 s = 19 f): 2 zancadas = 1 ciclo completo
+export const RUN_CYCLE_F = 19;
+export const RUN_TAP_F = 4; // fase del ciclo en que la bota izquierda llega más adelante (punta V4 a +0,462 m del cuerpo)
+export const DRIB_MIN = 0.50; // distancia mínima balón-cuerpo (m), justo en el toque
+export const DRIB_AMP = 0.06; // avance extra que gana el balón tras el toque; velocidad media = RUN_V
 
 const fr = (f: number) => f / FPS;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -69,16 +74,22 @@ const ballPts: BallState[] = [];
   const vEntryY = vy0 - 9.8 * T;
   let x = E.x, y = E.y, z = E.z, ux = vx, uy = vEntryY, uz = vz, rest = false;
   const dt = 1 / FPS;
+  let roll = 0, prevBx = 0;
   for (let f = 0; f < TOTAL; f++) {
     if (f < SHOT.KICK) {
-      // regate: el balón va delante del pie, con pequeños botes al empujarlo
+      // conducción: el balón va 0,50-0,56 m por delante del cuerpo y recibe un toque del pie
+      // cada ciclo completo (dos zancadas, cuando la bota izquierda llega a su punto más adelante).
+      // Tras el toque gana algo de velocidad y se adelanta; luego frena hasta que el pie lo alcanza.
+      // Velocidad media del balón = RUN_V (misma que el jugador).
       const r = RUN_X0 + RUN_V * fr(f);
-      const ph = (2 * Math.PI * f) / 20;
-      const bx = r + 0.64 + 0.1 * Math.sin(ph + 0.5);
-      const hop = Math.max(0, Math.sin(ph + 1.1));
-      ballPts.push({ x: bx, y: BALL_R + 0.03 * hop * hop, z: P0.z + 0.035 * Math.sin(ph * 0.5 + 0.3), rz: -(bx - (RUN_X0 + 0.64)) / BALL_R });
+      const p = (((f - RUN_TAP_F) / RUN_CYCLE_F) % 1 + 1) % 1;
+      const bx = r + DRIB_MIN + DRIB_AMP * Math.sin(Math.PI * p);
+      if (f > 0) roll -= (bx - prevBx) / BALL_R;
+      prevBx = bx;
+      const hop = 0.04 * (1 - p) * (1 - p) * Math.abs(Math.sin(2 * Math.PI * p));
+      ballPts.push({ x: bx, y: BALL_R + hop, z: P0.z + 0.02 * Math.sin(Math.PI * p), rz: roll });
     } else if (f <= KICK_F) {
-      ballPts.push({ x: KICK.x, y: BALL_R, z: KICK.z, rz: -(KICK.x - (RUN_X0 + 0.64)) / BALL_R });
+      ballPts.push({ x: KICK.x, y: BALL_R, z: KICK.z, rz: roll });
     } else if (f < ENTRY_F) {
       const t = (f - KICK_F) / FPS;
       ballPts.push({ x: KICK.x + vx * t, y: BALL_R + vy0 * t - 4.9 * t * t, z: KICK.z + vz * t, rz: -(vx * t) / BALL_R * 0.3 });
