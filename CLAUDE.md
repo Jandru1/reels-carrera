@@ -64,7 +64,7 @@ en T-pose (necesaria para Mixamo, NO cambiarla), renders frente/perfil/tres cuar
 
 ## Estado actual
 
-Preparación del repositorio público (22-12-2026): `.gitignore` completado con exclusiones de claves (`.env*`, patrones de secretos), archivos pesados (`*.mp4`, `*.mov`, `*.wav`, `*.blend1`, `assets/mixamo/`, `assets/pelo/`, FBX ~52 MB, PNGs >20 MB, vídeos >20 MB), `node_modules/`, `.venv*/`, `tmp_remotion/`, fotogramas intermedios (`out/frames_A/`, `out/sim_test/`, `out/prueba_C_mc_stills/`, `out/prueba_B_stills/`, `out/fase2_25d/raw/`, archivos sueltos grandes en `out/`). Verificación de claves: solo referencias a `~/.fcc/.env` en `scripts/gen_imagenes_B.py` y `scripts/gen_imagenes_C.py` (leer la clave, no la contienen). Creado `SKILLS.md` con 7 skills instaladas (animation-principles, banana3-25d-parallax, cartoon-3d-short, find-skills, gemini-api-cli, motion-art-direction, remotion-video) y sus fuentes. Añadida sección "Repositorio" a CLAUDE.md. Repositorio git listo para inicializar. `tmp_remotion/` vaciado.
+Preparación del repositorio público (22-12-2026): `.gitignore` completado con exclusiones de claves (`.env*`, patrones de secretos), archivos pesados (`*.mp4`, `*.mov`, `*.wav`, `*.blend1`, `assets/mixamo/`, `assets/pelo/`, FBX ~52 MB, PNGs >20 MB, vídeos >20 MB), `node_modules/`, `.venv*/`, `tmp_remotion/`, fotogramas intermedios (`out/frames_A/`, `out/sim_test/`, `out/prueba_C_mc_stills/`, `out/prueba_B_stills/`, `out/fase2_25d/raw/`, archivos sueltos grandes en `out/`). Verificación de claves: solo referencias a `~/.fcc/.env` en `scripts/gen_imagenes_B.py` y `scripts/gen_imagenes_C.py` (leer la clave, no la contienen). Creado `SKILLS.md` con 7 skills instaladas (animation-principles, banana3-25d-parallax, cartoon-3d-short, find-skills, gemini-api-cli, motion-art-direction, remotion-video) y sus fuentes. Añadida sección "Repositorio" a CLAUDE.md. **Repositorio GitHub CREADO Y PUSHEADO**: https://github.com/Jandru1/reels-carrera (público, 317 archivos, ~186 MB trackeados). `tmp_remotion/` vaciado.
 
 Proyecto movido a `~/GitHub/reels-carrera` (22-12-2026), antes en `~/Documents/reels-carrera`, para subirlo como
 repositorio. Se recogió el único resto suelto (`~/reels-carrera/assets/prueba-voz.wav`, 8 s, 389 KB) → `assets/prueba-voz.wav`.
@@ -72,8 +72,7 @@ Añadidos `.gitignore` (excluye `node_modules/`, `.venv-img/`, `tmp_remotion/`, 
 intermedias `out/frames_A/`, `out/sim_test/`, `out/prueba_C_mc_stills/`, `out/prueba_B_stills/`, `out/fase2_25d/raw/`) y
 `README.md` (estructura y comandos). No había rutas absolutas en scripts/código. Comprobado tras la mudanza: `remotion still
 ExpresionesV4` da el mismo PNG (md5 idéntico). 1016 ficheros sin contar `node_modules`/`.venv-img`; 2,7 GB en total
-(`out` 1,2 GB, `public` 201 MB, `assets` 175 MB, `node_modules` 1,1 GB). Repositorio git SIN inicializar (pendiente de
-decisión del usuario). `tmp_remotion/` vaciado.
+(`out` 1,2 GB, `public` 201 MB, `assets` 175 MB, `node_modules` 1,1 GB). **Repositorio git INICIALIZADO Y SUBIDO A GITHUB**. `tmp_remotion/` vaciado.
 
 Expresiones faciales del muñeco V4 (22-12-2026): `out/v4_expresiones.png` (1080x1920, composición `ExpresionesV4` en
 `src/Root.tsx`, código `src/videos/variantes/ExpresionesV4.tsx`): 4 bustos de frente (TRISTE, CONCENTRADO, ALEGRE,
