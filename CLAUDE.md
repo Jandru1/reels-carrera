@@ -67,7 +67,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 ## Estado actual
 
 - **Fase**: 3 completada — prueba B2 v3 aprobada: `out/prueba_B2_v3.mp4` (carrera continua, balón siempre visible,
-  viñeta en frame 122 = máxima tensión pierna atrás, transición perfil→frontal suave 10 frames).
+  viñeta en frame 134 = **impacto real**, transición perfil→frontal suave 10 frames).
   Catálogo Mixamo renderizado: `out/catalogo_animaciones.mp4` (68 animaciones, 2s c/u, nombres en pantalla).
   Biblioteca JSON: `assets/mixamo/biblioteca.json` + función reutilizable `loadMixamoLibrary()` + `MixamoActor.apply()`.
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.

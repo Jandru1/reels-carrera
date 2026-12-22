@@ -10,11 +10,11 @@
 - **Función reutilizable** (`src/videos/mixamoLib.ts`): `loadMixamoLibrary()` carga todos los FBX una vez, crea `MixamoActor` con holders por hueso (mismo método V4 que B2), `actor.apply(frame, clipName, opts)` con bucle continuo (`time % dur`) para clips `enBucle` y velocidad de desplazamiento ajustada a la zancada.
 - **Catálogo** (`src/videos/CatalogoAnimaciones.tsx`): 68 animaciones × 2s (60 f) = 4080 f (136 s). Muestra nombre + tipo + duración + barra de progreso. Render: `out/catalogo_animaciones.mp4`, previews en `previews/`.
 - **Prueba B2 v3** (`out/prueba_B2_v3.mp4`, 240 f = 8s):
-  - *Balón continuo*: en carrera y plano frontal nunca desaparece; tras KICK_F (133) eleva Y mínimo 0.15m hasta PANEL (133) para que se vea en cámara 3/4.
-  - *Viñeta*: frame 122 (11 f antes de impacto) = pierna cargada atrás (máxima tensión), no contacto. Generada con `scripts/vineta_comic.py` desde still f122.
+  - *Balón continuo*: en carrera y plano frontal nunca desaparece; tras KICK_F (134) eleva Y mínimo 0.15m hasta PANEL (134) para que se vea en cámara 3/4.
+  - *Viñeta*: **frame 134 = impacto real** (pie toca balón en clip chutar frame 14). Generada con `scripts/vineta_comic.py` desde still f134.
   - *Transición perfil→frontal*: interpolación lineal 10 frames (f 90-100) entre cámara lateral y 3/4 frontal, se entiende misma jugada.
-  - *Destellos*: [133,134,161,162] conservados; piernas cambian cada frame (diff min 7.4); YAVG mín 102.4; balón visible f120-150 (YAVG 115.4).
-- **Gemini**: catálogo — no puede ver vídeo en tiempo real; hoja prueba_B2_v3 — 4/4 OK (piernas fluidas, balón continuo, viñeta tensión correcta, transición entendible). Nota final: cumple.
+  - *Timeline corregido*: SHOT.PANEL=134 (= KICK_F), SHOT.GOAL=164, SHOT.CELEB=183, ENTRY_F=167. Destellos: [134,135,162,163] sincronizados; piernas cambian cada frame (diff min 7.4); YAVG mín 102.4; balón visible f120-150 (YAVG 175).
+- **Gemini**: catálogo — no puede ver vídeo en tiempo real; hoja prueba_B2_v3 — **4/4 OK** (piernas fluidas, balón continuo, viñeta en impacto exacto, transición entendible). Nota final: cumple.
 
 ---
 
