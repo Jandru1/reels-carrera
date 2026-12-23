@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { AbsoluteFill } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import { buildMuneco, MunecoConfig } from "../variantes/muneco";
+import { buildMuneco, Expr, MunecoConfig } from "../variantes/muneco";
 import tu from "../../../assets/reparto/tu.json";
 import hermanoMadrid from "../../../assets/reparto/hermano_madrid.json";
 import hermanoCalle from "../../../assets/reparto/hermano_calle.json";
@@ -24,21 +24,21 @@ const CAM_D = H / PXU / (2 * Math.tan((FOV * Math.PI) / 360));
 const px2w = (px: number) => (px - W / 2) / PXU;
 const py2w = (px: number) => (H / 2 - px) / PXU;
 
-type Item = { cfg: MunecoConfig; label: string; col: number; row: number };
+type Item = { cfg: MunecoConfig; label: string; expr: Expr; col: number; row: number };
 const ROWS = 4, ROW_TOP = 100, ROW_H = 455, BASE_OFF = 385;
 const COLS = [180, 540, 900];
 
 const ITEMS: Item[] = [
-  { cfg: tu as MunecoConfig, label: "TÚ", col: 0, row: 0 },
-  { cfg: hermanoMadrid as MunecoConfig, label: "TU HERMANO · MADRID", col: 1, row: 0 },
-  { cfg: hermanoCalle as MunecoConfig, label: "TU HERMANO · CALLE", col: 2, row: 0 },
-  { cfg: ojeador1 as MunecoConfig, label: "OJEADOR 1", col: 0, row: 1 },
-  { cfg: ojeador2 as MunecoConfig, label: "OJEADOR 2", col: 1, row: 1 },
-  { cfg: entrenador as MunecoConfig, label: "ENTRENADOR", col: 2, row: 1 },
-  { cfg: padre as MunecoConfig, label: "TU PADRE", col: 0, row: 2 },
-  { cfg: madre as MunecoConfig, label: "TU MADRE", col: 1, row: 2 },
-  { cfg: rival as MunecoConfig, label: "RIVAL", col: 2, row: 2 },
-  { cfg: portero as MunecoConfig, label: "PORTERO", col: 1, row: 3 },
+  { cfg: tu as MunecoConfig, label: "TÚ", expr: "alegre", col: 0, row: 0 },
+  { cfg: hermanoMadrid as MunecoConfig, label: "TU HERMANO · MADRID", expr: "ambicion", col: 1, row: 0 },
+  { cfg: hermanoCalle as MunecoConfig, label: "TU HERMANO · CALLE", expr: "triste", col: 2, row: 0 },
+  { cfg: ojeador1 as MunecoConfig, label: "OJEADOR 1", expr: "preocupacion", col: 0, row: 1 },
+  { cfg: ojeador2 as MunecoConfig, label: "OJEADOR 2", expr: "sorpresa", col: 1, row: 1 },
+  { cfg: entrenador as MunecoConfig, label: "ENTRENADOR", expr: "enfado", col: 2, row: 1 },
+  { cfg: padre as MunecoConfig, label: "TU PADRE", expr: "neutral", col: 0, row: 2 },
+  { cfg: madre as MunecoConfig, label: "TU MADRE", expr: "ilusion", col: 1, row: 2 },
+  { cfg: rival as MunecoConfig, label: "RIVAL", expr: "chuleria", col: 2, row: 2 },
+  { cfg: portero as MunecoConfig, label: "PORTERO", expr: "concentrado", col: 1, row: 3 },
 ];
 
 const CamRig: React.FC = () => {
@@ -68,7 +68,7 @@ type Placed = { root: THREE.Object3D; label: string; col: number; row: number; w
 export const HojaReparto: React.FC = () => {
   const placed = useMemo<Placed[]>(() => {
     return ITEMS.map((it) => {
-      const rig = buildMuneco(it.cfg, "neutral");
+      const rig = buildMuneco(it.cfg, it.expr);
       const obj = rig.root;
       obj.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(obj);

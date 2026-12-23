@@ -3,7 +3,7 @@
   "piel": "#f8d5b0",
   "iris": "#4f74c4",
   "pelo": {
-    "estilo": "tupe",
+    "estilo": "despeinado",
     "color": "#4b3324",
     "color2": "#33231a",
     "ceja": "#33231a"
@@ -11,7 +11,7 @@
   "altura": 1.06,
   "complexion": 1.05,
   "hombros": 1.16,
-  "barba": "pocos_dias",
+  "barba": "ninguna",
   "ropa": {
     "torso": "camiseta",
     "manga": "corta",

@@ -18,6 +18,13 @@ const INFO: Record<Expr, { name: string; desc: string }> = {
   concentrado: { name: "CONCENTRADO", desc: "cejas fruncidas hacia dentro y muy bajas · arrugas entre las cejas · ojos entrecerrados · boca apretada y firme" },
   alegre: { name: "ALEGRE", desc: "ojos muy abiertos con brillos · cejas arqueadas (una más alta) · sonrisa abierta con dientes" },
   celebracion: { name: "CELEBRACIÓN", desc: "ojos cerrados en arco (pestañas ∩) · cejas muy alzadas · boca muy abierta rugiendo: dientes arriba y abajo, lengua" },
+  neutral: { name: "NEUTRAL", desc: "cejas relajadas · ojos abiertos · boca cerrada con sonrisa leve y labios suaves" },
+  ambicion: { name: "AMBICIÓN", desc: "cejas bajas y decididas · ojos entrecerrados · media sonrisa cerrada con la comisura alzada" },
+  preocupacion: { name: "PREOCUPACIÓN", desc: "cejas con el interior alzado · ojos muy abiertos · boca pequeña tensa y entreabierta" },
+  sorpresa: { name: "SORPRESA", desc: "cejas muy altas y arqueadas · ojos muy abiertos · boca redonda en O" },
+  enfado: { name: "ENFADO", desc: "cejas muy fruncidas hacia dentro · ojos entrecerrados · labios apretados con comisuras muy caídas" },
+  ilusion: { name: "ILUSIÓN", desc: "cejas arqueadas · ojos brillantes · sonrisa amplia cerrada" },
+  chuleria: { name: "CHULERÍA", desc: "una ceja alzada · ojos relajados · sonrisa de medio lado" },
 };
 
 const Cam: React.FC = () => {

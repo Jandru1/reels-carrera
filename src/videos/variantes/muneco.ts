@@ -5,7 +5,9 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rig, RigBuilder, ellipsoid, hairShell, limb, loftY, makeMats, smooth, tubeAlong } from "./rig";
 
-export type Expr = "triste" | "concentrado" | "neutral" | "alegre" | "celebracion";
+export type Expr =
+  | "triste" | "concentrado" | "neutral" | "alegre" | "celebracion"
+  | "ambicion" | "preocupacion" | "sorpresa" | "enfado" | "ilusion" | "chuleria";
 export type Gaze = { x?: number; y?: number };
 
 export type Peinado =
@@ -77,6 +79,25 @@ const BROWS: Record<Expr, { p: Array<[number, number]>; r: number }> = {
   neutral: { p: [[0.024, 0.256], [0.066, 0.264], [0.110, 0.255]], r: 0.0115 },
   alegre: { p: [[0.024, 0.254], [0.066, 0.272], [0.108, 0.254]], r: 0.011 },
   celebracion: { p: [[0.024, 0.262], [0.066, 0.279], [0.110, 0.262]], r: 0.012 },
+  ambicion: { p: [[0.024, 0.244], [0.066, 0.252], [0.110, 0.268]], r: 0.013 },
+  preocupacion: { p: [[0.024, 0.270], [0.066, 0.266], [0.110, 0.245]], r: 0.011 },
+  sorpresa: { p: [[0.024, 0.279], [0.066, 0.294], [0.110, 0.276]], r: 0.011 },
+  enfado: { p: [[0.020, 0.236], [0.066, 0.250], [0.112, 0.270]], r: 0.014 },
+  ilusion: { p: [[0.024, 0.260], [0.066, 0.276], [0.108, 0.258]], r: 0.0105 },
+  chuleria: { p: [[0.024, 0.250], [0.066, 0.262], [0.110, 0.264]], r: 0.012 },
+};
+// apertura de ojos y desplazamiento de mirada por expresión
+const EYES: Record<Exclude<Expr, "celebracion">, { op: number; gy: number }> = {
+  triste: { op: 0.86, gy: -0.007 },
+  concentrado: { op: 0.52, gy: 0 },
+  neutral: { op: 1, gy: 0 },
+  alegre: { op: 1, gy: 0 },
+  ambicion: { op: 0.82, gy: 0.001 },
+  preocupacion: { op: 1.08, gy: 0 },
+  sorpresa: { op: 1.32, gy: 0.001 },
+  enfado: { op: 0.58, gy: 0 },
+  ilusion: { op: 1.08, gy: 0.001 },
+  chuleria: { op: 0.88, gy: 0 },
 };
 
 // dígitos de 7 segmentos (para el dorsal de la camiseta)
@@ -351,8 +372,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
       const arc: Array<[number, number]> = [[-0.029, -0.010], [-0.017, 0.007], [0, 0.013], [0.017, 0.007], [0.029, -0.010]];
       b.add(head, tubeAlong(arc.map(([dx, dy]) => [ex + dx, ey + dy, lz(dx, dy)] as [number, number, number]), 0.005, 20), "#2b1d22");
     } else {
-      const op = expr === "triste" ? 0.86 : expr === "concentrado" ? 0.52 : 1;
-      const gy = expr === "triste" ? -0.007 : 0;
+      const { op, gy } = EYES[expr];
       const k = 0.55 + 0.45 * op;
       const nx = ex / (RX * RX), ny = (ey - CY) / (RY * RY), nz = (z - CZ) / (RZ * RZ);
       const nl = Math.hypot(nx, ny, nz);
@@ -363,7 +383,8 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
       const ew = 0.026 * oAncho, eh = 0.029 * oAlto;
       b.add(eye, ellipsoid(ew, eh, 0.008), "#fbfaf5", [0, 0, -0.004]);
       // sin contorno grueso arriba/abajo: solo una línea fina en el párpado superior
-      const ly = (v: number) => v * eh * (0.3 + 0.7 * op);
+      const lop = Math.min(1.06, op);
+      const ly = (v: number) => v * eh * (0.3 + 0.7 * lop);
       b.add(eye, tubeAlong([
         [-ew * 1.02, ly(0.16), 0.0035], [-ew * 0.55, ly(0.84), 0.006], [0, ly(1.0), 0.007], [ew * 0.55, ly(0.84), 0.006], [ew * 1.02, ly(0.16), 0.0035],
       ], 0.0023, 16), "#3b2a26");
@@ -385,7 +406,9 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
       }
     }
     const bw = BROWS[expr];
-    const raise = expr === "alegre" && s === 1 ? 0.009 : 0;
+    const raise = s === 1
+      ? (expr === "alegre" ? 0.009 : expr === "chuleria" ? 0.014 : expr === "ilusion" ? 0.006 : 0)
+      : (expr === "ilusion" ? 0.002 : 0);
     const br = bw.p.map(([x, y], i) => [x * s, y + raise * [0.4, 1, 0.25][i] + cAltura + cInclin * (0.07 - x)] as [number, number]);
     b.add(head, tubeAlong(br.map(([x, y]) => [x, y, hz(x, y) + 0.005] as [number, number, number]), bw.r * cGrosor, 16), CEJA);
   }
@@ -395,32 +418,63 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   // boca
   const mz = (x: number, y: number, d = 0) => hz(x, y) + d;
   const MOUTH = "#7a3d36";
+  const lip = mixHex(PIEL, "#b4605a", 0.42);
+  const lipD = mixHex(PIEL, "#7f4440", 0.5);
+  const seam = (pts: Array<[number, number]>, r = 0.0021) =>
+    b.add(head, tubeAlong(pts.map(([x, y]) => [x, y, mz(x, y, 0.005)] as [number, number, number]), r, 20), lipD);
   if (expr === "triste") {
-    b.add(head, ellipsoid(0.021, 0.008, 0.009), MOUTH, [0.002, 0.078, mz(0.002, 0.078, 0.002)]);
-    b.add(head, tubeAlong([
-      [-0.046, 0.081, mz(-0.046, 0.081, 0.002)], [-0.022, 0.089, mz(-0.022, 0.089, 0.003)], [0.002, 0.093, mz(0.002, 0.093, 0.003)], [0.026, 0.089, mz(0.026, 0.089, 0.003)], [0.050, 0.081, mz(0.050, 0.081, 0.002)],
-    ], 0.0052, 22), MOUTH);
+    // tristeza: comisuras caídas, labios suaves
+    b.add(head, ellipsoid(0.026, 0.006, 0.009), lip, [0.002, 0.086, mz(0.002, 0.086, 0.003)]);
+    b.add(head, ellipsoid(0.022, 0.007, 0.010), lip, [0.002, 0.077, mz(0.002, 0.077, 0.004)]);
+    seam([[-0.034, 0.077], [-0.016, 0.084], [0.002, 0.087], [0.020, 0.084], [0.038, 0.077]]);
   } else if (expr === "concentrado") {
-    b.add(head, ellipsoid(0.026, 0.0068, 0.010), MOUTH, [0.001, 0.076, mz(0.001, 0.076, 0.003)]);
-    b.add(head, tubeAlong([
-      [-0.047, 0.086, mz(-0.047, 0.086, 0.003)], [-0.024, 0.086, mz(-0.024, 0.086, 0.004)], [0.002, 0.083, mz(0.002, 0.083, 0.004)], [0.028, 0.086, mz(0.028, 0.086, 0.004)], [0.051, 0.086, mz(0.051, 0.086, 0.003)],
-    ], 0.0055, 22), MOUTH);
+    // concentración: boca firme y cerrada
+    b.add(head, ellipsoid(0.027, 0.0055, 0.009), lip, [0.002, 0.09, mz(0.002, 0.09, 0.003)]);
+    b.add(head, ellipsoid(0.023, 0.0065, 0.010), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
+    seam([[-0.034, 0.086], [-0.014, 0.084], [0.002, 0.083], [0.020, 0.084], [0.038, 0.086]]);
   } else if (expr === "neutral") {
-    // boca cerrada, sonrisa leve, labios suaves sin contorno marrón
-    const lip = mixHex(PIEL, "#b4605a", 0.42);
-    const lipD = mixHex(PIEL, "#7f4440", 0.5);
+    // serenidad: boca cerrada, sonrisa leve
     b.add(head, ellipsoid(0.027, 0.0055, 0.009), lip, [0.002, 0.095, mz(0.002, 0.095, 0.003)]);
     b.add(head, ellipsoid(0.024, 0.0075, 0.010), lip, [0.002, 0.081, mz(0.002, 0.081, 0.004)]);
-    b.add(head, tubeAlong([
-      [-0.031, 0.091, mz(-0.031, 0.091, 0.004)], [-0.014, 0.087, mz(-0.014, 0.087, 0.006)], [0.002, 0.086, mz(0.002, 0.086, 0.006)], [0.018, 0.087, mz(0.018, 0.087, 0.006)], [0.035, 0.091, mz(0.035, 0.091, 0.004)],
-    ], 0.0021, 18), lipD);
+    seam([[-0.031, 0.091], [-0.014, 0.087], [0.002, 0.086], [0.018, 0.087], [0.035, 0.091]]);
   } else if (expr === "alegre") {
-    const lip = mixHex(PIEL, "#b4605a", 0.42);
+    // alegría: sonrisa abierta con dientes
     b.add(head, ellipsoid(0.058, 0.017, 0.018), "#5c2b2a", [0.004, 0.09, mz(0.004, 0.09, -0.004)]);
     b.add(head, ellipsoid(0.044, 0.0065, 0.011), "#fffdf6", [0.004, 0.098, mz(0.004, 0.098, 0.006)]);
     b.add(head, ellipsoid(0.05, 0.007, 0.012), lip, [0.004, 0.109, mz(0.004, 0.109, 0.002)]);
     b.add(head, ellipsoid(0.036, 0.0065, 0.009), lip, [0.004, 0.071, mz(0.004, 0.071, 0.001)]);
+  } else if (expr === "ambicion") {
+    // ambición: media sonrisa cerrada y decidida (comisura derecha arriba)
+    b.add(head, ellipsoid(0.028, 0.0055, 0.009), lip, [0.003, 0.093, mz(0.003, 0.093, 0.003)]);
+    b.add(head, ellipsoid(0.024, 0.007, 0.010), lip, [0.003, 0.08, mz(0.003, 0.08, 0.004)]);
+    seam([[-0.028, 0.085], [-0.008, 0.083], [0.012, 0.084], [0.042, 0.096]], 0.0022);
+  } else if (expr === "preocupacion") {
+    // preocupación: boca pequeña tensa, entreabierta
+    b.add(head, ellipsoid(0.024, 0.006, 0.009), lip, [0.002, 0.09, mz(0.002, 0.09, 0.003)]);
+    b.add(head, ellipsoid(0.02, 0.0065, 0.010), lip, [0.002, 0.077, mz(0.002, 0.077, 0.004)]);
+    b.add(head, ellipsoid(0.015, 0.005, 0.008), "#5c2b2a", [0.002, 0.083, mz(0.002, 0.083, 0.005)]);
+    seam([[-0.026, 0.079], [-0.01, 0.085], [0.002, 0.086], [0.015, 0.085], [0.030, 0.079]]);
+  } else if (expr === "sorpresa") {
+    // sorpresa: boca redonda en O
+    b.add(head, ellipsoid(0.022, 0.024, 0.010), lip, [0.002, 0.083, mz(0.002, 0.083, 0.002)]);
+    b.add(head, ellipsoid(0.014, 0.017, 0.008), "#4a1f20", [0.002, 0.083, mz(0.002, 0.083, 0.006)]);
+  } else if (expr === "enfado") {
+    // enfado: labios apretados y comisuras muy caídas
+    b.add(head, ellipsoid(0.032, 0.0065, 0.010), lip, [0.002, 0.091, mz(0.002, 0.091, 0.003)]);
+    b.add(head, ellipsoid(0.029, 0.0075, 0.011), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
+    seam([[-0.04, 0.076], [-0.018, 0.085], [0.002, 0.088], [0.022, 0.085], [0.044, 0.076]], 0.0026);
+  } else if (expr === "ilusion") {
+    // ilusión: sonrisa amplia cerrada, brillante
+    b.add(head, ellipsoid(0.034, 0.006, 0.010), lip, [0.002, 0.097, mz(0.002, 0.097, 0.003)]);
+    b.add(head, ellipsoid(0.03, 0.008, 0.011), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
+    seam([[-0.041, 0.096], [-0.02, 0.087], [0.002, 0.084], [0.024, 0.087], [0.045, 0.096]], 0.0023);
+  } else if (expr === "chuleria") {
+    // chulería / desafío: sonrisa de medio lado (comisura izquierda arriba) y una ceja alzada
+    b.add(head, ellipsoid(0.028, 0.0055, 0.009), lip, [0.002, 0.093, mz(0.002, 0.093, 0.003)]);
+    b.add(head, ellipsoid(0.024, 0.007, 0.010), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
+    seam([[-0.042, 0.097], [-0.014, 0.085], [0.008, 0.083], [0.028, 0.085]], 0.0022);
   } else {
+    // celebración: boca abierta gritando
     b.add(head, ellipsoid(0.058, 0.034, 0.024), "#4a1f20", [0.004, 0.078, mz(0.004, 0.078, -0.006)]);
     b.add(head, ellipsoid(0.030, 0.013, 0.012), "#c9585c", [0.004, 0.058, mz(0.004, 0.058, 0.003)]);
     b.add(head, ellipsoid(0.045, 0.0085, 0.012), "#fffdf6", [0.004, 0.103, mz(0.004, 0.103, 0.005)]);
