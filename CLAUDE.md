@@ -17,7 +17,8 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - Remotion + three.js (`@remotion/three`, `@react-three/fiber`) para montaje y render.
 - `gemini-api` CLI para revisión de imágenes/vídeos y generación de assets estáticos.
 - Skills instaladas (ver `SKILLS.md`): animation-principles, banana3-25d-parallax, cartoon-3d-short,
-  find-skills, gemini-api-cli, motion-art-direction, remotion-video.
+  find-skills, gemini-api-cli, motion-art-direction, remotion-video, sw-story-structure, sw-scene-craft,
+  sw-character-conflict, viral-short-form.
 
 ## Estructura
 
@@ -48,6 +49,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 10. **Tras cada render, ejecuta `scripts/verificar_render.py`; si falla, el vídeo no está listo.**
 11. **No uses gemini-flash-lite para verificar: mira tú mismo la hoja de fotogramas con un modelo que vea imágenes.**
 12. Un error nunca genera vídeo: si un FBX o asset no carga, el render se aborta con error claro (nada de texto de error sobre fondo negro).
+13. Al pedir o crear cualquier diseño (personajes, escenarios, planos, viñetas), describe con mucho detalle cada elemento: proporciones, colores, ropa, expresión, iluminación, encuadre y posición de cada personaje. Cuanto más detalle, mejor resultado.
 
 ## Repositorio
 
@@ -86,6 +88,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - **Aprobado**: `out/hoja_reparto.png` (reparto), `out/hoja_personajes.png`, `out/sim_cast.png`.
 - Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - **Siguiente**: revisión de la hoja de escenarios; fase 3 parte 3 / formato de guion.
+- Skills de guion instaladas (solo markdown, revisadas): `sw-story-structure`, `sw-scene-craft`, `sw-character-conflict`, `viral-short-form`; regla 13 de descripción detallada de diseños añadida a CLAUDE.md.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto
