@@ -192,3 +192,13 @@
 - Personaje: chico español 16 años, pelo castaño despeinado, camiseta blanca ribetes granate, pantalón azul marino.
 - Montaje: composición `PruebaB` (`src/components/PruebaB.tsx`, imágenes `public/prueba_B/`) zoom/pan lento, transiciones empuje blur, polvo dorado 2 capas parallax, fuga luz, viñeta, grano → `out/prueba_B.mp4` (10 s, 1080x1920, 30 fps, 300 frames, h264).
 - Gemini vídeo 7.5/10 (1ª revisión con hoja contacto descartada: modelo leyó mal frames). Fallos: piernas delgadas/bota izq rara plano general, ojeadores más realistas que resto, mano bolígrafo rígida, transición primer plano brusca, ligeras variaciones rasgos entre planos. Quedan 4 de 8 imágenes sin usar.
+
+---
+
+## 2026-12-23 – Prueba comparativa voces gratuitas (movida desde Estado actual)
+
+- **Contexto**: comparativa para elegir voz del narrador en fase 2 (sonido). Frase de prueba: "Tienes dieciséis años. Todo el pueblo habla de tu hermano. Nadie habla de ti. Todavía." (86 caracteres).
+- **1. edge-tts** (es-ES-AlvaroNeural, rate -20%): 10.6 s audio, 3.1 s generación, **sí word-timestamps** (sentence boundaries), licencia Microsoft (gratis no comercial, **comercial requiere Azure**). **DESCARTADA** por no permitir uso comercial sin Azure.
+- **2. Chatterbox** (multilingual V3, es, CPU): 4.9 s audio, ~21 s total (8.7 s carga + 12 s gen), **no word-timestamps**, licencia MIT.
+- **3. Kokoro** (lang_code=e, voz em_alex, CPU): 5.2 s audio, ~2.1 s total (1.4 s carga + 0.7 s gen), **sí word-timestamps** (vía fonemas), licencia Apache 2.0.
+- **Eleccion**: George (ElevenLabs premade `JBFqnCBsd6RMkjVDRZzb`) como voz PROVISIONAL. Configurada en `config/voz.json`. Voz Luca (`tPj27q4aRdkqwcZ2tKGY`) bloqueada 402 `paid_plan_required` (voz biblioteca, plan gratis). Al pasar a plan Starter, cambiar `voice_id` en `config/voz.json`.

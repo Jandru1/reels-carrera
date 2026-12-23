@@ -67,28 +67,23 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 7. **Marca y cuenta de Instagram**: nombre, perfil, biografía, portada y frecuencia (en paralelo).
 8. **Publicación automática en Instagram** y lectura de los votos A/B en los comentarios, siempre tras el OK del usuario.
 9. **Automatización completa**: un mensaje = un episodio. No se lanza hasta que el ciclo completo funcione y estén hechos el episodio 1 y las dos versiones del episodio 2.
-10. Transversal: presupuesto mensual con tope, uso comercial de ElevenLabs (plan de pago al monetizar), riesgo de marca del Real Madrid, música solo generada o libre de derechos y etiqueta de contenido IA en Instagram.
+10. Transversal: presupuesto mensual con tope, uso comercial de ElevenLabs (plan de pago al monetizar), riesgo de marca del Real Madrid, música solo generada o libre de derechos y etiqueta de contenido IA en Instagram. **edge-tts descartada**: no permite uso comercial sin Azure.
 
 ## Sonido
 
-- **Voz del narrador (ID fijo)**: "Luca - Surprising Facts" → `tPj27q4aRdkqwcZ2tKGY`. Ojo: es voz de biblioteca; en plan gratuito la API responde 402 `paid_plan_required`. Mientras tanto usar la premade `JBFqnCBsd6RMkjVDRZzb` (George, narración masculina). Clave en `.env` (`ELEVENLABS_API_KEY`).
-- **Narrador con marcas de palabra**: `POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128`, `model_id: eleven_multilingual_v2`, `voice_settings: {stability: 0.55, similarity_boost: 0.8, style: 0.4, speed: 0.85, use_speaker_boost: true}`. Respuesta JSON: `audio_base64` → `assets/audio/narrador.mp3`; `alignment` → `assets/audio/narrador_alignment.json`. Consumo = caracteres del texto (86 en la prueba).
+- **Voz del narrador**: definida en `config/voz.json` (ID, modelo, voice_settings, output_format). Cambiar de voz = editar solo ese archivo. Actual: **George** (`JBFqnCBsd6RMkjVDRZzb`, premade ElevenLabs, gratis). **George deja de funcionar el 31-12-2026**: hay que sustituirla antes del lanzamiento (opción prevista: plan Starter y la voz Luca `tPj27q4aRdkqwcZ2tKGY` u otra voz Infinity).
+- **Narrador con marcas de palabra**: `POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128`, parámetros desde `config/voz.json`. Respuesta JSON: `audio_base64` → `assets/audio/narrador.mp3`; `alignment` → `assets/audio/narrador_alignment.json`. Consumo = caracteres del texto (86 en la prueba).
 - **Marcas de palabra**: `python3 scripts/gen_audio_prueba_sonido.py` convierte `narrador_alignment.json` en `src/videos/pruebaB3D/narrador_timings.json` (`word`, `start`, `end`, `sentence`).
 - **Música y efectos**: mismo script, síntesis determinista con Python estándar (sin IA ni derechos): `assets/audio/musica_tension.wav` (drone menor D + pulso cardíaco, 8 s), `sfx_chute.wav` (frame `KICK_F`=134), `sfx_red.wav` (`ENTRY_F`=167), `sfx_destello.wav` (`PANEL_FLASH[0]`=134). Copiar a `public/audio/` para `staticFile`.
 - **Montaje**: composición `PruebaSonido` (`src/videos/pruebaB3D/PruebaSonido.tsx`): subtítulos arriba (frase actual; palabra activa blanca/negrita, anteriores grises, siguientes tenues) y `musicVolume` que baja a 0.16 mientras habla el narrador y sube a 0.38 con rampa al acabar. Volumen de SFX 0.55/0.35/0.8 para no saturar (chute y destello coinciden en 134).
 
 ## Estado actual
 
-- **Fase**: 2 (sonido) — prueba de fábrica `out/prueba_sonido.mp4` sobre `prueba_B2_v3` (8 s, 1080x1920, 30 fps): narrador ElevenLabs con timestamps, subtítulos palabra a palabra arriba, música de tensión con ducking y 3 efectos (chute 134, red 167, destello 134). Texto de 86 caracteres = **86 caracteres ElevenLabs gastados** (1 petición).
-- **Voz Luca bloqueada**: `tPj27q4aRdkqwcZ2tKGY` devuelve 402 `paid_plan_required` (voz de biblioteca en plan gratuito); ID guardado en sección Sonido. La prueba se generó con la premade George (`JBFqnCBsd6RMkjVDRZzb`); al pasar a plan de pago basta cambiar el ID.
-- Verificación `verificar_render.py` OK (sin frames negros, 4/4 segmentos con movimiento), audio sin clipping (pico -2 dB). Previews: `previews/prueba_sonido_preview.mp4` (849 KB) y `previews/prueba_sonido_sheet.jpg` (724 KB). Hoja revisada a ojo: subtítulos legibles y sincronizados. **Listo para revisar (no aprobado)**.
-- **Prueba comparativa voces gratuitas** (frase: "Tienes dieciséis años. Todo el pueblo habla de tu hermano. Nadie habla de ti. Todavía."):
-  1. **edge-tts** (es-ES-AlvaroNeural, rate -20%): 10.6 s, 3.1 s gen, **sí word-timestamps** (sentence boundaries), licencia Microsoft (gratis no comercial, comercial requiere Azure).
-  2. **Chatterbox** (multilingual V3, es, CPU): 4.9 s, ~21 s total (8.7 s carga + 12 s gen), **no word-timestamps**, licencia MIT.
-  3. **Kokoro** (lang_code=e, voz em_alex, CPU): 5.2 s, ~2.1 s total (1.4 s carga + 0.7 s gen), **sí word-timestamps** (vía fonemas), licencia Apache 2.0.
+- **Fase**: 2 (sonido) — prueba de fábrica `out/prueba_sonido.mp4` sobre `prueba_B2_v3` (8 s, 1080x1920, 30 fps): narrador ElevenLabs (George, `config/voz.json`) con timestamps, subtítulos palabra a palabra arriba, música de tensión con ducking y 3 efectos (chute 134, red 167, destello 134). 86 caracteres ElevenLabs gastados (1 petición).
+- Verificación `verificar_render.py` OK (sin frames negros, 4/4 segmentos con movimiento), audio sin clipping (pico -2 dB). Previews: `previews/prueba_sonido_preview.mp4` (849 KB) y `previews/prueba_sonido_sheet.jpg` (724 KB). Hoja revisada: subtítulos legibles y sincronizados. **Listo para revisar (no aprobado)**.
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
-- **Siguiente**: validar la prueba de sonido; luego integrar sonido en el formato de guion (fase 4) y resto de fase 2 (voz definitiva, subtítulos y SFX reutilizables).
-- **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push falla con 401 (credencial https); commit 6923142 hecho en local, pendiente de subir.
+- **Siguiente**: validar la prueba de sonido; luego fase 3 (kit de reparto y escenarios).
+- **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico y comparativa voces en HISTORIAL_TECNICO.md.
 
 ## Biblia del proyecto
 
