@@ -1,0 +1,28 @@
+{
+  "formato": "reel-carrera-guion/1",
+  "titulo": "Título del episodio",
+  "duracion_objetivo": 3.0,
+  "voz": "config/voz.json",
+  "gancho": {
+    "que_se_ve": "Qué se ve en pantalla durante los 2 primeros segundos",
+    "que_se_dice": "Qué dice el narrador en esos 2 primeros segundos"
+  },
+  "musica": "musica_tension",
+  "planos": [
+    {
+      "duracion": 3.0,
+      "escenario": { "nombre": "GradaPueblo", "hora": "atardecer", "publico": false },
+      "camara": "acercamiento",
+      "camara_parametros": { "zoom": 1.2 },
+      "encuadre": { "posicion": [0.35, 1.85, 9.6], "objetivo": [-0.1, 1.15, 15.9], "fov": 42 },
+      "personajes": [
+        { "nombre": "ojeador1", "posicion": [-0.85, 0, 15.16], "yaw": 0, "animacion": "sentado_hablar_2", "expresion": "concentrado", "asiento": 0.42 },
+        { "nombre": "ojeador2", "posicion": [0.55, 0, 16.11], "yaw": 0, "animacion": "sentado", "expresion": "preocupacion", "asiento": 0.84 }
+      ],
+      "narrador": "Texto que locuta el narrador durante este plano.",
+      "sfx": [],
+      "vineta": null
+    }
+  ],
+  "decision": null
+}

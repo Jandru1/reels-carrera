@@ -10,7 +10,7 @@ import { MixamoActor, loadMixamoLibrary } from "../mixamoLib";
 
 export type ClipSentado =
   | "sentado" | "sentado_hablar" | "sentado_hablar_2" | "sentado_hablar_2_espejo"
-  | "sentado_aplaudir" | "sentado_celebrar";
+  | "sentado_aplaudir" | "sentado_celebrar" | "sentado_gritar";
 
 // Mismo anclaje que CatalogoSentado: con asiento de 0,40 m la pelvis apoya justo sobre él
 export const SEAT_REF = 0.40;
@@ -21,6 +21,7 @@ const START_OFFSET: Record<string, number> = {
   sentado_hablar: 180,
   sentado_hablar_2: 72,
   sentado_hablar_2_espejo: 72,
+  sentado_gritar: 30,
 };
 
 export const MunecoDePie: React.FC<{
@@ -38,6 +39,49 @@ const Ready: React.FC<{ onReady: () => void }> = ({ onReady }) => {
   const done = useRef(false);
   useFrame(() => { if (!done.current) { done.current = true; onReady(); } });
   return null;
+};
+
+/** Personaje de pie con un clip de la biblioteca Mixamo (bucle o acción única). */
+export const PersonajeAnimado: React.FC<{
+  cfg: MunecoConfig; clip: string; expr?: Expr;
+  position: [number, number, number]; yaw?: number; frame?: number; escala?: number;
+}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, frame = 0, escala = 1 }) => {
+  const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
+  const [actor, setActor] = useState<MixamoActor | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadMixamoLibrary([clip], { cfg, expr })
+      .then(({ actor }) => { if (alive) setActor(actor); })
+      .catch((e) => {
+        console.error("PersonajeAnimado load error", e);
+        if (alive) cancelRender(new Error(`Escenarios: fallo al cargar '${clip}' de ${cfg.nombre}: ${e instanceof Error ? e.message : String(e)}`));
+      });
+    return () => { alive = false; };
+  }, [cfg, clip, expr]);
+
+  if (actor) {
+    actor.apply(frame, clip, {
+      startFrame: 0,
+      containerPos: () => new THREE.Vector3(0, -0.040 / escala, 0),
+      containerRot: () => new THREE.Euler(0, Math.PI, 0),
+      center: true,
+      expr,
+      gaze: { x: 0, y: -0.003 },
+    });
+    actor.container.visible = true;
+  }
+
+  return (
+    <group position={position} rotation={[0, yaw, 0]} scale={escala}>
+      {actor && (
+        <>
+          <primitive object={actor.container} dispose={null} />
+          <Ready onReady={() => continueRender(handle)} />
+        </>
+      )}
+    </group>
+  );
 };
 
 /** Personaje sentado con un clip de la biblioteca Mixamo. `seatTop` = altura de la superficie del asiento. */

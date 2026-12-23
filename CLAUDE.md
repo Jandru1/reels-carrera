@@ -15,6 +15,9 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 ## Herramientas y comandos
 
 - Remotion + three.js (`@remotion/three`, `@react-three/fiber`) para montaje y render.
+- Motor de guiones (fase 4): `python3 scripts/motor_guion.py guiones/<guion>.json out/<video>.mp4`
+  (valida el guion, genera la voz con `generar_voz.py`, renderiza `MotorGuion`, pasa `verificar_render.py`
+  y crea las previews). Formato y valores válidos en `guiones/FORMATO.md`; plantilla en `guiones/plantilla.json`.
 - `gemini-api` CLI para revisión de imágenes/vídeos y generación de assets estáticos.
 - Skills instaladas (ver `SKILLS.md`): animation-principles, banana3-25d-parallax, cartoon-3d-short,
   find-skills, gemini-api-cli, motion-art-direction, remotion-video, sw-story-structure, sw-scene-craft,
@@ -82,13 +85,14 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 3 (parte 2, **listo para revisar, NO aprobado**) — 5 escenarios reutilizables en `src/videos/escenarios/` (componentes parametrizados `hora`: atardecer/noche y `publico`: con/sin público): `CampoPueblo` (adaptado de `Field`), `GradaPueblo`, `CasaFamiliar`, `Vestuario`, `EstadioGrande`.
-- Personajes sentados con Mixamo de la biblioteca (`sentado`, `sentado_hablar_2`, `sentado_aplaudir`), cadera ajustada a la altura del asiento (`PersonajeSentado` en `personajes.tsx`); `loadMixamoLibrary` acepta config del reparto (`assets/reparto/*.json`).
-- Hoja de escenarios: `out/hoja_escenarios.png` + `previews/hoja_escenarios.jpg` (composición `HojaEscenarios`): campo atardecer, grada con ojeadores, casa con padres en el sofá viendo la tele, vestuario con tú, estadio nocturno con gradas llenas, focos y tu hermano del Madrid. Revisada a ojo: todo reconocible (pendiente de aprobar).
-- **Aprobado**: `out/hoja_reparto.png` (reparto), `out/hoja_personajes.png`, `out/sim_cast.png`.
+- **Fase**: 4 (formato de guion y motor, **listo para revisar, NO aprobado**).
+- **Fase 3 aprobada** (reparto y escenarios). Pendientes menores: público del estadio menos «mosaico» (siluetas o desenfoque), camisetas colgadas en el vestuario y pelo de tu madre como melena desde todos los ángulos.
+- Motor: `scripts/motor_guion.py` + composición `MotorGuion` (`src/videos/motor/MotorGuion.tsx`): valida contra los recursos reales (si algo no existe, avisa y no genera nada), voz por plano (`generar_voz.py`, caché), subtítulos palabra a palabra, música con ducking, SFX, viñetas, cámaras `fijo/travelling lateral/acercamiento/seguimiento/giro alrededor`, `verificar_render.py` y previews automáticos.
+- Formato: `guiones/FORMATO.md` + `guiones/plantilla.json`; `PersonajeAnimado` de pie en `escenarios/personajes.tsx` (`sentado_gritar` añadido).
+- Prueba: `guiones/prueba_formato.json` (15 s, 5 planos, 150 caracteres) → `out/prueba_formato.mp4`, `previews/prueba_formato_preview.mp4` y `previews/prueba_formato_sheet.jpg`; `verificar_render.py` OK; hoja revisada a ojo (cada plano con su escenario, personajes iluminados, subtítulos sincronizados). **Pendiente de aprobar.**
+- **Aprobado**: fase 3 (reparto y escenarios), `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`.
 - Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
-- **Siguiente**: revisión de la hoja de escenarios; fase 3 parte 3 / formato de guion.
-- Skills de guion instaladas (solo markdown, revisadas): `sw-story-structure`, `sw-scene-craft`, `sw-character-conflict`, `viral-short-form`; regla 13 de descripción detallada de diseños añadida a CLAUDE.md.
+- **Siguiente**: revisión de `out/prueba_formato.mp4`; fase 5 (decisión A/B en pantalla).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

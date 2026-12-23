@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""Motor de guiones (fase 4): un guion JSON -> vídeo completo sin intervención.
+
+Uso:
+  python3 scripts/motor_guion.py guiones/prueba_formato.json out/prueba_formato.mp4
+  python3 scripts/motor_guion.py guion.json --solo-validar
+
+Pasos:
+  1. Valida el guion contra los recursos reales (escenarios, reparto, biblioteca Mixamo,
+     cámaras, música, efectos y viñetas). Si algo no existe, avisa y NO genera nada.
+  2. Genera la voz de cada plano con scripts/generar_voz.py (caché por hash del texto).
+  3. Monta y renderiza la composición Remotion `MotorGuion`.
+  4. Pasa scripts/verificar_render.py y crea previews/<nombre>_preview.mp4 + previews/<nombre>_sheet.jpg.
+
+Formato documentado en guiones/FORMATO.md.
+"""
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FPS = 30
+
+ESCENARIOS = ["CampoPueblo", "GradaPueblo", "CasaFamiliar", "Vestuario", "EstadioGrande"]
+HORAS = ["atardecer", "noche"]
+CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro alrededor"]
+SENTADO = [
+    "sentado", "sentado_hablar", "sentado_hablar_2", "sentado_hablar_2_espejo",
+    "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
+]
+EXPRESIONES = [
+    "triste", "concentrado", "neutral", "alegre", "celebracion",
+    "ambicion", "preocupacion", "sorpresa", "enfado", "ilusion", "chuleria",
+]
+MUSICA = {"musica_tension": "audio/musica_tension.wav"}
+SFX = {"chute": "audio/sfx_chute.wav", "red": "audio/sfx_red.wav", "destello": "audio/sfx_destello.wav"}
+FORMATO = "reel-carrera-guion/1"
+MAX_CARACTERES_AVISO = 150
+
+
+def recursos():
+    reparto = {}
+    d = os.path.join(ROOT, "assets", "reparto")
+    for f in sorted(os.listdir(d)):
+        if f.endswith(".json"):
+            data = json.load(open(os.path.join(d, f), encoding="utf-8"))
+            reparto[data.get("nombre", os.path.splitext(f)[0])] = f
+    biblio = json.load(open(os.path.join(ROOT, "assets", "mixamo", "biblioteca.json"), encoding="utf-8"))
+    anims = [e["nombre"] for e in biblio if e.get("archivo") and e.get("tipo") != "nota"]
+    return set(reparto), set(anims)
+
+
+def es_num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def es_vec3(x):
+    return isinstance(x, list) and len(x) == 3 and all(es_num(v) for v in x)
+
+
+def validar(guion, personajes_ok, anims_ok):
+    errores, avisos = [], []
+
+    def err(msg):
+        errores.append(msg)
+
+    def avi(msg):
+        avisos.append(msg)
+
+    if not isinstance(guion, dict):
+        return ["el guion debe ser un objeto JSON"], []
+
+    if "formato" in guion and guion["formato"] != FORMATO:
+        err(f"formato desconocido '{guion['formato']}' (se esperaba '{FORMATO}')")
+
+    if not isinstance(guion.get("titulo"), str) or not guion["titulo"].strip():
+        err("falta 'titulo' (texto no vacío)")
+    if not es_num(guion.get("duracion_objetivo")) or guion.get("duracion_objetivo", 0) <= 0:
+        err("falta 'duracion_objetivo' (número > 0)")
+
+    voz = guion.get("voz", "config/voz.json")
+    if voz != "config/voz.json":
+        err(f"voz '{voz}' no disponible: la única voz configurada es 'config/voz.json'")
+    elif not os.path.exists(os.path.join(ROOT, voz)):
+        err(f"no existe el archivo de voz '{voz}'")
+
+    gancho = guion.get("gancho")
+    if not isinstance(gancho, dict) or not isinstance(gancho.get("que_se_ve"), str) or not isinstance(gancho.get("que_se_dice"), str):
+        err("falta 'gancho' con 'que_se_ve' y 'que_se_dice' (textos)")
+
+    musica = guion.get("musica")
+    if musica not in MUSICA:
+        err(f"música desconocida '{musica}' (válidas: {', '.join(MUSICA)})")
+    elif not os.path.exists(os.path.join(ROOT, "public", MUSICA[musica])):
+        err(f"no existe el archivo de música public/{MUSICA[musica]}")
+
+    decision = guion.get("decision")
+    if decision is not None:
+        if not isinstance(decision, dict) or not isinstance(decision.get("A"), str) or not isinstance(decision.get("B"), str) \
+                or not decision["A"].strip() or not decision["B"].strip():
+            err("'decision' debe ser null o { \"A\": \"texto\", \"B\": \"texto\" } no vacíos")
+
+    planos = guion.get("planos")
+    if not isinstance(planos, list) or not planos:
+        err("falta 'planos' (lista no vacía)")
+        return errores, avisos
+
+    total_chars = 0
+    total_dur = 0.0
+    for n, p in enumerate(planos, 1):
+        pref = f"plano {n}:"
+        if not isinstance(p, dict):
+            err(f"{pref} debe ser un objeto")
+            continue
+
+        dur = p.get("duracion")
+        if not es_num(dur) or dur <= 0:
+            err(f"{pref} 'duracion' debe ser número > 0")
+            dur = 0
+        total_dur += dur if es_num(dur) else 0
+
+        esc = p.get("escenario")
+        if not isinstance(esc, dict):
+            err(f"{pref} falta 'escenario'")
+        else:
+            nombre = esc.get("nombre")
+            if nombre not in ESCENARIOS:
+                err(f"{pref} escenario desconocido '{nombre}' (válidos: {', '.join(ESCENARIOS)})")
+            if "hora" in esc and esc["hora"] not in HORAS:
+                err(f"{pref} hora desconocida '{esc['hora']}' (válidas: {', '.join(HORAS)})")
+            if "publico" in esc and not isinstance(esc["publico"], bool):
+                err(f"{pref} 'publico' debe ser true o false")
+
+        cam = p.get("camara")
+        if cam not in CAMARAS:
+            err(f"{pref} cámara desconocida '{cam}' (válidas: {', '.join(CAMARAS)})")
+        if "camara_parametros" in p:
+            cp = p["camara_parametros"]
+            if not isinstance(cp, dict):
+                err(f"{pref} 'camara_parametros' debe ser un objeto")
+            else:
+                for k in cp:
+                    if k not in ("distancia", "zoom", "barrido"):
+                        err(f"{pref} parámetro de cámara desconocido '{k}'")
+                    elif not es_num(cp[k]) or (k == "zoom" and cp[k] <= 0):
+                        err(f"{pref} camara_parametros.{k} debe ser un número válido")
+
+        enc = p.get("encuadre")
+        if enc is not None:
+            if not isinstance(enc, dict) or not es_vec3(enc.get("posicion")) or not es_vec3(enc.get("objetivo")):
+                err(f"{pref} 'encuadre' debe tener 'posicion' y 'objetivo' como [x,y,z]")
+            elif "fov" in enc and (not es_num(enc["fov"]) or enc["fov"] <= 0):
+                err(f"{pref} 'encuadre.fov' debe ser número > 0")
+
+        personajes = p.get("personajes", [])
+        if not isinstance(personajes, list):
+            err(f"{pref} 'personajes' debe ser una lista")
+            personajes = []
+        for j, c in enumerate(personajes, 1):
+            cp2 = f"plano {n}, personaje {j}:"
+            if not isinstance(c, dict):
+                err(f"{cp2} debe ser un objeto")
+                continue
+            if c.get("nombre") not in personajes_ok:
+                err(f"{cp2} personaje desconocido '{c.get('nombre')}' (válidos: {', '.join(sorted(personajes_ok))})")
+            if not es_vec3(c.get("posicion")):
+                err(f"{cp2} 'posicion' debe ser [x,y,z]")
+            if "yaw" in c and not es_num(c["yaw"]):
+                err(f"{cp2} 'yaw' debe ser número")
+            if "hasta" in c and not es_vec3(c["hasta"]):
+                err(f"{cp2} 'hasta' debe ser [x,y,z]")
+            anim = c.get("animacion")
+            if anim not in anims_ok:
+                err(f"{cp2} animación desconocida '{anim}' (debe existir en assets/mixamo/biblioteca.json)")
+            if "expresion" in c and c["expresion"] not in EXPRESIONES:
+                err(f"{cp2} expresión desconocida '{c['expresion']}' (válidas: {', '.join(EXPRESIONES)})")
+            if anim in SENTADO:
+                if not es_num(c.get("asiento")) or not (0 < c["asiento"] <= 1.5):
+                    err(f"{cp2} la animación '{anim}' es de sentado y requiere 'asiento' (altura en m del asiento)")
+
+        narrador = p.get("narrador", "")
+        if not isinstance(narrador, str):
+            err(f"{pref} 'narrador' debe ser texto")
+        else:
+            total_chars += len(narrador.strip())
+
+        sfx = p.get("sfx", [])
+        if not isinstance(sfx, list):
+            err(f"{pref} 'sfx' debe ser una lista")
+            sfx = []
+        for k, s in enumerate(sfx, 1):
+            if not isinstance(s, dict):
+                err(f"{pref} sfx {k} debe ser un objeto")
+                continue
+            if s.get("nombre") not in SFX:
+                err(f"{pref} efecto desconocido '{s.get('nombre')}' (válidos: {', '.join(SFX)})")
+            elif not os.path.exists(os.path.join(ROOT, "public", SFX[s["nombre"]])):
+                err(f"{pref} no existe el archivo del efecto public/{SFX[s['nombre']]}")
+            en = s.get("en", 0)
+            if not es_num(en) or en < 0 or (dur and en >= dur):
+                err(f"{pref} sfx {k}: 'en' debe estar entre 0 y la duración del plano")
+            if "volumen" in s and (not es_num(s["volumen"]) or not (0 <= s["volumen"] <= 1)):
+                err(f"{pref} sfx {k}: 'volumen' debe estar entre 0 y 1")
+
+        vin = p.get("vineta")
+        if vin is not None:
+            if not isinstance(vin, str) or not vin.strip():
+                err(f"{pref} 'vineta' debe ser null o una ruta dentro de public/")
+            elif not os.path.exists(os.path.join(ROOT, "public", vin)):
+                err(f"{pref} viñeta no encontrada: public/{vin}")
+
+    objetivo = guion.get("duracion_objetivo")
+    if es_num(objetivo) and abs(total_dur - objetivo) > 0.5:
+        avi(f"la suma de planos es {total_dur:.2f} s y duracion_objetivo es {objetivo:.2f} s")
+    if total_chars > MAX_CARACTERES_AVISO:
+        avi(f"narración con {total_chars} caracteres (más de {MAX_CARACTERES_AVISO}: cuida el gasto de ElevenLabs)")
+    return errores, avisos
+
+
+def con_frases(palabras):
+    """Añade índice de frase a cada palabra (cambia al terminar en . ! ? …)."""
+    out, sid = [], 0
+    for w in palabras:
+        out.append({**w, "sentence": sid})
+        if w["word"].rstrip('"»)]').endswith((".", "!", "?", "…")):
+            sid += 1
+    return out
+
+
+def generar_voces(guion, slug):
+    cfg = open(os.path.join(ROOT, "config", "voz.json"), encoding="utf-8").read()
+    os.makedirs(os.path.join(ROOT, "public", "audio", "motor"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "assets", "audio"), exist_ok=True)
+    voces = []
+    for i, p in enumerate(guion["planos"], 1):
+        texto = (p.get("narrador") or "").strip()
+        if not texto:
+            voces.append({"audio": "", "words": []})
+            continue
+        key = hashlib.sha1((texto + "|" + cfg).encode("utf-8")).hexdigest()[:12]
+        nombre = f"motor_{key}"
+        mp3 = os.path.join(ROOT, "assets", "audio", nombre + ".mp3")
+        wjson = os.path.join(ROOT, "assets", "audio", nombre + "_words.json")
+        if not (os.path.exists(mp3) and os.path.exists(wjson)):
+            print(f"Voz plano {i}: generando con ElevenLabs ({len(texto)} caracteres)...")
+            r = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "scripts", "generar_voz.py"), texto, nombre],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            if r.returncode != 0:
+                detalle = (r.stderr or r.stdout).strip()[-400:]
+                raise SystemExit(f"ERROR: fallo al generar la voz del plano {i}: {detalle}\nNo se ha renderizado nada.")
+        else:
+            print(f"Voz plano {i}: caché ({nombre})")
+        dest = os.path.join(ROOT, "public", "audio", "motor", nombre + ".mp3")
+        shutil.copyfile(mp3, dest)
+        data = json.load(open(wjson, encoding="utf-8"))
+        palabras = con_frases(data.get("words", []))
+        if palabras:
+            fin = palabras[-1]["end"]
+            if fin > p["duracion"] + 0.05:
+                raise SystemExit(
+                    f"ERROR: la narración del plano {i} termina en {fin:.2f} s y el plano dura {p['duracion']:.2f} s. "
+                    "Acorta el texto o alarga el plano. No se ha renderizado nada."
+                )
+        voces.append({"audio": f"audio/motor/{nombre}.mp3", "words": palabras})
+    return voces
+
+
+def crear_previews(video):
+    stem = os.path.splitext(os.path.basename(video))[0]
+    pdir = os.path.join(ROOT, "previews")
+    os.makedirs(pdir, exist_ok=True)
+    prev = os.path.join(pdir, stem + "_preview.mp4")
+    for crf in (28, 32, 36):
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-y", "-i", video, "-vf", "scale=540:960",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", prev,
+        ], check=True)
+        if os.path.getsize(prev) <= 5 * 1024 * 1024:
+            break
+    dur = float(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video,
+    ]).decode().strip())
+    n = max(1, int(math.ceil(dur * 2 - 1e-6)))
+    filas = int(math.ceil(n / 4))
+    sheet = os.path.join(pdir, stem + "_sheet.jpg")
+    for q in (3, 5, 7):
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-y", "-i", video,
+            "-vf", f"fps=2,scale=540:960,tile=4x{filas}", "-frames:v", "1", "-q:v", str(q), sheet,
+        ], check=True)
+        if os.path.getsize(sheet) <= 2 * 1024 * 1024:
+            break
+    return prev, sheet
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    solo_validar = "--solo-validar" in sys.argv
+    if len(args) != 2 and not (solo_validar and len(args) == 1):
+        raise SystemExit("Uso: python3 scripts/motor_guion.py <guion.json> <salida.mp4> [--solo-validar]")
+    guion_path = os.path.abspath(args[0])
+    if not os.path.exists(guion_path):
+        raise SystemExit(f"ERROR: no existe el guion {args[0]}")
+    try:
+        guion = json.load(open(guion_path, encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"ERROR: el guion no es JSON válido: {e}")
+
+    personajes_ok, anims_ok = recursos()
+    errores, avisos = validar(guion, personajes_ok, anims_ok)
+    for a in avisos:
+        print("AVISO:", a)
+    if errores:
+        print("GUION NO VÁLIDO. No se ha generado nada:")
+        for e in errores:
+            print("  -", e)
+        return 1
+    if solo_validar:
+        print(f"Guion válido: {len(guion['planos'])} planos, "
+              f"{sum(p['duracion'] for p in guion['planos']):.2f} s.")
+        return 0
+
+    if len(args) != 2:
+        raise SystemExit("Uso: python3 scripts/motor_guion.py <guion.json> <salida.mp4>")
+    out_path = os.path.abspath(args[1])
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    slug = os.path.splitext(os.path.basename(out_path))[0]
+    print(f"Guion válido: {guion['titulo']!r}, {len(guion['planos'])} planos, "
+          f"{sum(p['duracion'] for p in guion['planos']):.2f} s.")
+
+    voces = generar_voces(guion, slug)
+    props_dir = os.path.join(ROOT, "assets", "audio", "motor")
+    os.makedirs(props_dir, exist_ok=True)
+    props_path = os.path.join(props_dir, f"props_{slug}.json")
+    json.dump({"guion": guion, "voces": voces}, open(props_path, "w", encoding="utf-8"), ensure_ascii=False)
+
+    print("Renderizando con Remotion (MotorGuion)...")
+    r = subprocess.run([
+        "npx", "remotion", "render", "MotorGuion", out_path,
+        f"--props={props_path}", "--codec=h264", "--crf=16", "--pixel-format=yuv420p",
+    ], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        print("\n".join((r.stderr or r.stdout).strip().splitlines()[-25:]))
+        raise SystemExit("ERROR: el render ha fallado.")
+
+    print("Verificando render...")
+    v = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "verificar_render.py"), out_path],
+                       cwd=ROOT, capture_output=True, text=True)
+    print(v.stdout.strip())
+    if v.returncode != 0:
+        print(v.stderr.strip())
+        raise SystemExit("ERROR: verificar_render.py ha fallado; el vídeo no está listo.")
+
+    prev, sheet = crear_previews(out_path)
+    print("Vídeo:", os.path.relpath(out_path, ROOT))
+    print("Preview:", os.path.relpath(prev, ROOT), f"({os.path.getsize(prev)/1e6:.2f} MB)")
+    print("Hoja:", os.path.relpath(sheet, ROOT), f"({os.path.getsize(sheet)/1e6:.2f} MB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

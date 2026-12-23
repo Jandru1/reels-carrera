@@ -21,6 +21,7 @@ import { CatalogoAnimaciones, CATALOGO_META } from './videos/CatalogoAnimaciones
 import { CatalogoRevisado, CATALOGO_REVISADO_META } from './videos/CatalogoRevisado';
 import { CatalogoSentado, CATALOGO_SENTADO_META } from './videos/CatalogoSentado';
 import { HojaEscenarios } from './videos/escenarios/HojaEscenarios';
+import { MotorGuion, MOTOR_DEFAULT_PROPS } from './videos/motor/MotorGuion';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -154,6 +155,22 @@ export const Root = () => {
       />
 
       <Composition id="HojaEscenarios" component={HojaEscenarios} durationInFrames={1} fps={30} width={1080} height={1920} />
+
+      <Composition
+        id="MotorGuion"
+        component={MotorGuion}
+        durationInFrames={60}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={MOTOR_DEFAULT_PROPS}
+        calculateMetadata={({ props }) => ({
+          durationInFrames: Math.max(1, Math.round(props.guion.planos.reduce((a, p) => a + p.duracion, 0) * 30)),
+          fps: 30,
+          width: 1080,
+          height: 1920,
+        })}
+      />
 
       <Composition
         id="CatalogoSentado"

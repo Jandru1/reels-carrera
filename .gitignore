@@ -52,3 +52,8 @@ out/fase2_25d/tasks/*/layers/L1.png
 # límites de GitHub
 # Los FBX de Mixamo (~52 MB c/u) NO se suben (assets/mixamo/ y public/mixamo/ están excluidos)
 # Ningún archivo >20 MB debe entrar en el repo
+# motor de guiones (voz y props generados)
+assets/audio/motor/
+assets/audio/motor_*.mp3
+assets/audio/motor_*.json
+public/audio/motor/

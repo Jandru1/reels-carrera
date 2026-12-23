@@ -1,0 +1,238 @@
+{
+  "formato": "reel-carrera-guion/1",
+  "titulo": "Prueba de formato: los ojos de la grada",
+  "duracion_objetivo": 15.0,
+  "voz": "config/voz.json",
+  "gancho": {
+    "que_se_ve": "Dos ojeadores sentados en la grada de piedra al atardecer, con la cámara acercándose a ellos.",
+    "que_se_dice": "Mira a esos dos hombres de la grada."
+  },
+  "musica": "musica_tension",
+  "planos": [
+    {
+      "duracion": 2.87,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.18
+      },
+      "encuadre": {
+        "posicion": [
+          0.35,
+          1.85,
+          9.6
+        ],
+        "objetivo": [
+          -0.1,
+          1.15,
+          15.9
+        ],
+        "fov": 42
+      },
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "posicion": [
+            -0.85,
+            0,
+            15.16
+          ],
+          "yaw": 0,
+          "animacion": "sentado_hablar_2",
+          "expresion": "concentrado",
+          "asiento": 0.42
+        },
+        {
+          "nombre": "ojeador2",
+          "posicion": [
+            0.55,
+            0,
+            16.11
+          ],
+          "yaw": 0,
+          "animacion": "sentado",
+          "expresion": "preocupacion",
+          "asiento": 0.84
+        }
+      ],
+      "narrador": "Mira a esos dos hombres de la grada.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 3.73,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "camara": "travelling lateral",
+      "camara_parametros": {
+        "distancia": 2.2
+      },
+      "encuadre": {
+        "posicion": [
+          6.4,
+          1.9,
+          -7.2
+        ],
+        "objetivo": [
+          8.8,
+          1.0,
+          -1.5
+        ],
+        "fov": 44
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "posicion": [
+            8.8,
+            0,
+            -1.5
+          ],
+          "yaw": -1.1,
+          "animacion": "correr_2_alta_calidad",
+          "expresion": "concentrado"
+        }
+      ],
+      "balon": [
+        9.65,
+        0.11,
+        -1.92
+      ],
+      "narrador": "No vienen por tu hermano. Vienen a verte a ti.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 2.33,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "camara": "fijo",
+      "personajes": [],
+      "narrador": "Ese disparo lo cambia todo.",
+      "sfx": [
+        {
+          "nombre": "destello",
+          "en": 0.0,
+          "volumen": 0.35
+        },
+        {
+          "nombre": "chute",
+          "en": 0.12,
+          "volumen": 0.55
+        }
+      ],
+      "vineta": "prueba_B3D/05_vineta_chute_comic.png"
+    },
+    {
+      "duracion": 3.07,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "noche",
+        "publico": false
+      },
+      "camara": "acercamiento",
+      "encuadre": {
+        "posicion": [
+          1.25,
+          1.6,
+          -4.55
+        ],
+        "objetivo": [
+          -0.35,
+          1.0,
+          0.55
+        ],
+        "fov": 45
+      },
+      "personajes": [
+        {
+          "nombre": "padre",
+          "posicion": [
+            -0.536,
+            0,
+            1.698
+          ],
+          "yaw": 0.52,
+          "animacion": "sentado",
+          "expresion": "neutral",
+          "asiento": 0.44
+        },
+        {
+          "nombre": "madre",
+          "posicion": [
+            0.436,
+            0,
+            1.142
+          ],
+          "yaw": 0.52,
+          "animacion": "sentado_aplaudir",
+          "expresion": "ilusion",
+          "asiento": 0.44
+        }
+      ],
+      "narrador": "En casa ni se giran.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.15
+      }
+    },
+    {
+      "duracion": 3.0,
+      "escenario": {
+        "nombre": "EstadioGrande",
+        "hora": "noche",
+        "publico": true
+      },
+      "camara": "giro alrededor",
+      "camara_parametros": {
+        "barrido": 0.75
+      },
+      "encuadre": {
+        "posicion": [
+          0.9,
+          1.45,
+          -8.2
+        ],
+        "objetivo": [
+          0.45,
+          1.05,
+          -2.7
+        ],
+        "fov": 44
+      },
+      "personajes": [
+        {
+          "nombre": "hermano_madrid",
+          "posicion": [
+            0.45,
+            0,
+            -2.7
+          ],
+          "yaw": 0.12,
+          "animacion": "pateo_lugar_1",
+          "expresion": "ambicion"
+        }
+      ],
+      "balon": [
+        0.95,
+        0.11,
+        -2.95
+      ],
+      "narrador": "Tu hermano ya brilla.",
+      "sfx": [],
+      "vineta": null
+    }
+  ],
+  "decision": null
+}
