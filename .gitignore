@@ -22,7 +22,7 @@ credentials*
 
 # archivos pesados y no redistribuibles
 *.mp4
-!previews/*.mp4
+!previews/**/*.mp4
 *.mov
 *.webm
 *.wav

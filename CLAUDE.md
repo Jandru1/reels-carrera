@@ -82,6 +82,10 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - **Fase**: 2 (sonido) — prueba de fábrica `out/prueba_sonido.mp4` sobre `prueba_B2_v3` (8 s, 1080x1920, 30 fps): narrador ElevenLabs con timestamps, subtítulos palabra a palabra arriba, música de tensión con ducking y 3 efectos (chute 134, red 167, destello 134). Texto de 86 caracteres = **86 caracteres ElevenLabs gastados** (1 petición).
 - **Voz Luca bloqueada**: `tPj27q4aRdkqwcZ2tKGY` devuelve 402 `paid_plan_required` (voz de biblioteca en plan gratuito); ID guardado en sección Sonido. La prueba se generó con la premade George (`JBFqnCBsd6RMkjVDRZzb`); al pasar a plan de pago basta cambiar el ID.
 - Verificación `verificar_render.py` OK (sin frames negros, 4/4 segmentos con movimiento), audio sin clipping (pico -2 dB). Previews: `previews/prueba_sonido_preview.mp4` (849 KB) y `previews/prueba_sonido_sheet.jpg` (724 KB). Hoja revisada a ojo: subtítulos legibles y sincronizados. **Listo para revisar (no aprobado)**.
+- **Prueba comparativa voces gratuitas** (frase: "Tienes dieciséis años. Todo el pueblo habla de tu hermano. Nadie habla de ti. Todavía."):
+  1. **edge-tts** (es-ES-AlvaroNeural, rate -20%): 10.6 s, 3.1 s gen, **sí word-timestamps** (sentence boundaries), licencia Microsoft (gratis no comercial, comercial requiere Azure).
+  2. **Chatterbox** (multilingual V3, es, CPU): 4.9 s, ~21 s total (8.7 s carga + 12 s gen), **no word-timestamps**, licencia MIT.
+  3. **Kokoro** (lang_code=e, voz em_alex, CPU): 5.2 s, ~2.1 s total (1.4 s carga + 0.7 s gen), **sí word-timestamps** (vía fonemas), licencia Apache 2.0.
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
 - **Siguiente**: validar la prueba de sonido; luego integrar sonido en el formato de guion (fase 4) y resto de fase 2 (voz definitiva, subtítulos y SFX reutilizables).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push falla con 401 (credencial https); commit 6923142 hecho en local, pendiente de subir.
