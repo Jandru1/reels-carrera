@@ -80,10 +80,10 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 3 (parte 1 aprobada) — kit de reparto: muñeco V4 configurable en `src/videos/variantes/muneco.ts` (`buildMuneco`; `buildV4` sigue siendo tú por defecto) y 10 personajes en `assets/reparto/*.json` (tu, hermano_madrid, hermano_calle, ojeador1, ojeador2, entrenador, padre, madre, rival, portero).
-- Hoja de reparto: `out/hoja_reparto.png` y `previews/hoja_reparto.jpg` (aprobada por el usuario).
+- **Fase**: 3 (parte 1, pendiente de revisar: habrá cambios) — kit de reparto: muñeco V4 configurable en `src/videos/variantes/muneco.ts` (`buildMuneco`; `buildV4` sigue siendo tú por defecto) y 10 personajes en `assets/reparto/*.json` (tu, hermano_madrid, hermano_calle, ojeador1, ojeador2, entrenador, padre, madre, rival, portero).
+- Hoja de reparto: `out/hoja_reparto.png` y `previews/hoja_reparto.jpg` (**pendiente de revisar**, habrá cambios).
 - Script de voz reutilizable `scripts/generar_voz.py` probado (38 caracteres; audio + marcas por palabra en `assets/audio/`). Fase 2 sigue sin aprobar (`out/prueba_sonido.mp4`).
-- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`, `out/hoja_reparto.png`.
+- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
 - **Siguiente**: validar prueba de sonido; fase 3 parte 2 (escenarios).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico y comparativa voces en HISTORIAL_TECNICO.md.
 
