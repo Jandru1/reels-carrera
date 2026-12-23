@@ -181,6 +181,29 @@ export class MixamoActor {
   }
 }
 
+type BibEntryExt = { espejoDe?: string };
+
+/** Genera el clip espejo (izquierda-derecha): intercambia huesos L/R y refleja en el eje X */
+const mirrorClip = (clip: THREE.AnimationClip, refPrefix: string): THREE.AnimationClip => {
+  const swap = (bone: string) =>
+    bone.startsWith("Left") ? "Right" + bone.slice(4) : bone.startsWith("Right") ? "Left" + bone.slice(5) : bone;
+  const tracks = clip.tracks.map((tr) => {
+    const [node, ...rest] = tr.name.split(".");
+    const bone = refPrefix && node.startsWith(refPrefix) ? node.slice(refPrefix.length) : node;
+    const prop = rest.join(".");
+    const t = tr.clone();
+    t.name = refPrefix + swap(bone) + "." + prop;
+    const v = t.values;
+    if (prop === "quaternion") {
+      for (let i = 0; i < v.length; i += 4) { v[i + 1] = -v[i + 1]; v[i + 2] = -v[i + 2]; }
+    } else if (prop === "position") {
+      for (let i = 0; i < v.length; i += 3) { v[i] = -v[i]; }
+    }
+    return t;
+  });
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+};
+
 const caches = new Map<string, Promise<{ actor: MixamoActor; rig: Rig }>>();
 
 /** Carga los FBX de la biblioteca (todos, o solo los nombres indicados) una sola vez y devuelve actor + rig */
@@ -189,12 +212,21 @@ export const loadMixamoLibrary = async (onlyNames?: string[]) => {
   let cache = caches.get(key) || null;
   if (!cache) {
     cache = (async () => {
-      const entries = onlyNames
+      const baseEntries = onlyNames
         ? animEntries.filter(e => onlyNames.includes(e.nombre))
         : animEntries;
       if (onlyNames) {
-        const missing = onlyNames.filter(n => !entries.some(e => e.nombre === n));
+        const missing = onlyNames.filter(n => !baseEntries.some(e => e.nombre === n));
         if (missing.length) throw new Error(`Animaciones no encontradas en biblioteca: ${missing.join(", ")}`);
+      }
+      // incluir siempre el clip origen de las variantes espejo
+      const entries = [...baseEntries];
+      for (const e of baseEntries) {
+        const src = (e as BibEntryExt).espejoDe;
+        if (src && !entries.some(x => x.nombre === src)) {
+          const se = animEntries.find(x => x.nombre === src);
+          if (se) entries.push(se);
+        }
       }
       // Cargar FBX únicos (solo animaciones reales); correr_1 siempre como esqueleto de referencia
       const uniqueFiles = [...new Set(entries.map(e => e.archivo as string))];
@@ -219,7 +251,8 @@ export const loadMixamoLibrary = async (onlyNames?: string[]) => {
       // Extraer clips de todos y normalizar nombres de pista al esqueleto de referencia
       const clips = new Map<string, THREE.AnimationClip>();
       for (const { file, group } of loaded) {
-        const entry = entries.find(e => e.archivo === file) || bibliotecaData.find(e => e.archivo === file);
+        const entry = entries.find(e => e.archivo === file && !(e as BibEntryExt).espejoDe)
+          || bibliotecaData.find(e => e.archivo === file && !(e as BibEntryExt).espejoDe);
         const raw = group.animations.find(a => a.tracks.length > 0 && a.duration > 0);
         if (entry && raw) {
           const tracks = raw.tracks.map((tr) => {
@@ -230,6 +263,14 @@ export const loadMixamoLibrary = async (onlyNames?: string[]) => {
           });
           clips.set(entry.nombre, new THREE.AnimationClip(raw.name, raw.duration, tracks));
         }
+      }
+      // variantes espejo derivadas de su clip origen
+      for (const e of entries) {
+        const srcName = (e as BibEntryExt).espejoDe;
+        if (!srcName) continue;
+        const src = clips.get(srcName);
+        if (!src) throw new Error(`Animación espejo '${e.nombre}': falta el clip origen '${srcName}'`);
+        clips.set(e.nombre, mirrorClip(src, refPrefix));
       }
 
       // Construir rig V4

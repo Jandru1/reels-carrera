@@ -699,6 +699,16 @@
     "desplazamiento": null
   },
   {
+    "nombre": "sentado_hablar_2_espejo",
+    "archivo": "sentado_hablar_2.fbx",
+    "espejoDe": "sentado_hablar_2",
+    "duracion": 44.067,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Sentado hablando, segunda variante en espejo (bucle)",
+    "desplazamiento": null
+  },
+  {
     "nombre": "sentado_celebrar",
     "archivo": "sentado_celebrar.fbx",
     "duracion": 2.2,

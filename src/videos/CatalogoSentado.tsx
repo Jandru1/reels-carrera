@@ -21,6 +21,7 @@ const NAMES = [
   "sentado_aplaudir",
   "sentado_hablar",
   "sentado_hablar_2",
+  "sentado_hablar_2_espejo",
   "sentado_celebrar",
   "sentado_gritar",
 ];
@@ -56,6 +57,7 @@ const START_OFFSET: Record<string, number> = {
   sentado: 60,
   sentado_hablar: 180,
   sentado_hablar_2: 72,
+  sentado_hablar_2_espejo: 72,
 };
 const GL = { antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 };
 
