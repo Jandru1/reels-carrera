@@ -55,27 +55,23 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Hoja de ruta
 
-- [x] **Fase 1**: Estilo y muñeco definidos (V4 en `src/videos/variantes/`, hoja aprobada `out/hoja_personajes.png`).
-- [ ] **Fase 2**: Biblioteca animaciones Mixamo (correr, chutar, regatear, pasar, celebrar, caer,
-  lamentarse, andar, quieto) aplicadas al muñeco V4.
-- [ ] **Fase 3**: Correcciones — carrera natural, balón pegado al pie, ojos de perfil, viñetas en
-  estilo muñeco.
-- [ ] **Fase 4**: Voz narrador, música tensión, efectos (chute, red, quienos, golpes).
-- [ ] **Fase 5**: Episodio 1 completo + descripción Instagram.
-- [ ] **Fase 6**: Automatización total (un mensaje = un episodio).
+1. **Imagen**: muñeco V4, biblioteca de 70 animaciones Mixamo, viñetas de cómic desde el propio 3D, previews (hecho; retoques menores pendientes: balón y viñeta de la prueba B2, animación sentado).
+2. **Sonido**: narrador con ElevenLabs y marcas de tiempo por palabra, subtítulos palabra a palabra, música que baja cuando habla el narrador y efectos.
+3. **Kit de reparto y escenarios**: tu hermano, los dos ojeadores, tus padres, un entrenador, rivales y portero genéricos como muñecos V4 configurables; escenarios reutilizables (campo del pueblo, grada, casa familiar, vestuario y estadio grande).
+4. **Formato de guion**: plantilla fija que se convierte en vídeo sin intervención, validada con un guion de prueba.
+5. **Decisión final**: pantalla A/B, ruleta para decisiones con porcentaje, archivo estado.json con atributos y decisiones, regla de empate y plazo de votación.
+6. **Control desde el móvil**: integración de Telegram de FCC; antes de publicar, el vídeo SIEMPRE se envía al móvil para el OK del usuario, que puede pedir correcciones.
+7. **Marca y cuenta de Instagram**: nombre, perfil, biografía, portada y frecuencia (en paralelo).
+8. **Publicación automática en Instagram** y lectura de los votos A/B en los comentarios, siempre tras el OK del usuario.
+9. **Automatización completa**: un mensaje = un episodio. No se lanza hasta que el ciclo completo funcione y estén hechos el episodio 1 y las dos versiones del episodio 2.
+10. Transversal: presupuesto mensual con tope, uso comercial de ElevenLabs (plan de pago al monetizar), riesgo de marca del Real Madrid, música solo generada o libre de derechos y etiqueta de contenido IA en Instagram.
 
 ## Estado actual
 
-- **Fase**: 3 en revisión — catálogo Mixamo actualizado: `out/catalogo_animaciones.mp4` (70 animaciones × 2 s = 140 s;
-  fuera `Ch38_nonPBR`, añadidas `quieto_2` (idle 6,2 s), `pase_1` y `pase_1_espejo` (mirror 1,6 s c/u).
-  FBX copiados a `public/mixamo/`; `biblioteca.json` sí se versiona.
-  `mixamoLib` normaliza prefijos `mixamorig5`→`mixamorig`, centra el root motion y pone el muñeco de cara a cámara.
-  Previews: `previews/catalogo_animaciones_preview.mp4` (2,6 MB) y `previews/catalogo_animaciones_sheet.jpg` (2700×3360, 0,83 MB).
-  Verificado: 70/70 con movimiento, sin errores ni frames negros. **Listo para revisar (no aprobado)**.
-- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`, `out/prueba_B2_v3.mp4`.
-- **Siguiente**: revisar catálogo; después Fase 4 — voz narrador, música tensión, efectos (chute, red, quienos, golpes).
+- **Fase**: 2 (sonido) — catálogo Mixamo actualizado: `out/catalogo_animaciones.mp4` (70 animaciones × 2 s = 140 s; fuera `Ch38_nonPBR`, añadidas `quieto_2` (idle 6,2 s), `pase_1` y `pase_1_espejo` (mirror 1,6 s c/u). FBX copiados a `public/mixamo/`; `biblioteca.json` sí se versiona. `mixamoLib` normaliza prefijos `mixamorig5`→`mixamorig`, centra el root motion y pone el muñeco de cara a cámara. Previews: `previews/catalogo_animaciones_preview.mp4` (2,6 MB) y `previews/catalogo_animaciones_sheet.jpg` (2700×3360, 0,83 MB). Verificado: 70/70 con movimiento, sin errores ni frames negros. **Listo para revisar (no aprobado)**.
+- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
+- **Siguiente**: fase 2 — sonido (narrador ElevenLabs, subtítulos palabra a palabra, música dinámica, efectos).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md.
-- **Push pendiente**: commit local hecho; `git push` a origin/main devuelve HTTP 401 (autenticación). Falta renovar credenciales.
 
 ## Biblia del proyecto
 
