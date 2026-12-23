@@ -76,12 +76,12 @@
     "desplazamiento": null
   },
   {
-    "nombre": "celebrar_3_giro",
+    "nombre": "regate_ruleta",
     "archivo": "celebrar_3_giro.fbx",
     "duracion": 1.267,
     "enBucle": false,
     "tipo": "accion_unica",
-    "descripcion": "Celebración de gol",
+    "descripcion": "Regate de ruleta (giro 360° con balón)",
     "desplazamiento": {
       "x": 0,
       "z": 338.37,
@@ -171,9 +171,9 @@
     "nombre": "desplazamiento_lateral_derecha",
     "archivo": "desplazamiento_lateral_derecha.fbx",
     "duracion": 0.7,
-    "enBucle": false,
-    "tipo": "accion_unica",
-    "descripcion": "",
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento lateral continuo (shuffle derecho)",
     "desplazamiento": {
       "x": 188.78,
       "z": 0,
@@ -184,9 +184,9 @@
     "nombre": "desplazamiento_lateral_izquierda",
     "archivo": "desplazamiento_lateral_izquierda.fbx",
     "duracion": 0.733,
-    "enBucle": false,
-    "tipo": "accion_unica",
-    "descripcion": "",
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Desplazamiento lateral continuo (shuffle izquierdo)",
     "desplazamiento": {
       "x": -157.6,
       "z": 0.39,
@@ -194,12 +194,12 @@
     }
   },
   {
-    "nombre": "entrada_lugar",
+    "nombre": "recibir_entrada",
     "archivo": "entrada_lugar.fbx",
     "duracion": 2.3,
     "enBucle": false,
     "tipo": "accion_unica",
-    "descripcion": "Caída / entrada / recuperación",
+    "descripcion": "Recibir una entrada (caída por tackle rival)",
     "desplazamiento": null
   },
   {
@@ -246,9 +246,9 @@
     "nombre": "pateo_hacia_arriba",
     "archivo": "pateo_hacia_arriba.fbx",
     "duracion": 1.333,
-    "enBucle": false,
-    "tipo": "accion_unica",
-    "descripcion": "Chute a portería",
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Juego aéreo continuo (keepy-uppy)",
     "desplazamiento": {
       "x": -5.17,
       "z": -7.17,
@@ -259,18 +259,18 @@
     "nombre": "pateo_lugar_1",
     "archivo": "pateo_lugar_1.fbx",
     "duracion": 0.567,
-    "enBucle": false,
-    "tipo": "accion_unica",
-    "descripcion": "Chute a portería",
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Toque de balón en el lugar (bucle)",
     "desplazamiento": null
   },
   {
     "nombre": "pateo_lugar_2",
     "archivo": "pateo_lugar_2.fbx",
     "duracion": 0.5,
-    "enBucle": false,
-    "tipo": "accion_unica",
-    "descripcion": "Chute a portería",
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Toque de balón en el lugar (bucle)",
     "desplazamiento": null
   },
   {
@@ -407,9 +407,9 @@
     "nombre": "portero_desplazamiento_derecha",
     "archivo": "portero_desplazamiento_derecha.fbx",
     "duracion": 0.533,
-    "enBucle": false,
-    "tipo": "accion_unica",
-    "descripcion": "Acción de portero: desplazamiento derecha",
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción de portero: desplazamiento derecha (bucle)",
     "desplazamiento": {
       "x": 112.48,
       "z": 0,
@@ -420,9 +420,9 @@
     "nombre": "portero_desplazamiento_izquierda",
     "archivo": "portero_desplazamiento_izquierda.fbx",
     "duracion": 0.5,
-    "enBucle": false,
-    "tipo": "accion_unica",
-    "descripcion": "Acción de portero: desplazamiento izquierda",
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Acción de portero: desplazamiento izquierda (bucle)",
     "desplazamiento": {
       "x": -140.37,
       "z": 0,
@@ -574,48 +574,48 @@
     "desplazamiento": null
   },
   {
-    "nombre": "regatear_1",
+    "nombre": "toques_balon_1",
     "archivo": "regatear_1.fbx",
     "duracion": 3.267,
     "enBucle": true,
     "tipo": "bucle",
-    "descripcion": "Acción cíclica repetitiva",
+    "descripcion": "Toques de balón en el lugar (no es regate real)",
     "desplazamiento": null
   },
   {
-    "nombre": "regatear_2",
+    "nombre": "toques_balon_2",
     "archivo": "regatear_2.fbx",
     "duracion": 2.133,
     "enBucle": true,
     "tipo": "bucle",
-    "descripcion": "Acción cíclica repetitiva",
+    "descripcion": "Toques de balón en el lugar (no es regate real)",
     "desplazamiento": null
   },
   {
-    "nombre": "regatear_3",
+    "nombre": "toques_balon_3",
     "archivo": "regatear_3.fbx",
     "duracion": 2.3,
     "enBucle": true,
     "tipo": "bucle",
-    "descripcion": "Acción cíclica repetitiva",
+    "descripcion": "Toques de balón en el lugar (no es regate real)",
     "desplazamiento": null
   },
   {
-    "nombre": "regatear_4",
+    "nombre": "toques_balon_4",
     "archivo": "regatear_4.fbx",
     "duracion": 1.833,
     "enBucle": true,
     "tipo": "bucle",
-    "descripcion": "Acción cíclica repetitiva",
+    "descripcion": "Toques de balón en el lugar (no es regate real)",
     "desplazamiento": null
   },
   {
-    "nombre": "regatear_espejo",
+    "nombre": "toques_balon_espejo",
     "archivo": "regatear_espejo.fbx",
     "duracion": 3.267,
     "enBucle": true,
     "tipo": "bucle",
-    "descripcion": "Acción cíclica repetitiva",
+    "descripcion": "Toques de balón en el lugar espejo (no es regate real)",
     "desplazamiento": null
   },
   {
@@ -668,8 +668,9 @@
     "duracion": 0.767,
     "enBucle": true,
     "tipo": "bucle",
-    "descripcion": "Pose estática en bucle",
-    "desplazamiento": null
+    "descripcion": "NO USAR — rota (el muñeco sale de pie)",
+    "desplazamiento": null,
+    "no_usar": true
   },
   {
     "nombre": "trotar_adelante",
@@ -787,6 +788,15 @@
     "enBucle": false,
     "tipo": "accion_unica",
     "descripcion": "Pase con el pie derecho (espejo)",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "NOTA_REGATES",
+    "archivo": "",
+    "duracion": 0,
+    "enBucle": false,
+    "tipo": "nota",
+    "descripcion": "No hay regates reales en la biblioteca. Un regate se construye combinando: carrera con balón conducido por código + regate_ruleta + versiones en espejo. Las antiguas 'regatear_1-4' y 'regatear_espejo' son solo toques de balón en el lugar (renombradas a toques_balon_1-4 y toques_balon_espejo).",
     "desplazamiento": null
   }
 ]

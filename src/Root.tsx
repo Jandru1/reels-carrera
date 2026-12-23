@@ -16,6 +16,7 @@ import { VariantesMuneco, VariantesMunecoPlus } from './videos/variantes/Variant
 import { ExpresionesV4 } from './videos/variantes/ExpresionesV4';
 import { PruebaB1, PruebaB2 } from './videos/pruebaB3D/PruebaB3D';
 import { CatalogoAnimaciones, CATALOGO_META } from './videos/CatalogoAnimaciones';
+import { CatalogoRevisado, CATALOGO_REVISADO_META } from './videos/CatalogoRevisado';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -133,6 +134,15 @@ export const Root = () => {
         component={CatalogoAnimaciones}
         durationInFrames={CATALOGO_META.durationInFrames}
         fps={CATALOGO_META.fps}
+        width={1080}
+        height={1920}
+      />
+
+      <Composition
+        id="CatalogoRevisado"
+        component={CatalogoRevisado}
+        durationInFrames={CATALOGO_REVISADO_META.durationInFrames}
+        fps={CATALOGO_REVISADO_META.fps}
         width={1080}
         height={1920}
       />
