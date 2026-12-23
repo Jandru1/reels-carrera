@@ -86,7 +86,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - Script de voz reutilizable `scripts/generar_voz.py` probado (38 caracteres). Fase 2 sigue sin aprobar (`out/prueba_sonido.mp4`).
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
 - **Siguiente**: revisión de la hoja de reparto; validar prueba de sonido; fase 3 parte 2 (escenarios).
-- **Repo**: https://github.com/Jandru1/reels-carrera (público). Push de este commit falla con HTTP 401 (credenciales git); commit local 4b37e90 hecho, queda sin subir. Detalle en HISTORIAL_TECNICO.md.
+- **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto
 
