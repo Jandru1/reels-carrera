@@ -94,45 +94,45 @@ const mixHex = (a: string, b: string, t: number) => {
   return "#" + c(r1, r2) + c(g1, g2) + c(b1, b2);
 };
 
-// textura de opacidad (dibujada por código en canvas) para la sombra suave de barba / bigote
+// textura de opacidad procedural (campo suave calculado por píxel) para la barba / bigote:
+// se ciñe a la superficie esférica de la cara y tiene bordes degradados
 const beardAlphaTex = (kind: "pocos_dias" | "bigote") => {
-  const cv = document.createElement("canvas");
-  cv.width = 256; cv.height = 256;
-  const ctx = cv.getContext("2d")!;
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 256, 256);
-  const PX = (x: number) => ((x + 0.115) / 0.23) * 256;
-  const PY = (y: number) => ((0.165 - y) / 0.135) * 256;
-  const fill = (color: string) => { ctx.fillStyle = color; ctx.fill(); };
-  if (kind === "pocos_dias") {
-    // sombra uniforme en mandíbula (U que rodea la boca y sube hacia las patillas)
-    ctx.filter = "blur(9px)";
-    ctx.beginPath();
-    ctx.ellipse(PX(0), PY(0.072), PX(0.112) - PX(0), PY(0.012) - PY(0.072), 0, 0, Math.PI * 2);
-    fill("#d8d8d8");
-    for (const s of [1, -1]) {
-      ctx.beginPath();
-      ctx.ellipse(PX(0.1 * s), PY(0.118), PX(0.022), PY(0.08) - PY(0.118), 0, 0, Math.PI * 2);
-      fill("#b4b4b4");
+  const N = 256;
+  const data = new Uint8Array(N * N * 4);
+  const sstep = (e0: number, e1: number, v: number) => {
+    const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let j = 0; j < N; j++) {
+    const y = 0.03 + (j / (N - 1)) * 0.135; // fila 0 = v 0 = parte baja de la cara (flipY = false)
+    for (let i = 0; i < N; i++) {
+      const x = -0.115 + (i / (N - 1)) * 0.23;
+      const ax = Math.abs(x);
+      let c = 0;
+      if (kind === "pocos_dias") {
+        // mandíbula: sombra bajo la línea de la mejilla, subiendo hacia las patillas
+        const top = 0.116 + 0.038 * sstep(0.035, 0.098, ax);
+        const jaw = sstep(0.012, -0.012, y - top) * sstep(0.032, 0.056, y) * sstep(0.116, 0.096, ax);
+        // recorte suave alrededor de la boca / labios
+        const rm = Math.hypot((x - 0.002) / 0.05, (y - 0.089) / 0.027);
+        const mouthCut = sstep(0.82, 1.18, rm);
+        const must = sstep(0.0115, 0.007, Math.abs(y - (0.125 - 0.01 * Math.min(1, (ax / 0.055) ** 2))))
+          * sstep(0.06, 0.045, ax) * sstep(0.03, 0.055, y);
+        c = Math.max(jaw * mouthCut, must);
+      } else {
+        // bigote: mancha suave sobre el labio superior, algo caída en las puntas
+        const yc = 0.126 - 0.014 * Math.min(1, (ax / 0.062) ** 2);
+        const r = Math.hypot((x - 0.002) / 0.062, (y - yc) / 0.0125);
+        c = sstep(1.25, 0.45, r);
+      }
+      const val = Math.round(Math.min(1, Math.max(0, c)) * 255);
+      const o = (j * N + i) * 4;
+      data[o] = val; data[o + 1] = val; data[o + 2] = val; data[o + 3] = 255;
     }
-    // recorta la zona de la boca / labios (sombra no llega a cubrirla)
-    ctx.filter = "blur(7px)";
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.beginPath();
-    ctx.ellipse(PX(0.002), PY(0.093), PX(0.05) - PX(0), PY(0.072) - PY(0.093), 0, 0, Math.PI * 2);
-    fill("#ffffff");
-    ctx.globalCompositeOperation = "source-over";
-    // bigote: mancha suave
-    ctx.filter = "blur(5px)";
-    ctx.beginPath();
-    ctx.ellipse(PX(0.002), PY(0.125), PX(0.055) - PX(0), PY(0.115) - PY(0.125), 0, 0, Math.PI * 2);
-    fill("#e0e0e0");
-  } else {
-    ctx.filter = "blur(5px)";
-    ctx.beginPath();
-    ctx.ellipse(PX(0.002), PY(0.128), PX(0.068) - PX(0), PY(0.117) - PY(0.128), 0, 0, Math.PI * 2);
-    fill("#e8e8e8");
   }
-  const t = new THREE.CanvasTexture(cv);
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
 };
