@@ -45,6 +45,9 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 9. **Previews obligatorios**: tras renderizar vídeo, crea en `previews/` versión ligera (misma duración,
    540x960, <5 MB) y hoja JPG (1 frame cada 0.5 s, ≤2 MB). Sube y di el nombre. Excepción en
    `.gitignore` para `previews/*.mp4` y `previews/*.jpg`.
+10. **Tras cada render, ejecuta `scripts/verificar_render.py`; si falla, el vídeo no está listo.**
+11. **No uses gemini-flash-lite para verificar: mira tú mismo la hoja de fotogramas con un modelo que vea imágenes.**
+12. Un error nunca genera vídeo: si un FBX o asset no carga, el render se aborta con error claro (nada de texto de error sobre fondo negro).
 
 ## Repositorio
 
@@ -68,7 +71,9 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 2 (sonido) — biblioteca.json corregida: renombradas `regatear_1-4`/`espejo`→`toques_balon_1-4`/`espejo` (no regatean), `celebrar_3_giro`→`regate_ruleta`, `entrada_lugar`→`recibir_entrada`; `sentado` marcada `no_usar`; `desplazamiento_lateral_derecha/izquierda`, `pateo_hacia_arriba`, `pateo_lugar_1/2` pasadas a `enBucle: true`/`tipo: bucle`; añadida `NOTA_REGATES` (no hay regates reales: se construyen con carrera+balón por código + `regate_ruleta`+espejo). Minicatálogo renderizado `out/catalogo_revisado.mp4` (13 animaciones × 2 s = 26 s). Previews: `previews/catalogo_revisado_preview.mp4` (63 KB) y `previews/catalogo_revisado_sheet.jpg` (613 KB). Revisado con Gemini (gemini-3.5-flash-lite): **todas las animaciones tienen movimiento continuo, ninguna se congela**. **Listo para revisar (no aprobado)**.
+- **Fase**: 2 (sonido) — corregido el 404 del minicatálogo: `NOTA_REGATES` (archivo vacío) hacía fallar la carga de toda la biblioteca; `mixamoLib` ahora solo carga `animEntries` (tipo≠nota y con archivo) y renombrados los FBX en `public/mixamo/` y `assets/mixamo/animaciones/` a `toques_balon_1-4`/`espejo`, `regate_ruleta`, `recibir_entrada` (biblioteca.json sin archivos inexistentes).
+- Error de carga ahora aborta el render con `cancelRender` (nunca vídeo negro con texto). Nuevo `scripts/verificar_render.py`: detecta frames casi negros y segmentos sin movimiento; reglas nuevas en CLAUDE.md (ejecutarlo tras cada render; no usar gemini-flash-lite; mirar la hoja uno mismo).
+- `out/catalogo_revisado.mp4` re-renderizado (26 s, 4,4 MB): verificación OK (13/13 segmentos con movimiento, sin frames negros). Previews: `previews/catalogo_revisado_preview.mp4` (604 KB) y `previews/catalogo_revisado_sheet.jpg` (364 KB). Hoja revisada a ojo: el muñeco se mueve en las 13 animaciones; `sentado` sigue saliendo de pie (marcada `no_usar`). **Listo para revisar (no aprobado)**.
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
 - **Siguiente**: fase 2 — sonido (narrador ElevenLabs, subtítulos palabra a palabra, música dinámica, efectos).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md.

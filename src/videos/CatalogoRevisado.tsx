@@ -1,7 +1,7 @@
 // Minicatálogo de animaciones REVISADAS (solo las cambiadas)
 // Muestra cada animación ~2s con su nombre encima
 import React, { useEffect, useLayoutEffect, useRef, useState, useMemo, useCallback } from "react";
-import { AbsoluteFill, useCurrentFrame, continueRender, delayRender } from "remotion";
+import { AbsoluteFill, useCurrentFrame, continueRender, delayRender, cancelRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -89,7 +89,6 @@ export const CatalogoRevisado: React.FC = () => {
   const frame = useCurrentFrame();
   const [handle] = useState(() => delayRender("Carga biblioteca Mixamo revisada"));
   const [world, setWorld] = useState<{ actor: MixamoActor; rig: any } | null>(null);
-  const [err, setErr] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -99,7 +98,8 @@ export const CatalogoRevisado: React.FC = () => {
       })
       .catch((e) => {
         console.error("CatalogoRevisado load error", e);
-        if (alive) { setErr(String(e)); continueRender(handle); }
+        // Un error NUNCA debe generar un vídeo: abortar el render con error claro
+        if (alive) cancelRender(new Error(`CatalogoRevisado: fallo al cargar animaciones Mixamo: ${e instanceof Error ? e.message : String(e)}`));
       });
     return () => { alive = false; };
   }, [handle]);
@@ -113,7 +113,6 @@ export const CatalogoRevisado: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#1a1a2e" }}>
-      {err && <AbsoluteFill style={{ color: "#f66", fontSize: 28, padding: 40, fontFamily: "monospace" }}>{err}</AbsoluteFill>}
       {world && (
         <ThreeCanvas width={1080} height={1920} camera={CAM} gl={GL}>
           <Ground />

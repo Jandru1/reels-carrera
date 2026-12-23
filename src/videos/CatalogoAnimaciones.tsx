@@ -1,17 +1,18 @@
 // Catálogo de animaciones Mixamo aplicadas al muñeco V4
 // Muestra cada animación ~2s con su nombre encima
 import React, { useEffect, useLayoutEffect, useRef, useState, useMemo, useCallback } from "react";
-import { AbsoluteFill, useCurrentFrame, continueRender, delayRender } from "remotion";
+import { AbsoluteFill, useCurrentFrame, continueRender, delayRender, cancelRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { MixamoActor, loadMixamoLibrary, getBiblio } from "./mixamoLib";
+import { MixamoActor, loadMixamoLibrary, animEntries } from "./mixamoLib";
 import bibliotecaData from "../../assets/mixamo/biblioteca.json";
 
 const FPS = 30;
 const SECS_PER_ANIM = 2;
 const FRAMES_PER_ANIM = SECS_PER_ANIM * FPS;
-const TOTAL_ANIMS = bibliotecaData.length;
+const animData = animEntries;
+const TOTAL_ANIMS = animData.length;
 const TOTAL_FRAMES = TOTAL_ANIMS * FRAMES_PER_ANIM;
 
 const YOFF = -0.040; // suela en suelo (mismo que mixamoLib)
@@ -73,7 +74,6 @@ export const CatalogoAnimaciones: React.FC = () => {
   const frame = useCurrentFrame();
   const [handle] = useState(() => delayRender("Carga biblioteca Mixamo completa"));
   const [world, setWorld] = useState<{ actor: MixamoActor; rig: any } | null>(null);
-  const [err, setErr] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -83,7 +83,8 @@ export const CatalogoAnimaciones: React.FC = () => {
       })
       .catch((e) => {
         console.error("Catalogo load error", e);
-        if (alive) { setErr(String(e)); continueRender(handle); }
+        // Un error NUNCA debe generar un vídeo: abortar el render con error claro
+        if (alive) cancelRender(new Error(`CatalogoAnimaciones: fallo al cargar animaciones Mixamo: ${e instanceof Error ? e.message : String(e)}`));
       });
     return () => { alive = false; };
   }, [handle]);
@@ -93,12 +94,11 @@ export const CatalogoAnimaciones: React.FC = () => {
   // Qué animación toca en este frame
   const animIndex = Math.min(Math.floor(frame / FRAMES_PER_ANIM), TOTAL_ANIMS - 1);
   const localFrame = frame % FRAMES_PER_ANIM;
-  const entry = bibliotecaData[animIndex];
+  const entry = animData[animIndex];
   const clipName = entry.nombre;
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#1a1a2e" }}>
-      {err && <AbsoluteFill style={{ color: "#f66", fontSize: 28, padding: 40, fontFamily: "monospace" }}>{err}</AbsoluteFill>}
       {world && (
         <ThreeCanvas width={1080} height={1920} camera={CAM} gl={GL}>
           <Ground />

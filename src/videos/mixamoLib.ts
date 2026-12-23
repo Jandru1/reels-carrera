@@ -33,11 +33,15 @@ const basisFoot = (dir: THREE.Vector3) => {
 type ClipName = string;
 
 const fetchFbx = async (filename: string): Promise<THREE.Group> => {
+  if (!filename) throw new Error("FBX sin nombre de archivo (entrada de biblioteca sin archivo)");
   const res = await fetch(staticFile(`mixamo/${filename}`));
   if (!res.ok) throw new Error(`FBX ${filename}: ${res.status}`);
   const buf = await res.arrayBuffer();
   return new FBXLoader().parse(buf, "");
 };
+
+/** Entradas que son animaciones reales (excluye notas y entradas sin archivo) */
+export const animEntries = bibliotecaData.filter((e) => e.archivo && e.tipo !== "nota");
 
 export class MixamoActor {
   container = new THREE.Group();
@@ -183,8 +187,8 @@ let cache: Promise<{ actor: MixamoActor; rig: Rig }> | null = null;
 export const loadMixamoLibrary = async () => {
   if (!cache) {
     cache = (async () => {
-      // Cargar todos los FBX únicos
-      const uniqueFiles = [...new Set(bibliotecaData.map(e => e.archivo))];
+      // Cargar todos los FBX únicos (solo animaciones reales)
+      const uniqueFiles = [...new Set(animEntries.map(e => e.archivo as string))];
       const loaded = await Promise.all(
         uniqueFiles.map(f => fetchFbx(f).then(g => ({ file: f, group: g })))
       );
