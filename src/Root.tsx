@@ -19,6 +19,7 @@ import { PruebaB1, PruebaB2 } from './videos/pruebaB3D/PruebaB3D';
 import { PruebaSonido } from './videos/pruebaB3D/PruebaSonido';
 import { CatalogoAnimaciones, CATALOGO_META } from './videos/CatalogoAnimaciones';
 import { CatalogoRevisado, CATALOGO_REVISADO_META } from './videos/CatalogoRevisado';
+import { CatalogoSentado, CATALOGO_SENTADO_META } from './videos/CatalogoSentado';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -147,6 +148,15 @@ export const Root = () => {
         component={CatalogoRevisado}
         durationInFrames={CATALOGO_REVISADO_META.durationInFrames}
         fps={CATALOGO_REVISADO_META.fps}
+        width={1080}
+        height={1920}
+      />
+
+      <Composition
+        id="CatalogoSentado"
+        component={CatalogoSentado}
+        durationInFrames={CATALOGO_SENTADO_META.durationInFrames}
+        fps={CATALOGO_SENTADO_META.fps}
         width={1080}
         height={1920}
       />

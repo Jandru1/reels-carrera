@@ -181,14 +181,24 @@ export class MixamoActor {
   }
 }
 
-let cache: Promise<{ actor: MixamoActor; rig: Rig }> | null = null;
+const caches = new Map<string, Promise<{ actor: MixamoActor; rig: Rig }>>();
 
-/** Carga TODOS los FBX de la biblioteca una sola vez y devuelve actor + rig */
-export const loadMixamoLibrary = async () => {
+/** Carga los FBX de la biblioteca (todos, o solo los nombres indicados) una sola vez y devuelve actor + rig */
+export const loadMixamoLibrary = async (onlyNames?: string[]) => {
+  const key = onlyNames ? [...onlyNames].sort().join("|") : "__all__";
+  let cache = caches.get(key) || null;
   if (!cache) {
     cache = (async () => {
-      // Cargar todos los FBX únicos (solo animaciones reales)
-      const uniqueFiles = [...new Set(animEntries.map(e => e.archivo as string))];
+      const entries = onlyNames
+        ? animEntries.filter(e => onlyNames.includes(e.nombre))
+        : animEntries;
+      if (onlyNames) {
+        const missing = onlyNames.filter(n => !entries.some(e => e.nombre === n));
+        if (missing.length) throw new Error(`Animaciones no encontradas en biblioteca: ${missing.join(", ")}`);
+      }
+      // Cargar FBX únicos (solo animaciones reales); correr_1 siempre como esqueleto de referencia
+      const uniqueFiles = [...new Set(entries.map(e => e.archivo as string))];
+      if (!uniqueFiles.includes("correr_1.fbx")) uniqueFiles.unshift("correr_1.fbx");
       const loaded = await Promise.all(
         uniqueFiles.map(f => fetchFbx(f).then(g => ({ file: f, group: g })))
       );
@@ -209,7 +219,7 @@ export const loadMixamoLibrary = async () => {
       // Extraer clips de todos y normalizar nombres de pista al esqueleto de referencia
       const clips = new Map<string, THREE.AnimationClip>();
       for (const { file, group } of loaded) {
-        const entry = bibliotecaData.find(e => e.archivo === file);
+        const entry = entries.find(e => e.archivo === file) || bibliotecaData.find(e => e.archivo === file);
         const raw = group.animations.find(a => a.tracks.length > 0 && a.duration > 0);
         if (entry && raw) {
           const tracks = raw.tracks.map((tr) => {
@@ -228,10 +238,11 @@ export const loadMixamoLibrary = async () => {
       const actor = new MixamoActor(refSkeleton, clips, rig);
       return { actor, rig };
     })();
-    cache.catch(() => { cache = null; });
+    cache.catch(() => { caches.delete(key); });
+    caches.set(key, cache);
   }
   return cache;
-}
+};
 
 /** Helper: busca entrada en biblioteca */
 export const getBiblio = (nombre: string): BiblioEntry | undefined =>

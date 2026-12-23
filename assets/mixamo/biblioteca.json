@@ -665,12 +665,74 @@
   {
     "nombre": "sentado",
     "archivo": "sentado.fbx",
-    "duracion": 0.767,
+    "duracion": 6.4,
     "enBucle": true,
     "tipo": "bucle",
-    "descripcion": "NO USAR — rota (el muñeco sale de pie)",
-    "desplazamiento": null,
-    "no_usar": true
+    "descripcion": "Sentado y quieto (bucle)",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "sentado_aplaudir",
+    "archivo": "sentado_aplaudir.fbx",
+    "duracion": 3.333,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Sentado aplaudiendo (bucle)",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "sentado_hablar",
+    "archivo": "sentado_hablar.fbx",
+    "duracion": 44.967,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Sentado hablando, gesticula con las manos (bucle)",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "sentado_hablar_2",
+    "archivo": "sentado_hablar_2.fbx",
+    "duracion": 44.067,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Sentado hablando, segunda variante (bucle)",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "sentado_celebrar",
+    "archivo": "sentado_celebrar.fbx",
+    "duracion": 2.2,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Sentado celebrando / animando con los brazos (bucle)",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "sentado_gritar",
+    "archivo": "sentado_gritar.fbx",
+    "duracion": 3.767,
+    "enBucle": true,
+    "tipo": "bucle",
+    "descripcion": "Sentado gritando / animando (bucle)",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "sentarse",
+    "archivo": "sentarse.fbx",
+    "duracion": 2.233,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "De pie a sentado en una silla",
+    "desplazamiento": null
+  },
+  {
+    "nombre": "levantarse_silla",
+    "archivo": "levantarse_silla.fbx",
+    "duracion": 2.267,
+    "enBucle": false,
+    "tipo": "accion_unica",
+    "descripcion": "De sentado a de pie (levantarse de una silla)",
+    "desplazamiento": null
   },
   {
     "nombre": "trotar_adelante",
