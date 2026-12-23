@@ -1,0 +1,16 @@
+{
+  "nombre": "padre",
+  "piel": "#e8bf9c",
+  "iris": "#4f74c4",
+  "pelo": { "estilo": "corto", "color": "#5a4a3c", "color2": "#3e3229", "ceja": "#3e3229" },
+  "altura": 1.03,
+  "complexion": 1.05,
+  "hombros": 1.06,
+  "barba": "ninguna",
+  "ropa": {
+    "torso": "chaqueta", "manga": "larga", "colorTorso": "#7a6a55", "colorTorso2": "#5a4d3c",
+    "cremallera": "#3c372f",
+    "pantalon": "largo", "colorPantalon": "#3d4450",
+    "calzado": "zapatos", "colorCalzado": "#2e2a27", "colorSuela": "#1d1a18"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "nombre": "madre",
+  "piel": "#f3cdb0",
+  "iris": "#4f74c4",
+  "pelo": { "estilo": "recogido", "color": "#5c3b2e", "color2": "#3e271e", "ceja": "#3e271e" },
+  "altura": 0.93,
+  "complexion": 0.9,
+  "hombros": 0.9,
+  "barba": "ninguna",
+  "ropa": {
+    "torso": "abrigo", "manga": "larga", "colorTorso": "#7a3f4d", "colorTorso2": "#5c2d39",
+    "cremallera": "#d9c9a8",
+    "pantalon": "largo", "colorPantalon": "#33384a",
+    "calzado": "zapatos", "colorCalzado": "#3a2e2c", "colorSuela": "#221a19"
+  }
+}

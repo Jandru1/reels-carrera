@@ -1,0 +1,30 @@
+{
+  "nombre": "entrenador",
+  "piel": "#e3b58f",
+  "iris": "#5b4a3a",
+  "pelo": {
+    "estilo": "corto",
+    "color": "#3d332b",
+    "color2": "#2a211b",
+    "ceja": "#2a211b"
+  },
+  "altura": 1.04,
+  "complexion": 1.05,
+  "hombros": 1.08,
+  "barba": "pocos_dias",
+  "ropa": {
+    "torso": "sudadera",
+    "manga": "larga",
+    "colorTorso": "#245e3c",
+    "colorTorso2": "#f0ede2",
+    "cremallera": "#f0ede2",
+    "pantalon": "largo",
+    "colorPantalon": "#1f4d33",
+    "calzado": "zapatos",
+    "colorCalzado": "#e9e6df",
+    "colorSuela": "#b9b4a9"
+  },
+  "extras": [
+    "silbato"
+  ]
+}

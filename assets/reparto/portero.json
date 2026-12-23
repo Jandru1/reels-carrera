@@ -1,0 +1,19 @@
+{
+  "nombre": "portero",
+  "piel": "#c99772",
+  "iris": "#4a3524",
+  "pelo": { "estilo": "corto", "color": "#2b2320", "color2": "#1a1412", "ceja": "#1a1412" },
+  "altura": 1.03,
+  "complexion": 1.08,
+  "hombros": 1.08,
+  "barba": "ninguna",
+  "guantes": "#e8e5dc",
+  "ropa": {
+    "torso": "camiseta", "manga": "larga", "colorTorso": "#2e8b57", "colorTorso2": "#111417",
+    "pantalon": "corto", "colorPantalon": "#111417",
+    "medias": "#2e8b57", "medias2": "#111417",
+    "calzado": "botas", "colorCalzado": "#1b1c22", "colorSuela": "#e9e4d8",
+    "dorsal": 1, "colorDorsal": "#f4f1e8",
+    "escudo": { "color": "#f4f1e8", "color2": "#111417" }
+  }
+}

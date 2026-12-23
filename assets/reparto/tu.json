@@ -1,0 +1,15 @@
+{
+  "nombre": "tu",
+  "piel": "#f8d5b0",
+  "iris": "#4f74c4",
+  "pelo": { "estilo": "crop", "color": "#e8c168", "color2": "#c39a4c", "ceja": "#b5853f" },
+  "altura": 1,
+  "complexion": 1,
+  "hombros": 1,
+  "barba": "ninguna",
+  "ropa": {
+    "torso": "camiseta", "manga": "corta", "colorTorso": "#f7f5ef", "colorTorso2": "#a51d3c",
+    "pantalon": "corto", "colorPantalon": "#21409a", "medias": "#f5f2ea", "medias2": "#a51d3c",
+    "calzado": "botas", "colorCalzado": "#1b1c22", "colorSuela": "#e9e4d8"
+  }
+}

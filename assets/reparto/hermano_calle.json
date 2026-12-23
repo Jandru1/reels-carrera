@@ -1,0 +1,16 @@
+{
+  "nombre": "hermano_calle",
+  "piel": "#f8d5b0",
+  "iris": "#4f74c4",
+  "pelo": { "estilo": "despeinado", "color": "#4b3324", "color2": "#33231a", "ceja": "#33231a" },
+  "altura": 1.06,
+  "complexion": 1.05,
+  "hombros": 1.16,
+  "barba": "pocos_dias",
+  "ropa": {
+    "torso": "chaqueta", "manga": "larga", "colorTorso": "#1d2c52", "colorTorso2": "#13203b",
+    "franja": "#e8b426", "cremallera": "#d9c27a",
+    "pantalon": "largo", "colorPantalon": "#33465f",
+    "calzado": "zapatos", "colorCalzado": "#2b2b30", "colorSuela": "#eae6dc"
+  }
+}

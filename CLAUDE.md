@@ -73,16 +73,18 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 - **Voz del narrador**: definida en `config/voz.json` (ID, modelo, voice_settings, output_format). Cambiar de voz = editar solo ese archivo. Actual: **George** (`JBFqnCBsd6RMkjVDRZzb`, premade ElevenLabs, gratis). **George deja de funcionar el 31-12-2026**: hay que sustituirla antes del lanzamiento (opción prevista: plan Starter y la voz Luca `tPj27q4aRdkqwcZ2tKGY` u otra voz Infinity).
 - **Narrador con marcas de palabra**: `POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128`, parámetros desde `config/voz.json`. Respuesta JSON: `audio_base64` → `assets/audio/narrador.mp3`; `alignment` → `assets/audio/narrador_alignment.json`. Consumo = caracteres del texto (86 en la prueba).
+- **Script de voz reutilizable**: `python3 scripts/generar_voz.py "texto" nombre_salida` lee la voz y ajustes de `config/voz.json` y `ELEVENLABS_API_KEY` de `.env`, llama a ElevenLabs con timestamps y guarda `assets/audio/<nombre>.mp3` y `assets/audio/<nombre>_words.json` (`word`, `start`, `end`). Probado con "Tu hermano ya juega en el Real Madrid." (`prueba_voz_script`, 38 caracteres).
 - **Marcas de palabra**: `python3 scripts/gen_audio_prueba_sonido.py` convierte `narrador_alignment.json` en `src/videos/pruebaB3D/narrador_timings.json` (`word`, `start`, `end`, `sentence`).
 - **Música y efectos**: mismo script, síntesis determinista con Python estándar (sin IA ni derechos): `assets/audio/musica_tension.wav` (drone menor D + pulso cardíaco, 8 s), `sfx_chute.wav` (frame `KICK_F`=134), `sfx_red.wav` (`ENTRY_F`=167), `sfx_destello.wav` (`PANEL_FLASH[0]`=134). Copiar a `public/audio/` para `staticFile`.
 - **Montaje**: composición `PruebaSonido` (`src/videos/pruebaB3D/PruebaSonido.tsx`): subtítulos arriba (frase actual; palabra activa blanca/negrita, anteriores grises, siguientes tenues) y `musicVolume` que baja a 0.16 mientras habla el narrador y sube a 0.38 con rampa al acabar. Volumen de SFX 0.55/0.35/0.8 para no saturar (chute y destello coinciden en 134).
 
 ## Estado actual
 
-- **Fase**: 2 (sonido) — prueba de fábrica `out/prueba_sonido.mp4` sobre `prueba_B2_v3` (8 s, 1080x1920, 30 fps): narrador ElevenLabs (George, `config/voz.json`) con timestamps, subtítulos palabra a palabra arriba, música de tensión con ducking y 3 efectos (chute 134, red 167, destello 134). 86 caracteres ElevenLabs gastados (1 petición).
-- Verificación `verificar_render.py` OK (sin frames negros, 4/4 segmentos con movimiento), audio sin clipping (pico -2 dB). Previews: `previews/prueba_sonido_preview.mp4` (849 KB) y `previews/prueba_sonido_sheet.jpg` (724 KB). Hoja revisada: subtítulos legibles y sincronizados. **Listo para revisar (no aprobado)**.
+- **Fase**: 3 (parte 1 hecha, no aprobada) — kit de reparto: muñeco V4 configurable en `src/videos/variantes/muneco.ts` (`buildMuneco`; `buildV4` sigue siendo tú por defecto) y 10 personajes en `assets/reparto/*.json` (tu, hermano_madrid, hermano_calle, ojeador1, ojeador2, entrenador, padre, madre, rival, portero).
+- Hoja de reparto: `out/hoja_reparto.png` y `previews/hoja_reparto.jpg` (revisada: distinguibles a primera vista; hermano más alto/ancho, ojos y nariz de familia). **Pendiente de aprobar**.
+- Script de voz reutilizable `scripts/generar_voz.py` probado (38 caracteres; audio + marcas por palabra en `assets/audio/`). Fase 2 sigue sin aprobar (`out/prueba_sonido.mp4`).
 - **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
-- **Siguiente**: validar la prueba de sonido; luego fase 3 (kit de reparto y escenarios).
+- **Siguiente**: validar hoja de reparto y prueba de sonido; fase 3 parte 2 (escenarios).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico y comparativa voces en HISTORIAL_TECNICO.md.
 
 ## Biblia del proyecto
