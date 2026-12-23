@@ -15,6 +15,7 @@ import { MotionComic, MOTIONCOMIC_FRAMES } from './videos/motionComic/MotionComi
 import { VariantesMuneco, VariantesMunecoPlus } from './videos/variantes/VariantesMuneco';
 import { ExpresionesV4 } from './videos/variantes/ExpresionesV4';
 import { PruebaB1, PruebaB2 } from './videos/pruebaB3D/PruebaB3D';
+import { PruebaSonido } from './videos/pruebaB3D/PruebaSonido';
 import { CatalogoAnimaciones, CATALOGO_META } from './videos/CatalogoAnimaciones';
 import { CatalogoRevisado, CATALOGO_REVISADO_META } from './videos/CatalogoRevisado';
 
@@ -120,6 +121,7 @@ export const Root = () => {
       <Composition id="ExpresionesV4" component={ExpresionesV4} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="PruebaB1" component={PruebaB1} durationInFrames={240} fps={30} width={1080} height={1920} />
       <Composition id="PruebaB2" component={PruebaB2} durationInFrames={240} fps={30} width={1080} height={1920} />
+      <Composition id="PruebaSonido" component={PruebaSonido} durationInFrames={240} fps={30} width={1080} height={1920} />
       <Composition
         id="HojaPersonajes"
         component={HojaPersonajes}

@@ -1,0 +1,95 @@
+{
+ "words": [
+  {
+   "word": "Tienes",
+   "start": 0.0,
+   "end": 0.441,
+   "sentence": 0
+  },
+  {
+   "word": "dieciséis",
+   "start": 0.511,
+   "end": 1.126,
+   "sentence": 0
+  },
+  {
+   "word": "años.",
+   "start": 1.184,
+   "end": 1.776,
+   "sentence": 0
+  },
+  {
+   "word": "Todo",
+   "start": 2.067,
+   "end": 2.368,
+   "sentence": 1
+  },
+  {
+   "word": "el",
+   "start": 2.415,
+   "end": 2.485,
+   "sentence": 1
+  },
+  {
+   "word": "pueblo",
+   "start": 2.554,
+   "end": 2.937,
+   "sentence": 1
+  },
+  {
+   "word": "habla",
+   "start": 2.984,
+   "end": 3.239,
+   "sentence": 1
+  },
+  {
+   "word": "de",
+   "start": 3.297,
+   "end": 3.402,
+   "sentence": 1
+  },
+  {
+   "word": "tu",
+   "start": 3.46,
+   "end": 3.564,
+   "sentence": 1
+  },
+  {
+   "word": "hermano.",
+   "start": 3.587,
+   "end": 4.238,
+   "sentence": 1
+  },
+  {
+   "word": "Nadie",
+   "start": 4.528,
+   "end": 4.946,
+   "sentence": 2
+  },
+  {
+   "word": "habla",
+   "start": 4.992,
+   "end": 5.294,
+   "sentence": 2
+  },
+  {
+   "word": "de",
+   "start": 5.352,
+   "end": 5.457,
+   "sentence": 2
+  },
+  {
+   "word": "ti.",
+   "start": 5.526,
+   "end": 5.933,
+   "sentence": 2
+  },
+  {
+   "word": "Todavía.",
+   "start": 6.316,
+   "end": 7.384,
+   "sentence": 3
+  }
+ ],
+ "sentences": 4
+}
