@@ -28,6 +28,9 @@ FPS = 30
 ESCENARIOS = ["CampoPueblo", "GradaPueblo", "CasaFamiliar", "Vestuario", "EstadioGrande"]
 HORAS = ["atardecer", "noche"]
 CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro alrededor"]
+ENCUADRES_PATH = os.path.join(ROOT, "assets", "escenarios", "encuadres.json")
+ENCUADRES = json.load(open(ENCUADRES_PATH, encoding="utf-8")) if os.path.exists(ENCUADRES_PATH) else {}
+MODOS_BALON = ["pie", "chute"]
 SENTADO = [
     "sentado", "sentado_hablar", "sentado_hablar_2", "sentado_hablar_2_espejo",
     "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
@@ -111,6 +114,7 @@ def validar(guion, personajes_ok, anims_ok):
 
     total_chars = 0
     total_dur = 0.0
+    infos = []
     for n, p in enumerate(planos, 1):
         pref = f"plano {n}:"
         if not isinstance(p, dict):
@@ -123,64 +127,111 @@ def validar(guion, personajes_ok, anims_ok):
             dur = 0
         total_dur += dur if es_num(dur) else 0
 
-        esc = p.get("escenario")
-        if not isinstance(esc, dict):
-            err(f"{pref} falta 'escenario'")
-        else:
-            nombre = esc.get("nombre")
-            if nombre not in ESCENARIOS:
-                err(f"{pref} escenario desconocido '{nombre}' (válidos: {', '.join(ESCENARIOS)})")
-            if "hora" in esc and esc["hora"] not in HORAS:
-                err(f"{pref} hora desconocida '{esc['hora']}' (válidas: {', '.join(HORAS)})")
-            if "publico" in esc and not isinstance(esc["publico"], bool):
-                err(f"{pref} 'publico' debe ser true o false")
+        vin = p.get("vineta")
+        es_comic = isinstance(vin, dict)
+        infos.append({"dur": dur, "vineta": vin})
+        if vin is not None and not es_comic:
+            err(f"{pref} 'vineta' debe ser null o {{ \"tipo\": \"comic\", \"de_plano\": N, \"en\": s }} "
+                "(la viñeta se genera desde un plano 3D del propio guion; no se reutilizan imágenes)")
+        elif es_comic:
+            if vin.get("tipo") != "comic":
+                err(f"{pref} vineta.tipo desconocido '{vin.get('tipo')}' (válido: 'comic')")
+            if not isinstance(vin.get("de_plano"), int) or isinstance(vin.get("de_plano"), bool) or vin["de_plano"] < 1:
+                err(f"{pref} vineta.de_plano debe ser un número de plano (1, 2, ...)")
+            if not es_num(vin.get("en")) or vin["en"] < 0:
+                err(f"{pref} vineta.en debe ser un número >= 0 (segundos del plano de origen)")
 
-        cam = p.get("camara")
-        if cam not in CAMARAS:
-            err(f"{pref} cámara desconocida '{cam}' (válidas: {', '.join(CAMARAS)})")
-        if "camara_parametros" in p:
-            cp = p["camara_parametros"]
-            if not isinstance(cp, dict):
-                err(f"{pref} 'camara_parametros' debe ser un objeto")
+        if not es_comic:
+            esc = p.get("escenario")
+            esc_nombre = None
+            if not isinstance(esc, dict):
+                err(f"{pref} falta 'escenario'")
             else:
-                for k in cp:
-                    if k not in ("distancia", "zoom", "barrido"):
-                        err(f"{pref} parámetro de cámara desconocido '{k}'")
-                    elif not es_num(cp[k]) or (k == "zoom" and cp[k] <= 0):
-                        err(f"{pref} camara_parametros.{k} debe ser un número válido")
+                esc_nombre = esc.get("nombre")
+                if esc_nombre not in ESCENARIOS:
+                    err(f"{pref} escenario desconocido '{esc_nombre}' (válidos: {', '.join(ESCENARIOS)})")
+                if "hora" in esc and esc["hora"] not in HORAS:
+                    err(f"{pref} hora desconocida '{esc['hora']}' (válidas: {', '.join(HORAS)})")
+                if "publico" in esc and not isinstance(esc["publico"], bool):
+                    err(f"{pref} 'publico' debe ser true o false")
 
-        enc = p.get("encuadre")
-        if enc is not None:
-            if not isinstance(enc, dict) or not es_vec3(enc.get("posicion")) or not es_vec3(enc.get("objetivo")):
-                err(f"{pref} 'encuadre' debe tener 'posicion' y 'objetivo' como [x,y,z]")
-            elif "fov" in enc and (not es_num(enc["fov"]) or enc["fov"] <= 0):
-                err(f"{pref} 'encuadre.fov' debe ser número > 0")
+            cam = p.get("camara")
+            if cam not in CAMARAS:
+                err(f"{pref} cámara desconocida '{cam}' (válidas: {', '.join(CAMARAS)})")
+            if "camara_parametros" in p:
+                cp = p["camara_parametros"]
+                if not isinstance(cp, dict):
+                    err(f"{pref} 'camara_parametros' debe ser un objeto")
+                else:
+                    for k in cp:
+                        if k not in ("distancia", "zoom", "barrido"):
+                            err(f"{pref} parámetro de cámara desconocido '{k}'")
+                        elif not es_num(cp[k]) or (k == "zoom" and cp[k] <= 1):
+                            err(f"{pref} camara_parametros.{k} debe ser un número válido (zoom > 1)")
+                    if cam == "acercamiento" and "zoom" in cp and es_num(cp["zoom"]) and cp["zoom"] < 1.25:
+                        avi(f"{pref} acercamiento con zoom {cp['zoom']}: usa 1.4 o más para que se note")
 
-        personajes = p.get("personajes", [])
-        if not isinstance(personajes, list):
-            err(f"{pref} 'personajes' debe ser una lista")
-            personajes = []
-        for j, c in enumerate(personajes, 1):
-            cp2 = f"plano {n}, personaje {j}:"
-            if not isinstance(c, dict):
-                err(f"{cp2} debe ser un objeto")
-                continue
-            if c.get("nombre") not in personajes_ok:
-                err(f"{cp2} personaje desconocido '{c.get('nombre')}' (válidos: {', '.join(sorted(personajes_ok))})")
-            if not es_vec3(c.get("posicion")):
-                err(f"{cp2} 'posicion' debe ser [x,y,z]")
-            if "yaw" in c and not es_num(c["yaw"]):
-                err(f"{cp2} 'yaw' debe ser número")
-            if "hasta" in c and not es_vec3(c["hasta"]):
-                err(f"{cp2} 'hasta' debe ser [x,y,z]")
-            anim = c.get("animacion")
-            if anim not in anims_ok:
-                err(f"{cp2} animación desconocida '{anim}' (debe existir en assets/mixamo/biblioteca.json)")
-            if "expresion" in c and c["expresion"] not in EXPRESIONES:
-                err(f"{cp2} expresión desconocida '{c['expresion']}' (válidas: {', '.join(EXPRESIONES)})")
-            if anim in SENTADO:
-                if not es_num(c.get("asiento")) or not (0 < c["asiento"] <= 1.5):
-                    err(f"{cp2} la animación '{anim}' es de sentado y requiere 'asiento' (altura en m del asiento)")
+            enc_def = None
+            enc = p.get("encuadre")
+            if isinstance(enc, dict):
+                err(f"{pref} el guion no lleva coordenadas: 'encuadre' debe ser un nombre "
+                    f"(p. ej. \"{esc_nombre}.<slot>\"), definido en assets/escenarios/encuadres.json")
+            elif not isinstance(enc, str) or "." not in enc:
+                err(f"{pref} falta 'encuadre' con nombre \"<Escenario>.<slot>\"")
+            else:
+                esc_slot, _, slot = enc.partition(".")
+                if esc_slot != esc_nombre:
+                    err(f"{pref} el encuadre '{enc}' no pertenece al escenario '{esc_nombre}'")
+                enc_def = ENCUADRES.get(esc_nombre, {}).get(slot)
+                if not isinstance(enc_def, dict):
+                    disponibles = ", ".join(f"{esc_nombre}.{k}" for k in sorted(ENCUADRES.get(esc_nombre, {})))
+                    err(f"{pref} encuadre desconocido '{enc}' (disponibles: {disponibles or 'ninguno'})")
+
+            slots = (enc_def or {}).get("personajes", {}) if isinstance(enc_def, dict) else {}
+            miradas = (enc_def or {}).get("miradas", {}) if isinstance(enc_def, dict) else {}
+
+            personajes = p.get("personajes", [])
+            if not isinstance(personajes, list):
+                err(f"{pref} 'personajes' debe ser una lista")
+                personajes = []
+            nombres_plano = []
+            for j, c in enumerate(personajes, 1):
+                cp2 = f"plano {n}, personaje {j}:"
+                if not isinstance(c, dict):
+                    err(f"{cp2} debe ser un objeto")
+                    continue
+                nombre = c.get("nombre")
+                nombres_plano.append(nombre)
+                if nombre not in personajes_ok:
+                    err(f"{cp2} personaje desconocido '{nombre}' (válidos: {', '.join(sorted(personajes_ok))})")
+                for coord in ("posicion", "yaw", "hasta", "asiento"):
+                    if coord in c:
+                        err(f"{cp2} '{coord}' no se escribe en el guion: viene del encuadre con nombre")
+                if isinstance(enc_def, dict) and nombre not in slots:
+                    err(f"{cp2} el encuadre '{enc}' no tiene sitio para '{nombre}' (sitios: {', '.join(sorted(slots)) or 'ninguno'})")
+                if "mira_a" in c and c["mira_a"] not in miradas:
+                    err(f"{cp2} mirada desconocida '{c['mira_a']}' en el encuadre '{enc}' "
+                        f"(válidas: {', '.join(sorted(miradas)) or 'ninguna'})")
+                anim = c.get("animacion")
+                if anim not in anims_ok:
+                    err(f"{cp2} animación desconocida '{anim}' (debe existir en assets/mixamo/biblioteca.json)")
+                if "expresion" in c and c["expresion"] not in EXPRESIONES:
+                    err(f"{cp2} expresión desconocida '{c['expresion']}' (válidas: {', '.join(EXPRESIONES)})")
+                if anim in SENTADO:
+                    asiento = (slots.get(nombre) or {}).get("asiento") if isinstance(slots, dict) else None
+                    if not es_num(asiento) or not (0 < asiento <= 1.5):
+                        err(f"{cp2} la animación '{anim}' es de sentado y el encuadre '{enc}' no da 'asiento' para '{nombre}'")
+
+            balon = p.get("balon")
+            if balon is not None:
+                if balon not in MODOS_BALON:
+                    err(f"{pref} 'balon' debe ser null, \"pie\" o \"chute\" (sin coordenadas)")
+                elif isinstance(enc_def, dict):
+                    bdef = enc_def.get("balon")
+                    if not isinstance(bdef, dict) or bdef.get("modo") != balon:
+                        err(f"{pref} el encuadre '{enc}' no define interacción de balón '{balon}'")
+                    elif bdef.get("desde") not in nombres_plano:
+                        err(f"{pref} el balón del encuadre '{enc}' se ancla a '{bdef.get('desde')}', que no está en personajes")
 
         narrador = p.get("narrador", "")
         if not isinstance(narrador, str):
@@ -206,12 +257,23 @@ def validar(guion, personajes_ok, anims_ok):
             if "volumen" in s and (not es_num(s["volumen"]) or not (0 <= s["volumen"] <= 1)):
                 err(f"{pref} sfx {k}: 'volumen' debe estar entre 0 y 1")
 
-        vin = p.get("vineta")
-        if vin is not None:
-            if not isinstance(vin, str) or not vin.strip():
-                err(f"{pref} 'vineta' debe ser null o una ruta dentro de public/")
-            elif not os.path.exists(os.path.join(ROOT, "public", vin)):
-                err(f"{pref} viñeta no encontrada: public/{vin}")
+    # Referencias de viñetas de cómic a planos 3D del mismo guion
+    for n, p in enumerate(planos, 1):
+        if not isinstance(p, dict) or not isinstance(p.get("vineta"), dict):
+            continue
+        vin = p["vineta"]
+        ref = vin.get("de_plano")
+        if not isinstance(ref, int) or isinstance(ref, bool) or not (1 <= ref <= len(planos)):
+            continue
+        if ref == n:
+            err(f"plano {n}: la viñeta no puede generarse desde el propio plano")
+            continue
+        info = infos[ref - 1] if ref - 1 < len(infos) else None
+        if not info or info.get("vineta") is not None:
+            err(f"plano {n}: la viñeta debe generarse desde un plano 3D (el plano {ref} no lo es)")
+            continue
+        if es_num(vin.get("en")) and es_num(info.get("dur")) and vin["en"] >= info["dur"]:
+            err(f"plano {n}: vineta.en ({vin['en']} s) debe ser menor que la duración del plano {ref} ({info['dur']} s)")
 
     objetivo = guion.get("duracion_objetivo")
     if es_num(objetivo) and abs(total_dur - objetivo) > 0.5:
@@ -300,6 +362,54 @@ def crear_previews(video):
     return prev, sheet
 
 
+def _python_vineta():
+    """Interpretador con Pillow/OpenCV para vineta_comic.py (prefiere .venv del proyecto)."""
+    venv = os.path.join(ROOT, ".venv", "bin", "python")
+    if os.path.exists(venv):
+        r = subprocess.run([venv, "-c", "import cv2, PIL"], capture_output=True)
+        if r.returncode == 0:
+            return venv
+    return sys.executable
+
+
+def generar_vinetas(guion, slug):
+    """Cada viñeta de cómic se genera desde el fotograma 3D del propio guion (MotorGuionCuadro),
+    nunca reutilizando imágenes antiguas. Devuelve la lista actualizada de planos."""
+    for i, p in enumerate(guion["planos"], 1):
+        vin = p.get("vineta")
+        if not isinstance(vin, dict):
+            continue
+        ref = vin["de_plano"]
+        t = float(vin.get("en", 0))
+        cuadro_dir = os.path.join(ROOT, "assets", "audio", "motor")
+        os.makedirs(cuadro_dir, exist_ok=True)
+        src_path = os.path.join(cuadro_dir, f"cuadro_{slug}_{i}.json")
+        json.dump({"guion": guion, "plano": ref, "tiempo": t}, open(src_path, "w", encoding="utf-8"), ensure_ascii=False)
+        tmp_dir = os.path.join(ROOT, "out", "motor_vinetas")
+        os.makedirs(tmp_dir, exist_ok=True)
+        png_tmp = os.path.join(tmp_dir, f"{slug}_p{i}_src.png")
+        print(f"Generando viñeta del plano {i} desde el plano 3D {ref} (t={t:.2f} s)...")
+        r = subprocess.run([
+            "npx", "remotion", "still", "MotorGuionCuadro", png_tmp,
+            f"--props={src_path}", "--frame=0", "--image-format=png",
+        ], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode != 0 or not os.path.exists(png_tmp):
+            print("\n".join((r.stderr or r.stdout).strip().splitlines()[-20:]))
+            raise SystemExit(f"ERROR: no se pudo generar el fotograma 3D de la viñeta del plano {i}.")
+        dst_rel = f"motor/vineta_{slug}_{i}.png"
+        dst_abs = os.path.join(ROOT, "public", dst_rel)
+        os.makedirs(os.path.dirname(dst_abs), exist_ok=True)
+        r = subprocess.run([_python_vineta(), os.path.join(ROOT, "scripts", "vineta_comic.py"), png_tmp, dst_abs],
+                           cwd=ROOT, capture_output=True, text=True)
+        if r.stdout.strip():
+            print(" ", r.stdout.strip())
+        if r.returncode != 0 or not os.path.exists(dst_abs):
+            print(r.stderr.strip())
+            raise SystemExit(f"ERROR: vineta_comic.py falló en el plano {i}.")
+        vin["imagen"] = dst_rel
+    return guion
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     solo_validar = "--solo-validar" in sys.argv
@@ -336,6 +446,7 @@ def main():
           f"{sum(p['duracion'] for p in guion['planos']):.2f} s.")
 
     voces = generar_voces(guion, slug)
+    guion = generar_vinetas(guion, slug)
     props_dir = os.path.join(ROOT, "assets", "audio", "motor")
     os.makedirs(props_dir, exist_ok=True)
     props_path = os.path.join(props_dir, f"props_{slug}.json")

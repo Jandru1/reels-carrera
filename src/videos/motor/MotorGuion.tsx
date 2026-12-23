@@ -1,7 +1,9 @@
 // Motor de guiones (fase 4): lee un guion JSON (ver guiones/FORMATO.md) y monta el episodio completo:
-// escenarios reutilizables + personajes del reparto con animaciones Mixamo de la biblioteca, cámara con
-// movimiento (fijo, travelling lateral, acercamiento, seguimiento, giro alrededor), viñetas de cómic
-// estáticas, subtítulos palabra a palabra, música con ducking y efectos de sonido.
+// escenarios reutilizables + personajes del reparto con animaciones Mixamo de la biblioteca, encuadres
+// con nombre definidos en assets/escenarios/encuadres.json (el guion no lleva coordenadas), cámara con
+// movimiento (fijo, travelling lateral, acercamiento, seguimiento, giro alrededor), balón interactivo
+// (al pie siguiendo la animación o chute a portería), viñetas de cómic generadas del propio 3D,
+// subtítulos palabra a palabra con franja oscura, música con ducking y efectos de sonido.
 // La voz se genera antes con scripts/generar_voz.py (lo hace scripts/motor_guion.py).
 import React, { useEffect, useState } from "react";
 import * as THREE from "three";
@@ -13,8 +15,9 @@ import { GradaPueblo } from "../escenarios/GradaPueblo";
 import { CasaFamiliar } from "../escenarios/CasaFamiliar";
 import { Vestuario } from "../escenarios/Vestuario";
 import { EstadioGrande } from "../escenarios/EstadioGrande";
-import { PersonajeAnimado, PersonajeSentado } from "../escenarios/personajes";
+import { PersonajeAnimado, PersonajeSentado, PiesPose } from "../escenarios/personajes";
 import { Expr, MunecoConfig } from "../variantes/muneco";
+import encuadresJson from "../../../assets/escenarios/encuadres.json";
 import tu from "../../../assets/reparto/tu.json";
 import hermanoMadrid from "../../../assets/reparto/hermano_madrid.json";
 import hermanoCalle from "../../../assets/reparto/hermano_calle.json";
@@ -34,27 +37,29 @@ export type Vec3 = [number, number, number];
 
 export type MotorPersonaje = {
   nombre: string;
-  posicion: Vec3;
-  yaw?: number;
   animacion: string;
   expresion?: Expr;
-  asiento?: number;
-  hasta?: Vec3;
+  /** nombre de una mirada del encuadre con nombre (p. ej. "tele" o "campo") */
+  mira_a?: string;
 };
 
 export type MotorSfx = { nombre: string; en?: number; volumen?: number };
 
+export type MotorVinetaComic = { tipo: "comic"; de_plano: number; en: number; imagen?: string };
+
 export type MotorPlano = {
   duracion: number;
-  escenario: { nombre: string; hora?: "atardecer" | "noche"; publico?: boolean };
-  camara: string;
+  escenario?: { nombre: string; hora?: "atardecer" | "noche"; publico?: boolean };
+  camara?: string;
   camara_parametros?: { distancia?: number; zoom?: number; barrido?: number };
-  encuadre?: { posicion: Vec3; objetivo: Vec3; fov?: number };
-  personajes: MotorPersonaje[];
+  /** nombre del encuadre con nombre: "<Escenario>.<slot>" (sin coordenadas en el guion) */
+  encuadre?: string;
+  personajes?: MotorPersonaje[];
   narrador?: string;
   sfx?: MotorSfx[];
-  vineta?: string | null;
-  balon?: Vec3;
+  vineta?: MotorVinetaComic | null;
+  /** interacción del balón: "pie" (pegado al pie) o "chute" (sale disparado al contacto). Sin valor = sin balón */
+  balon?: "pie" | "chute" | null;
 };
 
 export type MotorGuion = {
@@ -93,22 +98,21 @@ const SENTADO = new Set([
   "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
 ]);
 
-const ESCENAS: Record<string, React.FC<{ hora?: "atardecer" | "noche"; publico?: boolean }>> = {
-  CampoPueblo,
-  GradaPueblo,
-  CasaFamiliar,
-  Vestuario,
-  EstadioGrande,
+type Slot = { posicion: Vec3; hasta?: Vec3; yaw?: number; asiento?: number };
+type BalonDef = { modo: "pie" | "chute"; desde: string; contacto?: number; vuelo?: number; objetivo?: Vec3 };
+type EncuadreDef = {
+  descripcion?: string;
+  posicion: Vec3;
+  objetivo: Vec3;
+  fov: number;
+  personajes?: Record<string, Slot>;
+  miradas?: Record<string, Vec3>;
+  balon?: BalonDef;
 };
+const ENCUADRES = encuadresJson as unknown as Record<string, Record<string, EncuadreDef>>;
 
-type Encuadre = { posicion: Vec3; objetivo: Vec3; fov: number };
-const ENCUADRES: Record<string, Encuadre> = {
-  CampoPueblo: { posicion: [14.5, 2.4, -13], objetivo: [19, 1.2, 1], fov: 46 },
-  GradaPueblo: { posicion: [0.35, 1.85, 9.6], objetivo: [-0.1, 1.15, 15.9], fov: 42 },
-  CasaFamiliar: { posicion: [1.25, 1.6, -4.55], objetivo: [-0.35, 1.0, 0.55], fov: 45 },
-  Vestuario: { posicion: [0.8, 1.5, -3.85], objetivo: [0.35, 1.02, 0.55], fov: 46 },
-  EstadioGrande: { posicion: [0.2, 1.3, -8.8], objetivo: [0, 3.2, 6], fov: 50 },
-};
+export const encuadreDef = (escenario: string, nombre: string): EncuadreDef | null =>
+  ENCUADRES[escenario]?.[nombre] ?? null;
 
 const SFX_AUDIO: Record<string, { file: string; vol: number }> = {
   chute: { file: "audio/sfx_chute.wav", vol: 0.55 },
@@ -125,7 +129,8 @@ const smoothstep = (u: number) => {
   return x * x * (3 - 2 * x);
 };
 
-const posEnPlano = (p: MotorPersonaje, u: number): Vec3 => {
+type P = { posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number };
+const posEnPlano = (p: P, u: number): Vec3 => {
   if (!p.hasta) return p.posicion;
   const k = smoothstep(u);
   return [
@@ -135,12 +140,71 @@ const posEnPlano = (p: MotorPersonaje, u: number): Vec3 => {
   ];
 };
 
-const Camara: React.FC<{ shot: MotorPlano; u: number; delta: [number, number]; enc: Encuadre }> = ({ shot, u, delta, enc }) => {
+const yawHacia = (desde: Vec3, hacia: Vec3) => Math.atan2(-(hacia[0] - desde[0]), -(hacia[2] - desde[2]));
+
+type Resuelto = {
+  nombre: string; animacion: string; expresion?: Expr;
+  posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number;
+};
+
+const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
+  (shot.personajes ?? []).map((c) => {
+    const slot = enc.personajes?.[c.nombre];
+    if (!slot) throw new Error(`Encuadre ${shot.encuadre}: no hay posición para '${c.nombre}'`);
+    let yaw = slot.yaw ?? 0;
+    if (c.mira_a) {
+      const obj = enc.miradas?.[c.mira_a];
+      if (!obj) throw new Error(`Encuadre ${shot.encuadre}: mirada desconocida '${c.mira_a}'`);
+      yaw = yawHacia(slot.posicion, obj);
+    }
+    return {
+      nombre: c.nombre, animacion: c.animacion, expresion: c.expresion,
+      posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento,
+    };
+  });
+
+// ---- registro de pies por fotograma (para anclar el balón al pie) ----
+const POSE: { actual: Record<string, PiesPose>; muestras: Record<string, Record<number, PiesPose>> } = {
+  actual: {},
+  muestras: {},
+};
+
+const rotarY = (v: THREE.Vector3, yaw: number) =>
+  new THREE.Vector3(v.x * Math.cos(yaw) + v.z * Math.sin(yaw), v.y, -v.x * Math.sin(yaw) + v.z * Math.cos(yaw));
+
+const pieMundo = (local: THREE.Vector3, yaw: number, pos: Vec3, out: THREE.Vector3) => {
+  const r = rotarY(local, yaw);
+  return out.set(r.x + pos[0], r.y + pos[1], r.z + pos[2]);
+};
+
+const pieAdelantado = (pies: PiesPose, pos: Vec3, yaw: number) => {
+  const fwd = new THREE.Vector2(-Math.sin(yaw), -Math.cos(yaw));
+  const proj = (l: THREE.Vector3) => {
+    const w = pieMundo(l, yaw, pos, new THREE.Vector3());
+    return (w.x - pos[0]) * fwd.x + (w.z - pos[2]) * fwd.y;
+  };
+  return proj(pies.right) >= proj(pies.left) ? pies.right : pies.left;
+};
+
+const redChute = (enc: EncuadreDef, frame: number) => {
+  const b = enc.balon;
+  if (!b || b.modo !== "chute") return 0;
+  const contactFrame = Math.round((b.contacto ?? 0.467) * FPS);
+  const vueloF = Math.round((b.vuelo ?? 1.1) * FPS);
+  const t2 = (frame - contactFrame - vueloF) / FPS;
+  if (t2 < 0) return 0;
+  return 0.34 * (1 - Math.exp(-t2 / 0.035)) * Math.exp(-t2 / 0.2) * Math.cos((2 * Math.PI * t2) / 0.19);
+};
+
+const Camara: React.FC<{
+  shot: MotorPlano; u: number; enc: EncuadreDef; personajes: Resuelto[];
+}> = ({ shot, u, enc, personajes }) => {
   const { camera } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
   const pos = new THREE.Vector3(...enc.posicion);
   const aim = new THREE.Vector3(...enc.objetivo);
   const p = shot.camara_parametros ?? {};
+  let fov = enc.fov;
 
   if (shot.camara === "travelling lateral") {
     const dir = aim.clone().sub(pos).normalize();
@@ -149,9 +213,12 @@ const Camara: React.FC<{ shot: MotorPlano; u: number; delta: [number, number]; e
     pos.add(off);
     aim.add(off);
   } else if (shot.camara === "acercamiento") {
-    const k = 1 / (p.zoom ?? 1.25);
+    const z = Math.max(1.05, p.zoom ?? 1.4);
+    const k = 1 / z;
     const f = 1 - (1 - k) * u;
     pos.sub(aim).multiplyScalar(f).add(aim);
+    // el acercamiento también cierra el fov para que se note claramente
+    fov = enc.fov * (1 - 0.14 * u);
   } else if (shot.camara === "giro alrededor") {
     const dx = pos.x - aim.x, dz = pos.z - aim.z;
     const r = Math.hypot(dx, dz);
@@ -159,14 +226,19 @@ const Camara: React.FC<{ shot: MotorPlano; u: number; delta: [number, number]; e
     const a = a0 + (p.barrido ?? 0.7) * (u - 0.5);
     pos.set(aim.x + r * Math.sin(a), pos.y, aim.z + r * Math.cos(a));
   } else if (shot.camara === "seguimiento") {
-    pos.x += delta[0];
-    pos.z += delta[1];
-    aim.x += delta[0];
-    aim.z += delta[1];
+    // sigue al primer personaje: la cámara mantiene su desplazamiento respecto a él y apunta a su torso
+    const first = personajes[0];
+    if (first) {
+      const cur = posEnPlano(first, u);
+      const offX = enc.posicion[0] - first.posicion[0];
+      const offZ = enc.posicion[2] - first.posicion[2];
+      pos.set(cur[0] + offX, enc.posicion[1], cur[2] + offZ);
+      aim.set(cur[0], cur[1] + 1.0, cur[2]);
+    }
   }
   // "fijo": sin cambios
 
-  cam.fov = enc.fov;
+  cam.fov = fov;
   cam.near = 0.05;
   cam.far = 700;
   cam.position.copy(pos);
@@ -177,8 +249,8 @@ const Camara: React.FC<{ shot: MotorPlano; u: number; delta: [number, number]; e
   return null;
 };
 
-const Balon: React.FC<{ pos: Vec3; frame: number }> = ({ pos, frame }) => (
-  <group position={pos} rotation={[0, frame * 0.14, 0]}>
+const Balon: React.FC<{ pos: Vec3; rot: Vec3 }> = ({ pos, rot }) => (
+  <group position={pos} rotation={rot}>
     <mesh material={new THREE.MeshStandardMaterial({ color: 0xf3f1e8, roughness: 0.45 })}>
       <sphereGeometry args={[0.11, 24, 18]} />
     </mesh>
@@ -194,53 +266,139 @@ const Balon: React.FC<{ pos: Vec3; frame: number }> = ({ pos, frame }) => (
   </group>
 );
 
-const Escena3D: React.FC<{ shot: MotorPlano; frames: number }> = ({ shot, frames }) => {
-  const frame = useCurrentFrame();
-  const u = frames > 1 ? smoothstep(frame / (frames - 1)) : 1;
-  const Esc = ESCENAS[shot.escenario.nombre];
-  if (!Esc) throw new Error(`Escenario desconocido en el motor: ${shot.escenario.nombre}`);
-  const enc: Encuadre = {
-    posicion: shot.encuadre?.posicion ?? ENCUADRES[shot.escenario.nombre].posicion,
-    objetivo: shot.encuadre?.objetivo ?? ENCUADRES[shot.escenario.nombre].objetivo,
-    fov: shot.encuadre?.fov ?? ENCUADRES[shot.escenario.nombre].fov,
+/** Un único balón por plano, solo si el guion define interacción. Se renderiza después de los personajes. */
+const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Resuelto[]; frame: number; frames: number; u: number }> =
+  ({ shot, enc, personajes, frame, frames, u }) => {
+    if (!shot.balon) return null;
+    const cfg = enc.balon;
+    if (!cfg || cfg.modo !== shot.balon) return null;
+    const p = personajes.find((c) => c.nombre === cfg.desde);
+    if (!p) return null;
+    const pies = POSE.actual[p.nombre];
+    if (!pies) return null;
+    const pos = posEnPlano(p, u);
+    const yaw = p.yaw;
+    const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
+
+    if (cfg.modo === "pie") {
+      const lead = pieAdelantado(pies, pos, yaw);
+      const w = pieMundo(lead, yaw, pos, new THREE.Vector3());
+      const bx = w.x + fwdX * 0.2, bz = w.z + fwdZ * 0.2;
+      return <Balon pos={[bx, 0.11, bz]} rot={[frame * 0.1, 0, -(frame * 0.42)]} />;
+    }
+
+    // chute: punto de golpeo calculado con la pose del fotograma de contacto (determinista por fotograma)
+    const contacto = cfg.contacto ?? 0.467;
+    const vuelo = cfg.vuelo ?? 1.1;
+    const E = cfg.objetivo ?? [20.02, 1.88, 1.5];
+    const contactFrame = Math.max(0, Math.round(contacto * FPS));
+    const muestra = POSE.muestras[p.nombre]?.[contactFrame];
+    if (!muestra) return null;
+    const uContacto = frames > 1 ? smoothstep(contactFrame / (frames - 1)) : 1;
+    const posContacto = posEnPlano(p, uContacto);
+    const lead = pieAdelantado(muestra, posContacto, yaw);
+    const wc = pieMundo(lead, yaw, posContacto, new THREE.Vector3());
+    const K: Vec3 = [wc.x + fwdX * 0.17, 0.11, wc.z + fwdZ * 0.17];
+
+    if (frame <= contactFrame) return <Balon pos={K} rot={[0, 0, 0]} />;
+    const T = Math.max(0.1, vuelo);
+    const t = (frame - contactFrame) / FPS;
+    if (t < T) {
+      const uu = t / T;
+      const x = K[0] + (E[0] - K[0]) * uu;
+      const z = K[2] + (E[2] - K[2]) * uu;
+      const vy0 = (E[1] - 0.11 + 0.5 * 9.8 * T * T) / T;
+      const y = Math.max(0.11, 0.11 + vy0 * t - 4.9 * t * t);
+      return <Balon pos={[x, y, z]} rot={[0, 0, -t * 16]} />;
+    }
+    const t2 = t - T;
+    const s = 1 - Math.exp(-t2 / 0.09);
+    const x = E[0] + 0.42 * s;
+    const z = E[2] + 0.08 * s;
+    const y = Math.max(0.11, E[1] * Math.exp(-t2 / 0.26) + 0.05 * Math.abs(Math.sin(t2 * 13)) * Math.exp(-t2 / 0.3));
+    return <Balon pos={[x, y, z]} rot={[0, 0, -T * 16 - t2 * 4]} />;
   };
-  const first = shot.personajes[0];
-  const delta: [number, number] = [0, 0];
-  if (first) {
-    const cur = posEnPlano(first, u);
-    delta[0] = cur[0] - first.posicion[0];
-    delta[1] = cur[2] - first.posicion[2];
+
+const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: number }> = ({ shot, frames, frameOverride }) => {
+  const cf = useCurrentFrame();
+  const frame = frameOverride ?? cf;
+  const frameClamp = Math.max(0, Math.min(frames - 1, frame));
+  const u = frames > 1 ? smoothstep(frameClamp / (frames - 1)) : 1;
+  const escNom = shot.escenario?.nombre;
+  const Esc = escNom ? ESCENAS[escNom] : null;
+  if (!escNom || !Esc) throw new Error(`Escenario desconocido en el motor: ${escNom}`);
+  if (!shot.encuadre) throw new Error("Plano sin encuadre con nombre");
+  const [escBase, encNombre] = shot.encuadre.split(".");
+  if (escBase !== escNom) throw new Error(`El encuadre ${shot.encuadre} no pertenece al escenario ${escNom}`);
+  const enc = encuadreDef(escNom, encNombre);
+  if (!enc) throw new Error(`Encuadre desconocido en el motor: ${shot.encuadre}`);
+  const [, setListos] = React.useState(0);
+  const onListo = React.useCallback(() => setListos((v) => v + 1), []);
+  const personajes = resolverPersonajes(shot, enc);
+  POSE.actual = {};
+  POSE.muestras = {};
+
+  // fotograma de contacto (para muestrear la pose del pie que golpea al balón)
+  let framesMuestra: number[] | undefined;
+  let muestraPara: string | undefined;
+  if (shot.balon && enc.balon?.modo === shot.balon) {
+    muestraPara = enc.balon.desde;
+    if (shot.balon === "chute") {
+      framesMuestra = [Math.max(0, Math.round((enc.balon.contacto ?? 0.467) * FPS))];
+    }
   }
+  const red = shot.balon === "chute" ? redChute(enc, frameClamp) : 0;
+
   return (
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
-      <Esc hora={shot.escenario.hora} publico={shot.escenario.publico} />
-      <Camara shot={shot} u={u} delta={delta} enc={enc} />
-      {shot.personajes.map((p, i) => {
+      {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} />}
+      {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} />}
+      {escNom === "CasaFamiliar" && <CasaFamiliar hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
+      {escNom === "Vestuario" && <Vestuario hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} />}
+      {escNom === "EstadioGrande" && <EstadioGrande hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
+      <Camara shot={shot} u={u} enc={enc} personajes={personajes} />
+      {personajes.map((p, i) => {
         const cfg = REPARTO[p.nombre];
         if (!cfg) throw new Error(`Personaje desconocido en el motor: ${p.nombre}`);
         const pos = posEnPlano(p, u);
+        const conPies = p.nombre === muestraPara;
+        const onPies = conPies
+          ? (f: number, pies: PiesPose) => {
+              if (f === frameClamp) POSE.actual[p.nombre] = pies;
+              else (POSE.muestras[p.nombre] ||= {})[f] = pies;
+            }
+          : undefined;
         if (SENTADO.has(p.animacion)) {
           return (
             <PersonajeSentado key={i} cfg={cfg} clip={p.animacion as any} expr={p.expresion}
-              position={pos} yaw={p.yaw ?? 0} seatTop={p.asiento ?? 0.42} frame={frame} />
+              position={pos} yaw={p.yaw} seatTop={p.asiento ?? 0.42} frame={frameClamp} />
           );
         }
         return (
           <PersonajeAnimado key={i} cfg={cfg} clip={p.animacion} expr={p.expresion}
-            position={pos} yaw={p.yaw ?? 0} frame={frame} />
+            position={pos} yaw={p.yaw} frame={frameClamp} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
         );
       })}
-      {shot.balon && <Balon pos={shot.balon} frame={frame} />}
+      <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={frameClamp} frames={frames} u={u} />
     </ThreeCanvas>
   );
+};
+
+const ESCENAS: Record<string, React.FC<{ hora?: "atardecer" | "noche"; publico?: boolean }>> = {
+  CampoPueblo,
+  GradaPueblo,
+  CasaFamiliar,
+  Vestuario,
+  EstadioGrande,
 };
 
 const Vineta: React.FC<{ imagen: string; frames: number }> = ({ imagen, frames }) => {
   const frame = useCurrentFrame();
   const u = frames > 1 ? frame / (frames - 1) : 0;
-  const scale = 1.05 + 0.1 * u;
+  const scale = 1.04 + 0.09 * u;
   const tx = (u - 0.5) * 14;
   const flash = frame <= 1 || frame >= frames - 2;
+  if (!imagen) throw new Error("Viñeta sin imagen generada: el motor debe crear la viñeta de cómic antes de renderizar");
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       <Img
@@ -259,18 +417,24 @@ const Subtitulos: React.FC<{ words: { word: string; start: number; end: number; 
   let active = -1;
   for (let i = 0; i < words.length; i++) if (t >= words[i].start) active = i;
   if (active < 0) return null;
-  if (t > words[words.length - 1].end + 0.25) return null;
   const sid = words[active].sentence;
   const frase = words.filter((w) => w.sentence === sid);
+  // Ocultar en cuanto termina esta frase (no arrastrarla sobre planos mudos ni el plano siguiente)
+  if (t > frase[frase.length - 1].end + 0.25) return null;
   const activeInFrase = frase.findIndex((w) => w === words[active]);
   return (
-    <AbsoluteFill style={{ alignItems: "center", paddingTop: 130 }}>
+    <AbsoluteFill style={{ alignItems: "center", paddingTop: 120, paddingLeft: 36, paddingRight: 36 }}>
       <div
         style={{
-          display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 16px", maxWidth: 950,
-          textAlign: "center", fontFamily: "'Helvetica Neue', Arial, sans-serif", fontSize: 68, lineHeight: 1.15,
+          display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 16px", maxWidth: 960,
+          textAlign: "center", fontFamily: "'Helvetica Neue', Arial, sans-serif", fontSize: 66, lineHeight: 1.16,
           fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase",
-          textShadow: "0 4px 18px rgba(0,0,0,0.85), 0 2px 4px rgba(0,0,0,0.9)",
+          padding: "16px 30px 18px", borderRadius: 22,
+          backgroundColor: "rgba(10, 8, 16, 0.66)",
+          border: "2px solid rgba(255,255,255,0.10)",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.45)",
+          textShadow: "0 4px 14px rgba(0,0,0,0.95), 0 2px 4px rgba(0,0,0,0.95)",
+          WebkitTextStroke: "1.5px rgba(0,0,0,0.55)",
         }}
       >
         {frase.map((w, i) => {
@@ -280,7 +444,7 @@ const Subtitulos: React.FC<{ words: { word: string; start: number; end: number; 
             <span
               key={i}
               style={{
-                color: actual ? "#ffffff" : pasado ? "#9a9a9a" : "rgba(255,255,255,0.32)",
+                color: actual ? "#ffffff" : pasado ? "#b9b9b9" : "rgba(255,255,255,0.42)",
                 fontWeight: actual ? 900 : 800,
                 transform: actual ? "scale(1.06)" : "scale(1)",
               }}
@@ -290,6 +454,19 @@ const Subtitulos: React.FC<{ words: { word: string; start: number; end: number; 
           );
         })}
       </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Cuadro estático de un plano 3D (para generar las viñetas de cómic del propio 3D actual). */
+export const MotorGuionCuadro: React.FC<{ guion: MotorGuion; plano: number; tiempo: number }> = ({ guion, plano, tiempo }) => {
+  const shot = guion.planos[plano - 1];
+  if (!shot || shot.vineta) throw new Error(`MotorGuionCuadro: el plano ${plano} no es un plano 3D`);
+  const frames = Math.max(1, Math.round(shot.duracion * FPS));
+  const frame = Math.max(0, Math.min(frames - 1, Math.round(tiempo * FPS)));
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#140c16" }}>
+      <Escena3D shot={shot} frames={frames} frameOverride={frame} />
     </AbsoluteFill>
   );
 };
@@ -341,9 +518,10 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces }) => {
       {guion.planos.map((shot, i) => {
         const frames = framesPorPlano[i];
         const voz = voces[i];
+        const esVineta = shot.vineta != null;
         return (
           <Sequence key={i} from={inicios[i]} durationInFrames={frames}>
-            {shot.vineta ? <Vineta imagen={shot.vineta} frames={frames} /> : <Escena3D shot={shot} frames={frames} />}
+            {esVineta ? <Vineta imagen={shot.vineta?.imagen ?? ""} frames={frames} /> : <Escena3D shot={shot} frames={frames} />}
             {voz && voz.audio && <Audio src={staticFile(voz.audio)} volume={1} />}
             {(shot.sfx ?? []).map((s, k) => {
               const def = SFX_AUDIO[s.nombre];
@@ -377,7 +555,8 @@ export const MOTOR_DEFAULT_PROPS: MotorGuionProps = {
         duracion: 2,
         escenario: { nombre: "CampoPueblo", hora: "atardecer", publico: false },
         camara: "fijo",
-        personajes: [],
+        encuadre: "CampoPueblo.carrera_lateral",
+        personajes: [{ nombre: "tu", animacion: "correr_2_alta_calidad", expresion: "concentrado" }],
         sfx: [],
       },
     ],

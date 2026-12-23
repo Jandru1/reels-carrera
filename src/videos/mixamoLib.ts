@@ -150,6 +150,23 @@ export class MixamoActor {
     this.mixer.update(0);
   }
 
+  /** Posición de un hueso en el espacio local del contenedor del actor */
+  boneRigPos(name: string, out = new THREE.Vector3()) {
+    const b = this.bones.get(name);
+    if (!b) return out.set(0, 0, 0);
+    b.getWorldPosition(out);
+    this.container.worldToLocal(out);
+    return out;
+  }
+
+  /** Posición de un hueso en el espacio del padre del contenedor (grupo del personaje, sin su yaw/posición).
+   *  No depende de que el contenedor esté ya montado en la escena. */
+  boneParentPos(name: string, out = new THREE.Vector3()) {
+    this.boneRigPos(name, out);
+    this.container.updateMatrix();
+    return out.applyMatrix4(this.container.matrix);
+  }
+
   /** Aplica la animación en el frame f (frame absoluto del vídeo) con configuración por clip */
   apply(f: number, clipName: string, opts: {
     startFrame: number;        // frame donde empieza este clip

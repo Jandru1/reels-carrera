@@ -26,7 +26,7 @@ const taquilla = (i: number) => {
   return doors[i % doors.length];
 };
 
-export const Vestuario: React.FC<EscenarioProps> = ({ hora = "atardecer" }) => {
+export const Vestuario: React.FC<EscenarioProps & { mostrarBalon?: boolean }> = ({ hora = "atardecer", mostrarBalon = true }) => {
   const noche = hora === "noche";
   const sueloTex = useMemo(() => tex(sueloCanvas(), 5, 4), []);
   const winTex = useMemo(() => tex(ventanaCanvas(hora)), [hora]);
@@ -136,10 +136,12 @@ export const Vestuario: React.FC<EscenarioProps> = ({ hora = "atardecer" }) => {
         <mesh key={i} position={[1.45 + x, VESTUARIO.bancoTop + 0.07, VESTUARIO.bancoZ - 0.02]} rotation={[0, 0.2, 0]} material={mat("#1d1f26", 0.55)}><boxGeometry args={[0.12, 0.14, 0.28]} /></mesh>
       ))}
       {/* balón en el suelo */}
-      <mesh position={[1.9, 0.11, 0.25]} material={mat("#f1eee4", 0.45)}><sphereGeometry args={[0.11, 20, 16]} /></mesh>
-      {[0.11, -0.09, 0.05].map((r, i) => (
-        <mesh key={i} position={[1.9 + Math.cos(i * 2.1) * 0.055, 0.11 + Math.sin(i * 1.4) * 0.06, 0.25 - 0.085 - i * 0.008]} rotation={[i, i * 0.7, 0]} material={mat("#22242b", 0.5)}><boxGeometry args={[0.05, 0.05, 0.012]} /></mesh>
-      ))}
+      {mostrarBalon && <>
+        <mesh position={[1.9, 0.11, 0.25]} material={mat("#f1eee4", 0.45)}><sphereGeometry args={[0.11, 20, 16]} /></mesh>
+        {[0.11, -0.09, 0.05].map((r, i) => (
+          <mesh key={i} position={[1.9 + Math.cos(i * 2.1) * 0.055, 0.11 + Math.sin(i * 1.4) * 0.06, 0.25 - 0.085 - i * 0.008]} rotation={[i, i * 0.7, 0]} material={mat("#22242b", 0.5)}><boxGeometry args={[0.05, 0.05, 0.012]} /></mesh>
+        ))}
+      </>}
 
       {/* ---- fluorescentes del techo ---- */}
       {[-1.4, 0.2, 1.6].map((z, i) => (

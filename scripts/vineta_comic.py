@@ -1,11 +1,14 @@
 """
-Convierte un fotograma del vídeo 3D (chute) en viñeta de cómic, sin IA:
+Convierte un fotograma del vídeo 3D (chute, encuadre CampoPueblo.porteria a t=0.62 s) en viñeta
+de cómic, sin IA. Los valores por defecto están ajustados a ese fotograma; para otros encuadres se
+pueden pasar --foco, --excluir, --radio-balon, --cielo, --abanico, --lineas y --chispas:
   - colores más intensos y posterizados (colores planos)
   - contorno de tinta (Canny + dilatado)
   - trama de puntos Ben-Day en sombras y medios tonos
   - líneas de velocidad radiales en el cielo (sin tapar al personaje)
   - marco de viñeta (margen crema + borde negro)
-Uso: python scripts/vineta_comic.py entrada.png salida.png
+Uso: python scripts/vineta_comic.py entrada.png salida.png [--foco=x,y] [--excluir=ex,ey,rx,ry,ang]
+     [--radio-balon=r] [--cielo=y] [--abanico=a0,a1] [--lineas=n] [--chispas=r0,r1,r2,r3]
 """
 import sys
 import numpy as np
@@ -17,7 +20,8 @@ rng = np.random.default_rng(7)
 INK = np.array([0.10, 0.06, 0.13])  # tinta morada oscura
 
 
-def comic(src: str, dst: str):
+def comic(src: str, dst: str, opts=None):
+    o = opts or {}
     raw = np.asarray(Image.open(src).convert("RGB"))
     assert raw.shape[1] == W and raw.shape[0] == H, raw.shape
 
@@ -47,11 +51,12 @@ def comic(src: str, dst: str):
     img = img * (1 - a) + (img * 0.55 + INK * 0.45) * a  # punto = versión oscura del color local
 
     # 3) líneas de velocidad radiales: salen del balón/impacto hacia el cielo, sin tapar al muñeco
-    focus = (520.0, 1430.0)
+    focus = tuple(o.get("foco", (545.0, 1075.0)))
     speed = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(speed)
-    for i in range(54):
-        ang = rng.uniform(-np.pi * 1.02, np.pi * 0.02)  # abanico superior
+    fan = o.get("abanico", (-3.3, 0.05))
+    for i in range(int(o.get("lineas", 46))):
+        ang = rng.uniform(fan[0], fan[1])  # abanico de líneas
         r0 = rng.uniform(260, 900)
         r1 = 2600
         w0 = rng.uniform(0.0008, 0.0028)
@@ -66,23 +71,27 @@ def comic(src: str, dst: str):
         ]
         d.polygon(pts, fill=255)
     # exclusión: elipse del muñeco (girada) y círculo del balón
-    ex, ey, erx, ery, eang = 700.0, 1070.0, 250.0, 470.0, np.deg2rad(-14)
+    ex, ey, erx, ery, eang = o.get("excluir", (900.0, 1270.0, 250.0, 520.0, -8.0))
+    eang = np.deg2rad(eang)
     dx, dy = xx - ex, yy - ey
     ux = dx * np.cos(eang) + dy * np.sin(eang)
     uy = -dx * np.sin(eang) + dy * np.cos(eang)
-    excl = ((ux / erx) ** 2 + (uy / ery) ** 2 < 1.0) | (((xx - 520) ** 2 + (yy - 1430) ** 2) < 150 ** 2)
+    er_balon = o.get("radio_balon", 95.0)
+    excl = ((ux / erx) ** 2 + (uy / ery) ** 2 < 1.0) | (((xx - focus[0]) ** 2 + (yy - focus[1]) ** 2) < er_balon ** 2)
     sm = np.asarray(speed.filter(ImageFilter.GaussianBlur(0.6))).astype(np.float32) / 255.0
     sm[excl] = 0
     # líneas solo en el cielo (arriba del horizonte): el suelo queda limpio
-    sm *= np.clip((900 - yy) / 220.0, 0, 1)
+    cielo = o.get("cielo", 1150.0)
+    sm *= np.clip((cielo - yy) / 220.0, 0, 1)
     img = img * (1 - 0.86 * sm[..., None]) + INK * 0.86 * sm[..., None]
     # chispas cortas alrededor del balón (impacto del chute)
     burst = Image.new("L", (W, H), 0)
     db = ImageDraw.Draw(burst)
     for i in range(20):
         ang = rng.uniform(0, 2 * np.pi)
-        r0 = rng.uniform(165, 205)
-        r1 = rng.uniform(230, 360)
+        rb = o.get("chispas", (115.0, 140.0, 180.0, 320.0))
+        r0 = rng.uniform(rb[0], rb[1])
+        r1 = rng.uniform(rb[2], rb[3])
         w = rng.uniform(0.012, 0.03)
         db.polygon([
             (focus[0] + r0 * np.cos(ang - w), focus[1] + r0 * np.sin(ang - w)),
@@ -118,5 +127,26 @@ def comic(src: str, dst: str):
     print("guardada", dst, out.size)
 
 
+def _parse(argv):
+    opts = {}
+    for a in argv:
+        if a.startswith("--foco="):
+            x, y = a.split("=", 1)[1].split(","); opts["foco"] = (float(x), float(y))
+        elif a.startswith("--excluir="):
+            v = [float(x) for x in a.split("=", 1)[1].split(",")]; opts["excluir"] = tuple(v)
+        elif a.startswith("--radio-balon="):
+            opts["radio_balon"] = float(a.split("=", 1)[1])
+        elif a.startswith("--cielo="):
+            opts["cielo"] = float(a.split("=", 1)[1])
+        elif a.startswith("--abanico="):
+            a0, a1 = a.split("=", 1)[1].split(","); opts["abanico"] = (float(a0), float(a1))
+        elif a.startswith("--lineas="):
+            opts["lineas"] = int(a.split("=", 1)[1])
+        elif a.startswith("--chispas="):
+            opts["chispas"] = tuple(float(x) for x in a.split("=", 1)[1].split(","))
+    return opts
+
+
 if __name__ == "__main__":
-    comic(sys.argv[1], sys.argv[2])
+    pos = [a for a in sys.argv[1:] if not a.startswith("--")]
+    comic(pos[0], pos[1], _parse(sys.argv[1:]))

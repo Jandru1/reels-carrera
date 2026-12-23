@@ -6,12 +6,22 @@ import { useThree } from "@react-three/fiber";
 import { Field } from "../pruebaB3D/scene";
 import { crowdColors, EscenarioProps, Hora, mat, rng } from "./comun";
 
-export const CampoPueblo: React.FC<EscenarioProps> = ({ hora = "atardecer", publico = false }) => {
+export type CampoPuebloProps = EscenarioProps & {
+  /** false: oculta el balón propio del campo (el motor pone el suyo si hay interacción) */
+  mostrarBalon?: boolean;
+  /** abombamiento de la red tras el gol (0 = reposo) */
+  red?: number;
+};
+
+export const CampoPueblo: React.FC<CampoPuebloProps> = ({ hora = "atardecer", publico = false, mostrarBalon = true, red = 0 }) => {
   const field = useMemo(() => new Field({ hora }), [hora]);
   const { scene } = useThree();
   useMemo(() => {
     scene.fog = new THREE.Fog(field.fogColor, field.fogNear, field.fogFar);
   }, [scene, field]);
+  field.ball.visible = mostrarBalon;
+  field.ballShadow.visible = mostrarBalon;
+  field.setNet(red, 1.6, 1.5);
 
   const crowd = useMemo(() => {
     if (!publico) return null;

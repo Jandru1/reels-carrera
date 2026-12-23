@@ -2,7 +2,7 @@
 // Parámetros: hora ("atardecer" | "noche") y publico (espectadores sentados en los escalones).
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { CampoPueblo } from "./CampoPueblo";
+import { CampoPueblo, CampoPuebloProps } from "./CampoPueblo";
 import { crowdColors, cv, EscenarioProps, mat, rng, tex } from "./comun";
 
 export const GRADA = {
@@ -34,7 +34,7 @@ const piedraCanvas = () => {
   return c;
 };
 
-export const GradaPueblo: React.FC<EscenarioProps> = ({ hora = "atardecer", publico = false }) => {
+export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "mostrarBalon" | "red">> = ({ hora = "atardecer", publico = false, mostrarBalon = true, red = 0 }) => {
   const stoneMat = useMemo(() => new THREE.MeshStandardMaterial({ map: tex(piedraCanvas(), 3, 1), roughness: 0.95 }), []);
   const stoneMatSide = useMemo(() => new THREE.MeshStandardMaterial({ map: tex(piedraCanvas(), 4, 2), roughness: 0.95 }), []);
 
@@ -63,7 +63,7 @@ export const GradaPueblo: React.FC<EscenarioProps> = ({ hora = "atardecer", publ
   const w = GRADA.ancho;
   return (
     <group>
-      <CampoPueblo hora={hora} publico={false} />
+      <CampoPueblo hora={hora} publico={false} mostrarBalon={mostrarBalon} red={red} />
       {/* escalones de piedra: filas que suben alejándose del campo */}
       {Array.from({ length: GRADA.filas }, (_, f) => {
         const h = GRADA.altoFila * (f + 1);

@@ -1,0 +1,310 @@
+{
+  "CampoPueblo": {
+    "carrera_lateral": {
+      "descripcion": "Perfil lateral del campo de tierra siguiendo a tu personaje mientras corre con el balón al pie hacia la portería.",
+      "posicion": [
+        6.8,
+        1.55,
+        -5.6
+      ],
+      "objetivo": [
+        7.2,
+        1.0,
+        -1.0
+      ],
+      "fov": 45,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            6.0,
+            0,
+            -1.0
+          ],
+          "hasta": [
+            14.0,
+            0,
+            -1.0
+          ],
+          "yaw": -1.5708
+        }
+      },
+      "balon": {
+        "modo": "pie",
+        "desde": "tu"
+      }
+    },
+    "porteria": {
+      "descripcion": "Plano desde el lado del campo: tu personaje en primer término chuta y el balón vuela hasta la portería al fondo.",
+      "posicion": [
+        6.2,
+        2.05,
+        -2.3
+      ],
+      "objetivo": [
+        15.0,
+        1.1,
+        1.7
+      ],
+      "fov": 50,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            10.2,
+            0,
+            0.45
+          ],
+          "yaw": -1.5249
+        }
+      },
+      "miradas": {
+        "porteria": [
+          20,
+          1.22,
+          0
+        ]
+      },
+      "balon": {
+        "modo": "chute",
+        "desde": "tu",
+        "contacto": 0.467,
+        "vuelo": 0.85,
+        "objetivo": [
+          20.02,
+          1.5,
+          1.5
+        ]
+      }
+    },
+    "tu_mirando_grada": {
+      "descripcion": "Plano medio de tu personaje en el campo, de frente a tres cuartos, mirando hacia la grada (la cámara queda en su línea de mirada).",
+      "posicion": [
+        10.3,
+        1.4,
+        3.0
+      ],
+      "objetivo": [
+        12.6,
+        1.12,
+        -1.0
+      ],
+      "fov": 40,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            12.6,
+            0,
+            -1.0
+          ],
+          "yaw": -0.55
+        }
+      },
+      "miradas": {
+        "grada": [
+          0,
+          1.4,
+          14.9
+        ]
+      }
+    }
+  },
+  "GradaPueblo": {
+    "ojeadores_plano_medio": {
+      "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo.",
+      "posicion": [
+        0.22,
+        1.8,
+        8.8
+      ],
+      "objetivo": [
+        -0.03,
+        1.2,
+        15.8
+      ],
+      "fov": 42,
+      "personajes": {
+        "ojeador1": {
+          "posicion": [
+            -0.85,
+            0,
+            15.16
+          ],
+          "asiento": 0.42
+        },
+        "ojeador2": {
+          "posicion": [
+            0.55,
+            0,
+            16.11
+          ],
+          "asiento": 0.84
+        }
+      },
+      "miradas": {
+        "campo": [
+          12,
+          1.0,
+          -1.0
+        ]
+      }
+    },
+    "ojeadores_primer_plano": {
+      "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo.",
+      "posicion": [
+        0.75,
+        1.45,
+        13.0
+      ],
+      "objetivo": [
+        0.5,
+        1.27,
+        15.8
+      ],
+      "fov": 36,
+      "personajes": {
+        "ojeador1": {
+          "posicion": [
+            -0.85,
+            0,
+            15.16
+          ],
+          "asiento": 0.42
+        },
+        "ojeador2": {
+          "posicion": [
+            0.55,
+            0,
+            16.11
+          ],
+          "asiento": 0.84
+        }
+      },
+      "miradas": {
+        "campo": [
+          12,
+          1.0,
+          -1.0
+        ]
+      }
+    }
+  },
+  "CasaFamiliar": {
+    "sofa_mirando_tele": {
+      "descripcion": "Salón de casa: tus padres sentados en el sofá, de frente a tres cuartos, mirando hacia la televisión (fuera de cuadro a su izquierda).",
+      "posicion": [
+        -2.63,
+        1.48,
+        -3.09
+      ],
+      "objetivo": [
+        -0.08,
+        1.08,
+        1.44
+      ],
+      "fov": 52,
+      "personajes": {
+        "padre": {
+          "posicion": [
+            -0.536,
+            0,
+            1.698
+          ],
+          "asiento": 0.44
+        },
+        "madre": {
+          "posicion": [
+            0.436,
+            0,
+            1.142
+          ],
+          "asiento": 0.44
+        }
+      },
+      "miradas": {
+        "tele": [
+          -2.5,
+          1.38,
+          0.55
+        ]
+      }
+    },
+    "tele": {
+      "descripcion": "Plano fijo de la televisión del salón, centrada y completa, emitiendo el partido de tu hermano.",
+      "posicion": [
+        0.7,
+        1.4,
+        -1.1
+      ],
+      "objetivo": [
+        -2.5,
+        1.38,
+        0.55
+      ],
+      "fov": 44,
+      "personajes": {}
+    }
+  },
+  "Vestuario": {
+    "banco": {
+      "descripcion": "Vestuario: banco de madera delante de las taquillas, con sitio para dos personajes sentados.",
+      "posicion": [
+        0.75,
+        1.45,
+        -2.7
+      ],
+      "objetivo": [
+        0.0,
+        1.05,
+        1.05
+      ],
+      "fov": 48,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            0.35,
+            0,
+            1.05
+          ],
+          "asiento": 0.42
+        },
+        "entrenador": {
+          "posicion": [
+            -0.55,
+            0,
+            1.05
+          ],
+          "asiento": 0.42
+        }
+      }
+    }
+  },
+  "EstadioGrande": {
+    "centro_campo": {
+      "descripcion": "Estadio grande de noche: tu hermano en el centro del campo con el balón, con las gradas llenas al fondo.",
+      "posicion": [
+        0.9,
+        1.45,
+        -8.2
+      ],
+      "objetivo": [
+        0.45,
+        1.05,
+        -2.7
+      ],
+      "fov": 44,
+      "personajes": {
+        "hermano_madrid": {
+          "posicion": [
+            0.45,
+            0,
+            -2.7
+          ],
+          "yaw": 0.12
+        }
+      },
+      "balon": {
+        "modo": "pie",
+        "desde": "hermano_madrid"
+      }
+    }
+  }
+}

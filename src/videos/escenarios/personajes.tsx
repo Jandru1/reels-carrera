@@ -41,35 +41,58 @@ const Ready: React.FC<{ onReady: () => void }> = ({ onReady }) => {
   return null;
 };
 
+export type PiesPose = { left: THREE.Vector3; right: THREE.Vector3 };
+
+/** Posición de los pies en el espacio local del grupo del personaje (pies = tobillos) */
+const leerPies = (actor: MixamoActor): PiesPose => ({
+  left: actor.boneParentPos("LeftFoot"),
+  right: actor.boneParentPos("RightFoot"),
+});
+
 /** Personaje de pie con un clip de la biblioteca Mixamo (bucle o acción única). */
 export const PersonajeAnimado: React.FC<{
   cfg: MunecoConfig; clip: string; expr?: Expr;
   position: [number, number, number]; yaw?: number; frame?: number; escala?: number;
-}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, frame = 0, escala = 1 }) => {
+  /** Devuelve las posiciones de los pies (en local del personaje) para el frame actual y los de muestra */
+  onPies?: (frame: number, pies: PiesPose) => void;
+  framesMuestra?: number[];
+  /** aviso al padre cuando el actor termina de cargar (para recalcular el balón en el mismo render) */
+  onListo?: () => void;
+}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, frame = 0, escala = 1, onPies, framesMuestra, onListo }) => {
   const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
   const [actor, setActor] = useState<MixamoActor | null>(null);
 
   useEffect(() => {
     let alive = true;
     loadMixamoLibrary([clip], { cfg, expr })
-      .then(({ actor }) => { if (alive) setActor(actor); })
+      .then(({ actor }) => { if (alive) { setActor(actor); onListo?.(); } })
       .catch((e) => {
         console.error("PersonajeAnimado load error", e);
         if (alive) cancelRender(new Error(`Escenarios: fallo al cargar '${clip}' de ${cfg.nombre}: ${e instanceof Error ? e.message : String(e)}`));
       });
     return () => { alive = false; };
-  }, [cfg, clip, expr]);
+  }, [cfg, clip, expr, onListo]);
 
   if (actor) {
-    actor.apply(frame, clip, {
+    const opts = {
       startFrame: 0,
       containerPos: () => new THREE.Vector3(0, -0.040 / escala, 0),
       containerRot: () => new THREE.Euler(0, Math.PI, 0),
       center: true,
       expr,
       gaze: { x: 0, y: -0.003 },
-    });
+    };
+    actor.apply(frame, clip, opts);
     actor.container.visible = true;
+    if (onPies) {
+      onPies(frame, leerPies(actor));
+      for (const sf of framesMuestra ?? []) {
+        if (sf === frame) continue;
+        actor.apply(sf, clip, opts);
+        onPies(sf, leerPies(actor));
+      }
+      actor.apply(frame, clip, opts);
+    }
   }
 
   return (
@@ -87,21 +110,21 @@ export const PersonajeAnimado: React.FC<{
 /** Personaje sentado con un clip de la biblioteca Mixamo. `seatTop` = altura de la superficie del asiento. */
 export const PersonajeSentado: React.FC<{
   cfg: MunecoConfig; clip: ClipSentado; expr?: Expr;
-  position: [number, number, number]; yaw?: number; seatTop: number; frame?: number; escala?: number;
-}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, seatTop, frame = 0, escala = 1 }) => {
+  position: [number, number, number]; yaw?: number; seatTop: number; frame?: number; escala?: number; onListo?: () => void;
+}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, seatTop, frame = 0, escala = 1, onListo }) => {
   const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
   const [actor, setActor] = useState<MixamoActor | null>(null);
 
   useEffect(() => {
     let alive = true;
     loadMixamoLibrary([clip], { cfg, expr })
-      .then(({ actor }) => { if (alive) setActor(actor); })
+      .then(({ actor }) => { if (alive) { setActor(actor); onListo?.(); } })
       .catch((e) => {
         console.error("PersonajeSentado load error", e);
         if (alive) cancelRender(new Error(`Escenarios: fallo al cargar '${clip}' de ${cfg.nombre}: ${e instanceof Error ? e.message : String(e)}`));
       });
     return () => { alive = false; };
-  }, [cfg, clip, expr]);
+  }, [cfg, clip, expr, onListo]);
 
   // Aplicar pose antes de dibujar
   if (actor) {

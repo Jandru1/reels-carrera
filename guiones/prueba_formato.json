@@ -1,235 +1,233 @@
 {
   "formato": "reel-carrera-guion/1",
-  "titulo": "Prueba de formato: los ojos de la grada",
-  "duracion_objetivo": 15.0,
+  "titulo": "Dos ojeadores en la grada",
+  "duracion_objetivo": 19.0,
   "voz": "config/voz.json",
   "gancho": {
-    "que_se_ve": "Dos ojeadores sentados en la grada de piedra al atardecer, con la cámara acercándose a ellos.",
-    "que_se_dice": "Mira a esos dos hombres de la grada."
+    "que_se_ve": "Dos ojeadores sentados en la grada de piedra al atardecer, mirando al campo mientras la cámara se acerca a ellos.",
+    "que_se_dice": "Hoy hay dos ojeadores en la grada."
   },
   "musica": "musica_tension",
   "planos": [
     {
-      "duracion": 2.87,
+      "duracion": 2.9,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
         "publico": false
       },
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
       "camara": "acercamiento",
       "camara_parametros": {
-        "zoom": 1.18
-      },
-      "encuadre": {
-        "posicion": [
-          0.35,
-          1.85,
-          9.6
-        ],
-        "objetivo": [
-          -0.1,
-          1.15,
-          15.9
-        ],
-        "fov": 42
+        "zoom": 1.35
       },
       "personajes": [
         {
           "nombre": "ojeador1",
-          "posicion": [
-            -0.85,
-            0,
-            15.16
-          ],
-          "yaw": 0,
           "animacion": "sentado_hablar_2",
           "expresion": "concentrado",
-          "asiento": 0.42
+          "mira_a": "campo"
         },
         {
           "nombre": "ojeador2",
-          "posicion": [
-            0.55,
-            0,
-            16.11
-          ],
-          "yaw": 0,
           "animacion": "sentado",
           "expresion": "preocupacion",
-          "asiento": 0.84
+          "mira_a": "campo"
         }
       ],
-      "narrador": "Mira a esos dos hombres de la grada.",
+      "balon": null,
+      "narrador": "Hoy hay dos ojeadores en la grada.",
       "sfx": [],
       "vineta": null
     },
     {
-      "duracion": 3.73,
+      "duracion": 2.5,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_primer_plano",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_hablar_2",
+          "expresion": "preocupacion",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "Ninguno viene por tu hermano.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 1.9,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
         "publico": false
       },
-      "camara": "travelling lateral",
-      "camara_parametros": {
-        "distancia": 2.2
-      },
-      "encuadre": {
-        "posicion": [
-          6.4,
-          1.9,
-          -7.2
-        ],
-        "objetivo": [
-          8.8,
-          1.0,
-          -1.5
-        ],
-        "fov": 44
-      },
+      "encuadre": "CampoPueblo.carrera_lateral",
+      "camara": "seguimiento",
       "personajes": [
         {
           "nombre": "tu",
-          "posicion": [
-            8.8,
-            0,
-            -1.5
-          ],
-          "yaw": -1.1,
           "animacion": "correr_2_alta_calidad",
-          "expresion": "concentrado"
+          "expresion": "ambicion"
         }
       ],
-      "balon": [
-        9.65,
-        0.11,
-        -1.92
-      ],
-      "narrador": "No vienen por tu hermano. Vienen a verte a ti.",
+      "balon": "pie",
+      "narrador": "Vienen a verte a ti.",
       "sfx": [],
       "vineta": null
     },
     {
-      "duracion": 2.33,
+      "duracion": 2.4,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
         "publico": false
       },
+      "encuadre": "CampoPueblo.porteria",
       "camara": "fijo",
-      "personajes": [],
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "chutar_derecha",
+          "expresion": "ambicion",
+          "mira_a": "porteria"
+        }
+      ],
+      "balon": "chute",
       "narrador": "Ese disparo lo cambia todo.",
+      "sfx": [
+        {
+          "nombre": "chute",
+          "en": 0.467,
+          "volumen": 0.55
+        },
+        {
+          "nombre": "red",
+          "en": 1.32,
+          "volumen": 0.8
+        }
+      ],
+      "vineta": null
+    },
+    {
+      "duracion": 1.8,
+      "narrador": "",
       "sfx": [
         {
           "nombre": "destello",
           "en": 0.0,
           "volumen": 0.35
-        },
-        {
-          "nombre": "chute",
-          "en": 0.12,
-          "volumen": 0.55
         }
       ],
-      "vineta": "prueba_B3D/05_vineta_chute_comic.png"
+      "vineta": {
+        "tipo": "comic",
+        "de_plano": 4,
+        "en": 0.62
+      }
     },
     {
-      "duracion": 3.07,
+      "duracion": 1.8,
       "escenario": {
-        "nombre": "CasaFamiliar",
-        "hora": "noche",
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
         "publico": false
       },
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_aplaudir",
+          "expresion": "ilusion",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_hablar_2",
+          "expresion": "sorpresa",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 2.1,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.sofa_mirando_tele",
       "camara": "acercamiento",
-      "encuadre": {
-        "posicion": [
-          1.25,
-          1.6,
-          -4.55
-        ],
-        "objetivo": [
-          -0.35,
-          1.0,
-          0.55
-        ],
-        "fov": 45
+      "camara_parametros": {
+        "zoom": 1.38
       },
       "personajes": [
         {
           "nombre": "padre",
-          "posicion": [
-            -0.536,
-            0,
-            1.698
-          ],
-          "yaw": 0.52,
           "animacion": "sentado",
           "expresion": "neutral",
-          "asiento": 0.44
+          "mira_a": "tele"
         },
         {
           "nombre": "madre",
-          "posicion": [
-            0.436,
-            0,
-            1.142
-          ],
-          "yaw": 0.52,
           "animacion": "sentado_aplaudir",
           "expresion": "ilusion",
-          "asiento": 0.44
+          "mira_a": "tele"
         }
       ],
-      "narrador": "En casa ni se giran.",
+      "balon": null,
+      "narrador": "En casa no se giran.",
       "sfx": [],
-      "vineta": null,
-      "camara_parametros": {
-        "zoom": 1.15
-      }
+      "vineta": null
     },
     {
-      "duracion": 3.0,
+      "duracion": 1.3,
       "escenario": {
-        "nombre": "EstadioGrande",
-        "hora": "noche",
-        "publico": true
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
       },
-      "camara": "giro alrededor",
+      "encuadre": "CasaFamiliar.tele",
+      "camara": "fijo",
+      "personajes": [],
+      "balon": null,
+      "narrador": "",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 2.3,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.tu_mirando_grada",
+      "camara": "acercamiento",
       "camara_parametros": {
-        "barrido": 0.75
-      },
-      "encuadre": {
-        "posicion": [
-          0.9,
-          1.45,
-          -8.2
-        ],
-        "objetivo": [
-          0.45,
-          1.05,
-          -2.7
-        ],
-        "fov": 44
+        "zoom": 1.55
       },
       "personajes": [
         {
-          "nombre": "hermano_madrid",
-          "posicion": [
-            0.45,
-            0,
-            -2.7
-          ],
-          "yaw": 0.12,
-          "animacion": "pateo_lugar_1",
-          "expresion": "ambicion"
+          "nombre": "tu",
+          "animacion": "quieto_ofensivo",
+          "expresion": "ambicion",
+          "mira_a": "grada"
         }
       ],
-      "balon": [
-        0.95,
-        0.11,
-        -2.95
-      ],
-      "narrador": "Tu hermano ya brilla.",
+      "balon": null,
+      "narrador": "¿Y si es tu turno?",
       "sfx": [],
       "vineta": null
     }
