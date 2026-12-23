@@ -130,6 +130,9 @@ const gridMesh = (nx: number, ny: number, pt: (u: number, v: number) => [number,
 
 export class Field {
   root = new THREE.Group();
+  fogColor = 0xee9c6c;
+  fogNear = 32;
+  fogFar = 230;
   ball = new THREE.Mesh();
   ballShadow: THREE.Mesh;
   actorShadow: THREE.Mesh;
@@ -137,15 +140,22 @@ export class Field {
   netRest: Float32Array;
   private netGeo: THREE.BufferGeometry;
 
-  constructor() {
+  constructor(opts: { hora?: "atardecer" | "noche" } = {}) {
     const R = this.root;
+    const noche = opts.hora === "noche";
     // ---- cielo, sol, niebla ----
     const sky = new THREE.Mesh(
       new THREE.SphereGeometry(420, 32, 20),
       new THREE.ShaderMaterial({
         side: THREE.BackSide, depthWrite: false, fog: false,
         vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: `varying vec3 vDir;
+        fragmentShader: noche ? `varying vec3 vDir;
+          void main(){
+            float h = normalize(vDir).y;
+            vec3 hor = vec3(0.20, 0.28, 0.50); vec3 mid = vec3(0.08, 0.12, 0.30); vec3 top = vec3(0.02, 0.03, 0.10); vec3 low = vec3(0.06, 0.08, 0.16);
+            vec3 c = mix(hor, mid, smoothstep(0.0, 0.17, h)); c = mix(c, top, smoothstep(0.1, 0.62, h)); c = mix(low, c, smoothstep(-0.07, 0.0, h));
+            gl_FragColor = vec4(c, 1.0);
+          }` : `varying vec3 vDir;
           void main(){
             float h = normalize(vDir).y;
             vec3 hor = vec3(1.0, 0.66, 0.36); vec3 mid = vec3(0.86, 0.43, 0.40); vec3 top = vec3(0.19, 0.25, 0.52); vec3 low = vec3(0.60, 0.38, 0.30);
@@ -156,17 +166,44 @@ export class Field {
     );
     sky.renderOrder = -10;
     R.add(sky);
-    const sun = new THREE.Mesh(new THREE.CircleGeometry(8.5, 40), new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false, toneMapped: false }));
-    sun.position.set(10, 17, 168); sun.lookAt(0, 1.5, 0); R.add(sun);
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshBasicMaterial({ map: tex(glowCanvas()), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-    glow.position.set(10, 16, 167); glow.lookAt(0, 1.5, 0); R.add(glow);
+    if (noche) {
+      // luna y estrellas
+      const moon = new THREE.Mesh(new THREE.CircleGeometry(5.2, 36), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, fog: false, toneMapped: false }));
+      moon.position.set(14, 34, 168); moon.lookAt(0, 1.5, 0); R.add(moon);
+      const rs = rng(99);
+      const starGeo = new THREE.BufferGeometry();
+      const sp: number[] = [];
+      for (let i = 0; i < 220; i++) {
+        const az = rs() * Math.PI * 2, el = 0.15 + rs() * 1.2, rr = 380;
+        sp.push(Math.cos(el) * Math.sin(az) * rr, Math.sin(el) * rr, Math.cos(el) * Math.cos(az) * rr);
+      }
+      starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+      const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf2f5ff, size: 1.6, sizeAttenuation: true, fog: false }));
+      stars.renderOrder = -9; R.add(stars);
+    } else {
+      const sun = new THREE.Mesh(new THREE.CircleGeometry(8.5, 40), new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false, toneMapped: false }));
+      sun.position.set(10, 17, 168); sun.lookAt(0, 1.5, 0); R.add(sun);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshBasicMaterial({ map: tex(glowCanvas()), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+      glow.position.set(10, 16, 167); glow.lookAt(0, 1.5, 0); R.add(glow);
+    }
 
     // ---- luces: sol bajo cálido (contraluz), relleno clave del lado de cámara, hemisférica ----
-    const hemi = new THREE.HemisphereLight(0xffc59a, 0x5d4a55, 0.95);
-    R.add(hemi);
-    const sunL = new THREE.DirectionalLight(0xffa860, 2.4); sunL.position.set(10, 14, 70); R.add(sunL);
-    const key = new THREE.DirectionalLight(0xffe3c6, 2.1); key.position.set(-8, 12, -22); R.add(key);
-    const amb = new THREE.AmbientLight(0x7078a8, 0.45); R.add(amb);
+    if (noche) {
+      R.add(new THREE.HemisphereLight(0x8ea4e0, 0x353a5a, 1.15));
+      const moonL = new THREE.DirectionalLight(0xa9bcff, 1.9); moonL.position.set(14, 30, 60); R.add(moonL);
+      const keyN = new THREE.DirectionalLight(0xd9e2ff, 2.0); keyN.position.set(-8, 12, -22); R.add(keyN);
+      R.add(new THREE.AmbientLight(0x5a68a8, 0.55));
+    } else {
+      const hemi = new THREE.HemisphereLight(0xffc59a, 0x5d4a55, 0.95);
+      R.add(hemi);
+      const sunL = new THREE.DirectionalLight(0xffa860, 2.4); sunL.position.set(10, 14, 70); R.add(sunL);
+      const key = new THREE.DirectionalLight(0xffe3c6, 2.1); key.position.set(-8, 12, -22); R.add(key);
+      const amb = new THREE.AmbientLight(0x7078a8, 0.45); R.add(amb);
+    }
+    // niebla propia de la hora (la escena hija puede sobrescribirla)
+    this.fogColor = noche ? 0x1a2340 : 0xee9c6c;
+    this.fogNear = noche ? 30 : 32;
+    this.fogFar = noche ? 240 : 230;
 
     // ---- suelo: tierra lejana + parcela con líneas de tiza ----
     const far = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: tex(dirtCanvas(512, 512, 9, "#9c7950"), 70, 70), roughness: 1 }));

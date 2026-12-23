@@ -20,6 +20,7 @@ import { PruebaSonido } from './videos/pruebaB3D/PruebaSonido';
 import { CatalogoAnimaciones, CATALOGO_META } from './videos/CatalogoAnimaciones';
 import { CatalogoRevisado, CATALOGO_REVISADO_META } from './videos/CatalogoRevisado';
 import { CatalogoSentado, CATALOGO_SENTADO_META } from './videos/CatalogoSentado';
+import { HojaEscenarios } from './videos/escenarios/HojaEscenarios';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -151,6 +152,8 @@ export const Root = () => {
         width={1080}
         height={1920}
       />
+
+      <Composition id="HojaEscenarios" component={HojaEscenarios} durationInFrames={1} fps={30} width={1080} height={1920} />
 
       <Composition
         id="CatalogoSentado"

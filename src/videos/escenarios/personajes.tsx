@@ -1,0 +1,87 @@
+// Personajes del reparto (muñeco V4) colocados en los escenarios:
+//  - MunecoDePie: pose de reposo estática (buildMuneco), para planos fijos.
+//  - PersonajeSentado: animación Mixamo de estar sentado (biblioteca) con la cadera ajustada al asiento.
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { cancelRender, continueRender, delayRender } from "remotion";
+import { useFrame } from "@react-three/fiber";
+import { buildMuneco, Expr, MunecoConfig } from "../variantes/muneco";
+import { MixamoActor, loadMixamoLibrary } from "../mixamoLib";
+
+export type ClipSentado =
+  | "sentado" | "sentado_hablar" | "sentado_hablar_2" | "sentado_hablar_2_espejo"
+  | "sentado_aplaudir" | "sentado_celebrar";
+
+// Mismo anclaje que CatalogoSentado: con asiento de 0,40 m la pelvis apoya justo sobre él
+export const SEAT_REF = 0.40;
+const YOFF = -0.040;
+// Desfase de inicio para los bucles largos (tramo con gestos visibles)
+const START_OFFSET: Record<string, number> = {
+  sentado: 60,
+  sentado_hablar: 180,
+  sentado_hablar_2: 72,
+  sentado_hablar_2_espejo: 72,
+};
+
+export const MunecoDePie: React.FC<{
+  cfg: MunecoConfig; expr?: Expr; position?: [number, number, number]; yaw?: number; escala?: number;
+}> = ({ cfg, expr = "alegre", position = [0, 0, 0], yaw = 0, escala = 1 }) => {
+  const root = useMemo(() => buildMuneco(cfg, expr).root, [cfg, expr]);
+  return (
+    <group position={position} rotation={[0, yaw, 0]} scale={escala}>
+      <primitive object={root} dispose={null} />
+    </group>
+  );
+};
+
+const Ready: React.FC<{ onReady: () => void }> = ({ onReady }) => {
+  const done = useRef(false);
+  useFrame(() => { if (!done.current) { done.current = true; onReady(); } });
+  return null;
+};
+
+/** Personaje sentado con un clip de la biblioteca Mixamo. `seatTop` = altura de la superficie del asiento. */
+export const PersonajeSentado: React.FC<{
+  cfg: MunecoConfig; clip: ClipSentado; expr?: Expr;
+  position: [number, number, number]; yaw?: number; seatTop: number; frame?: number; escala?: number;
+}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, seatTop, frame = 0, escala = 1 }) => {
+  const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
+  const [actor, setActor] = useState<MixamoActor | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadMixamoLibrary([clip], { cfg, expr })
+      .then(({ actor }) => { if (alive) setActor(actor); })
+      .catch((e) => {
+        console.error("PersonajeSentado load error", e);
+        if (alive) cancelRender(new Error(`Escenarios: fallo al cargar '${clip}' de ${cfg.nombre}: ${e instanceof Error ? e.message : String(e)}`));
+      });
+    return () => { alive = false; };
+  }, [cfg, clip, expr]);
+
+  // Aplicar pose antes de dibujar
+  if (actor) {
+    const tFrame = frame + (START_OFFSET[clip] ?? 0);
+    const yOff = YOFF + (seatTop - SEAT_REF) * escala;
+    actor.apply(tFrame, clip, {
+      startFrame: 0,
+      containerPos: () => new THREE.Vector3(0, yOff / escala, 0),
+      containerRot: () => new THREE.Euler(0, Math.PI, 0),
+      center: true,
+      expr,
+      gaze: { x: 0, y: -0.003 },
+    });
+    actor.container.visible = true;
+  }
+
+  return (
+    <group position={position} rotation={[0, yaw, 0]} scale={escala}>
+      {actor && (
+        <>
+          <primitive object={actor.container} dispose={null} />
+          <Ready onReady={() => continueRender(handle)} />
+        </>
+      )}
+    </group>
+  );
+};

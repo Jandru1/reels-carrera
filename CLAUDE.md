@@ -80,13 +80,12 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 3 (parte 1, **listo para revisar, NO aprobado**) — kit de reparto (10 personajes en `assets/reparto/*.json`) y biblioteca Mixamo ampliada con animaciones de estar sentado.
-- Hoja de reparto `out/hoja_reparto.png` y `previews/hoja_reparto.jpg` **pendiente de revisar, no aprobada** (barba suave, 11 peinados, 10 emociones).
-- Biblioteca Mixamo: nuevas `sentado` (sustituye la rota, `no_usar` quitado), `sentarse`, `levantarse_silla`, `sentado_aplaudir`, `sentado_hablar`, `sentado_hablar_2`, `sentado_hablar_2_espejo` (espejo L/R de `sentado_hablar_2`; su FBX se borró y se deriva en carga con `espejoDe`+`mirrorClip`), `sentado_celebrar`, `sentado_gritar` (`Ch38_nonPBR.fbx` no es animación). Catálogo con banco (9 anim, 21,6 s): `out/catalogo_sentado.mp4` y previews `previews/catalogo_sentado_preview.mp4` / `catalogo_sentado_sheet.jpg` (**pendiente de revisar, no aprobado**).
-- Verificación: `verificar_render.py` pasa con `--segmento 2.4 --fps 2.5`; con `fps 5` (defecto) la idle `sentado` roza el umbral de movimiento máximo (0,97 < 1,2) por ser respiración sutil.
-- Script de voz `scripts/generar_voz.py` probado (38 caracteres). Fase 2 sin aprobar (`out/prueba_sonido.mp4`).
-- **Aprobado**: `out/hoja_personajes.png` (estilo personajes v4), `out/sim_cast.png`.
-- **Siguiente**: revisión de la hoja de reparto y del catálogo sentado; validar prueba de sonido; fase 3 parte 2 (escenarios).
+- **Fase**: 3 (parte 2, **listo para revisar, NO aprobado**) — 5 escenarios reutilizables en `src/videos/escenarios/` (componentes parametrizados `hora`: atardecer/noche y `publico`: con/sin público): `CampoPueblo` (adaptado de `Field`), `GradaPueblo`, `CasaFamiliar`, `Vestuario`, `EstadioGrande`.
+- Personajes sentados con Mixamo de la biblioteca (`sentado`, `sentado_hablar_2`, `sentado_aplaudir`), cadera ajustada a la altura del asiento (`PersonajeSentado` en `personajes.tsx`); `loadMixamoLibrary` acepta config del reparto (`assets/reparto/*.json`).
+- Hoja de escenarios: `out/hoja_escenarios.png` + `previews/hoja_escenarios.jpg` (composición `HojaEscenarios`): campo atardecer, grada con ojeadores, casa con padres en el sofá viendo la tele, vestuario con tú, estadio nocturno con gradas llenas, focos y tu hermano del Madrid. Revisada a ojo: todo reconocible (pendiente de aprobar).
+- **Aprobado**: `out/hoja_reparto.png` (reparto), `out/hoja_personajes.png`, `out/sim_cast.png`.
+- Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
+- **Siguiente**: revisión de la hoja de escenarios; fase 3 parte 3 / formato de guion.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

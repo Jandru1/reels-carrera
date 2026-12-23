@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { staticFile } from "remotion";
-import { buildV4 } from "./variantes/v4RealIntermedia";
+import { buildV4, buildMuneco, type MunecoConfig, type Expr, type Gaze } from "./variantes/v4RealIntermedia";
 import { JOINTS, JointName, Rig } from "./variantes/rig";
 import type { Gaze } from "./variantes/v4RealIntermedia";
 import bibliotecaData from "../../assets/mixamo/biblioteca.json";
@@ -172,8 +172,11 @@ export class MixamoActor {
     const v = this.pelvisJoint.getWorldPosition(new THREE.Vector3());
     if (opts.center) {
       // mantener la pelvis centrada aunque el clip tenga root motion
-      c.position.x -= v.x;
-      c.position.z -= v.z;
+      // (en el espacio del padre del contenedor, para poder colocar el actor dentro de un grupo)
+      const p = v.clone();
+      if (c.parent) { c.parent.updateMatrixWorld(true); c.parent.worldToLocal(p); }
+      c.position.x -= p.x;
+      c.position.z -= p.z;
       c.updateMatrixWorld(true);
       v.set(0, v.y, 0);
     }
@@ -206,9 +209,12 @@ const mirrorClip = (clip: THREE.AnimationClip, refPrefix: string): THREE.Animati
 
 const caches = new Map<string, Promise<{ actor: MixamoActor; rig: Rig }>>();
 
-/** Carga los FBX de la biblioteca (todos, o solo los nombres indicados) una sola vez y devuelve actor + rig */
-export const loadMixamoLibrary = async (onlyNames?: string[]) => {
-  const key = onlyNames ? [...onlyNames].sort().join("|") : "__all__";
+export type ActorLook = { cfg?: MunecoConfig; expr?: Expr; gaze?: Gaze };
+
+/** Carga los FBX de la biblioteca (todos, o solo los nombres indicados) una sola vez y devuelve actor + rig.
+ *  Con `look` se construye el muñeco V4 con la configuración de un personaje del reparto (por defecto, protagonista). */
+export const loadMixamoLibrary = async (onlyNames?: string[], look?: ActorLook) => {
+  const key = (onlyNames ? [...onlyNames].sort().join("|") : "__all__") + "@" + (look?.cfg?.nombre ?? "protagonista") + ":" + (look?.expr ?? "alegre");
   let cache = caches.get(key) || null;
   if (!cache) {
     cache = (async () => {
@@ -273,8 +279,10 @@ export const loadMixamoLibrary = async (onlyNames?: string[]) => {
         clips.set(e.nombre, mirrorClip(src, refPrefix));
       }
 
-      // Construir rig V4
-      const rig = buildV4("alegre", { x: 0, y: -0.003 });
+      // Construir rig V4 (protagonista o personaje del reparto)
+      const rig = look?.cfg
+        ? buildMuneco(look.cfg, look.expr ?? "alegre", look.gaze ?? { x: 0, y: -0.003 })
+        : buildV4(look?.expr ?? "alegre", look?.gaze ?? { x: 0, y: -0.003 });
 
       const actor = new MixamoActor(refSkeleton, clips, rig);
       return { actor, rig };
