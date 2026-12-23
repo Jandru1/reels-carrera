@@ -3,7 +3,7 @@
   "piel": "#e3b58f",
   "iris": "#5b4a3a",
   "pelo": {
-    "estilo": "corto",
+    "estilo": "entradas",
     "color": "#3d332b",
     "color2": "#2a211b",
     "ceja": "#2a211b"
@@ -26,5 +26,22 @@
   },
   "extras": [
     "silbato"
-  ]
+  ],
+  "rasgos": {
+    "cejas": {
+      "grosor": 1.35,
+      "altura": -0.004,
+      "inclinacion": 0.008
+    },
+    "nariz": {
+      "ancho": 1.22,
+      "largo": 1.04,
+      "punta": 1.15
+    },
+    "ojos": {
+      "ancho": 1.04,
+      "alto": 0.9,
+      "sep": 1.02
+    }
+  }
 }

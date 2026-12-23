@@ -2,16 +2,45 @@
   "nombre": "ojeador1",
   "piel": "#e8bd97",
   "iris": "#6d7f86",
-  "pelo": { "estilo": "corto", "color": "#bcb9b3", "color2": "#8f8c88", "ceja": "#8f8c88" },
+  "pelo": {
+    "estilo": "raya_lado",
+    "color": "#bcb9b3",
+    "color2": "#8f8c88",
+    "ceja": "#8f8c88"
+  },
   "altura": 1.02,
   "complexion": 0.98,
   "hombros": 1.02,
   "barba": "bigote",
   "ropa": {
-    "torso": "cazadora", "manga": "larga", "colorTorso": "#5b6642", "colorTorso2": "#454f32",
+    "torso": "cazadora",
+    "manga": "larga",
+    "colorTorso": "#5b6642",
+    "colorTorso2": "#454f32",
     "cremallera": "#c9c2ae",
-    "pantalon": "largo", "colorPantalon": "#4a4238",
-    "calzado": "zapatos", "colorCalzado": "#3b2e25", "colorSuela": "#221c18"
+    "pantalon": "largo",
+    "colorPantalon": "#4a4238",
+    "calzado": "zapatos",
+    "colorCalzado": "#3b2e25",
+    "colorSuela": "#221c18"
   },
-  "extras": ["libreta"]
+  "extras": [
+    "libreta"
+  ],
+  "rasgos": {
+    "cejas": {
+      "grosor": 1.25,
+      "altura": 0.003
+    },
+    "nariz": {
+      "ancho": 1.15,
+      "largo": 1.08,
+      "punta": 1.25
+    },
+    "ojos": {
+      "ancho": 0.94,
+      "alto": 0.92,
+      "sep": 1.03
+    }
+  }
 }

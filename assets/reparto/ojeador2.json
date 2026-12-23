@@ -2,17 +2,50 @@
   "nombre": "ojeador2",
   "piel": "#ecc5a4",
   "iris": "#5b4a3a",
-  "pelo": { "estilo": "corto", "color": "#6b5d4e", "color2": "#4d4237", "ceja": "#4d4237" },
+  "pelo": {
+    "estilo": "rapado",
+    "color": "#6b5d4e",
+    "color2": "#4d4237",
+    "ceja": "#4d4237"
+  },
   "altura": 1,
   "complexion": 1.1,
   "hombros": 1.08,
   "barba": "ninguna",
   "ropa": {
-    "torso": "abrigo", "manga": "larga", "colorTorso": "#253a5c", "colorTorso2": "#1b2b46",
+    "torso": "abrigo",
+    "manga": "larga",
+    "colorTorso": "#253a5c",
+    "colorTorso2": "#1b2b46",
     "cremallera": "#141f33",
-    "pantalon": "largo", "colorPantalon": "#3a3f48",
-    "calzado": "zapatos", "colorCalzado": "#2a2622", "colorSuela": "#1b1815",
-    "bufanda": { "color": "#ddd6c4", "color2": "#8b2a3c" },
-    "gorra": { "color": "#7a6a55", "visera": "#5b4f3e" }
+    "pantalon": "largo",
+    "colorPantalon": "#3a3f48",
+    "calzado": "zapatos",
+    "colorCalzado": "#2a2622",
+    "colorSuela": "#1b1815",
+    "bufanda": {
+      "color": "#ddd6c4",
+      "color2": "#8b2a3c"
+    },
+    "gorra": {
+      "color": "#7a6a55",
+      "visera": "#5b4f3e"
+    }
+  },
+  "rasgos": {
+    "cejas": {
+      "grosor": 1.15,
+      "altura": -0.003
+    },
+    "nariz": {
+      "ancho": 0.88,
+      "largo": 1.06,
+      "punta": 0.9
+    },
+    "ojos": {
+      "ancho": 1.03,
+      "alto": 0.96,
+      "sep": 0.97
+    }
   }
 }

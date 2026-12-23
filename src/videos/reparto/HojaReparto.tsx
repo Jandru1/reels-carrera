@@ -68,7 +68,7 @@ type Placed = { root: THREE.Object3D; label: string; col: number; row: number; w
 export const HojaReparto: React.FC = () => {
   const placed = useMemo<Placed[]>(() => {
     return ITEMS.map((it) => {
-      const rig = buildMuneco(it.cfg, "alegre");
+      const rig = buildMuneco(it.cfg, "neutral");
       const obj = rig.root;
       obj.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(obj);
@@ -100,8 +100,8 @@ export const HojaReparto: React.FC = () => {
         </ThreeCanvas>
       </AbsoluteFill>
 
-      <div style={{ position: "absolute", top: 32, width: W, textAlign: "center", fontSize: 36, fontWeight: 800, letterSpacing: 0.6, color: "#241726" }}>HOJA DE REPARTO · MUÑECO V4 CONFIGURABLE</div>
-      <div style={{ position: "absolute", top: 80, width: W, textAlign: "center", fontSize: 18, fontWeight: 500, color: "rgba(36,23,38,0.6)" }}>fase 3 · parte 1 · todos de frente, a escala común · geometría por código</div>
+      <div style={{ position: "absolute", top: 22, width: W, textAlign: "center", fontSize: 36, fontWeight: 800, letterSpacing: 0.6, color: "#241726" }}>HOJA DE REPARTO · MUÑECO V4 CONFIGURABLE</div>
+      <div style={{ position: "absolute", top: 63, width: W, textAlign: "center", fontSize: 18, fontWeight: 500, color: "rgba(36,23,38,0.6)" }}>fase 3 · parte 1 · todos de frente, a escala común · geometría por código</div>
 
       {placed.map((p) => (
         <div key={p.label} style={{ position: "absolute", left: COLS[p.col] - 170, width: 340, top: p.basePx + 6, textAlign: "center", fontSize: 19, fontWeight: 800, letterSpacing: 1.4, color: "#241726" }}>{p.label}</div>
