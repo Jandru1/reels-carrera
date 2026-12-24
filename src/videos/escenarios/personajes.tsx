@@ -52,13 +52,13 @@ const leerPies = (actor: MixamoActor): PiesPose => ({
 /** Personaje de pie con un clip de la biblioteca Mixamo (bucle o acción única). */
 export const PersonajeAnimado: React.FC<{
   cfg: MunecoConfig; clip: string; expr?: Expr;
-  position: [number, number, number]; yaw?: number; frame?: number; escala?: number;
+  position: [number, number, number]; yaw?: number; cabezaYaw?: number; frame?: number; escala?: number;
   /** Devuelve las posiciones de los pies (en local del personaje) para el frame actual y los de muestra */
   onPies?: (frame: number, pies: PiesPose) => void;
   framesMuestra?: number[];
   /** aviso al padre cuando el actor termina de cargar (para recalcular el balón en el mismo render) */
   onListo?: () => void;
-}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, frame = 0, escala = 1, onPies, framesMuestra, onListo }) => {
+}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, cabezaYaw = 0, frame = 0, escala = 1, onPies, framesMuestra, onListo }) => {
   const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
   const [actor, setActor] = useState<MixamoActor | null>(null);
 
@@ -93,6 +93,7 @@ export const PersonajeAnimado: React.FC<{
       }
       actor.apply(frame, clip, opts);
     }
+    actor.girarCabeza(cabezaYaw);
   }
 
   return (
@@ -110,8 +111,8 @@ export const PersonajeAnimado: React.FC<{
 /** Personaje sentado con un clip de la biblioteca Mixamo. `seatTop` = altura de la superficie del asiento. */
 export const PersonajeSentado: React.FC<{
   cfg: MunecoConfig; clip: ClipSentado; expr?: Expr;
-  position: [number, number, number]; yaw?: number; seatTop: number; frame?: number; escala?: number; onListo?: () => void;
-}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, seatTop, frame = 0, escala = 1, onListo }) => {
+  position: [number, number, number]; yaw?: number; cabezaYaw?: number; seatTop: number; frame?: number; escala?: number; onListo?: () => void;
+}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, cabezaYaw = 0, seatTop, frame = 0, escala = 1, onListo }) => {
   const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
   const [actor, setActor] = useState<MixamoActor | null>(null);
 
@@ -139,6 +140,7 @@ export const PersonajeSentado: React.FC<{
       gaze: { x: 0, y: -0.003 },
     });
     actor.container.visible = true;
+    actor.girarCabeza(cabezaYaw);
   }
 
   return (

@@ -87,6 +87,8 @@ export type MotorPlano = {
 export type MotorDecision = {
   A: string;
   B: string;
+  /** pregunta que dice el narrador en la pantalla A/B (p. ej. "¿Qué haces con los ojeadores?") */
+  pregunta: string;
   duracion?: number; // 3-4 s (por defecto 3.5)
   riesgo?: { A?: number; B?: number };
   efectos?: { A?: Record<string, number>; B?: Record<string, number> };
@@ -101,6 +103,8 @@ export type MotorRuleta = {
   titulo?: string;
   opciones: { texto: string; probabilidad: number }[];
   resultado: string;
+  /** número de plano (1-based) tras el que se muestra la ruleta: va después de la acción que decide */
+  despues_de_plano: number;
   duracion?: number;
   narrador?: string;
 };
@@ -128,22 +132,25 @@ export type VozPlano = {
 
 export type MotorIntro = { texto: string; duracion: number; audio: string; words: VozPalabra[] };
 export type MotorRuletaProp = MotorRuleta & { duracion: number; audio?: string; words?: VozPalabra[] };
+export type MotorDecisionVoz = { audio?: string; words?: VozPalabra[]; texto?: string } | null;
 
 export type MotorGuionProps = {
   guion: MotorGuion;
   voces: VozPlano[];
   intro?: MotorIntro | null;
   ruleta?: MotorRuletaProp | null;
+  /** voz de la pregunta de la pantalla A/B */
+  decision?: MotorDecisionVoz;
 };
 
-/** Duración total del episodio: resumen inicial + ruleta + planos + pantalla A/B. */
+/** Duración total del episodio: resumen inicial (sobre el primer plano) + planos + ruleta + pantalla A/B. */
 export const duracionTotalFrames = (props: MotorGuionProps): number => {
   const introF = props.intro ? Math.max(1, Math.round(props.intro.duracion * FPS)) : 0;
   const rulF = props.ruleta ? Math.max(1, Math.round((props.ruleta.duracion ?? 3) * FPS)) : 0;
   const planF = props.guion.planos.reduce((a, p) => a + Math.max(1, Math.round(p.duracion * FPS)), 0);
   const dec = props.guion.decision;
   const decF = dec ? Math.max(1, Math.round((dec.duracion ?? 3.5) * FPS)) : 0;
-  return Math.max(1, introF + rulF + planF + decF);
+  return Math.max(1, introF + planF + rulF + decF);
 };
 
 const REPARTO: Record<string, MunecoConfig> = {
@@ -212,14 +219,19 @@ const yawHacia = (desde: Vec3, hacia: Vec3) => Math.atan2(-(hacia[0] - desde[0])
 
 type Resuelto = {
   nombre: string; animacion: string; expresion?: Expr;
-  posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number;
+  posicion: Vec3; hasta?: Vec3; yaw: number; cabezaYaw: number; asiento?: number;
 };
+
+// la mirada se reparte entre cuerpo (65 %) y cuello/cabeza (35 %) para que el giro se note
+const FRACCION_CUERPO_MIRADA = 0.65;
 
 const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
   (shot.personajes ?? []).map((c) => {
     const slot = enc.personajes?.[c.nombre];
     if (!slot) throw new Error(`Encuadre ${shot.encuadre}: no hay posición para '${c.nombre}'`);
-    let yaw = slot.yaw ?? 0;
+    const base = slot.yaw ?? 0;
+    let yaw = base;
+    let cabezaYaw = 0;
     if (c.mira_a) {
       // mirada: nombre del encuadre ("campo", "tele", "grada"), "camara" o el nombre de otro personaje del plano
       let obj: Vec3 | undefined = enc.miradas?.[c.mira_a];
@@ -229,11 +241,16 @@ const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
         if (otro) obj = enc.personajes?.[otro.nombre]?.posicion;
       }
       if (!obj) throw new Error(`Encuadre ${shot.encuadre}: mirada desconocida '${c.mira_a}'`);
-      yaw = yawHacia(slot.posicion, obj);
+      const objetivo = yawHacia(slot.posicion, obj);
+      let delta = objetivo - base;
+      while (delta > Math.PI) delta -= 2 * Math.PI;
+      while (delta < -Math.PI) delta += 2 * Math.PI;
+      yaw = base + delta * FRACCION_CUERPO_MIRADA;
+      cabezaYaw = Math.max(-0.85, Math.min(0.85, delta * (1 - FRACCION_CUERPO_MIRADA)));
     }
     return {
       nombre: c.nombre, animacion: c.animacion, expresion: c.expresion,
-      posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento,
+      posicion: slot.posicion, hasta: slot.hasta, yaw, cabezaYaw, asiento: slot.asiento,
     };
   });
 
@@ -393,11 +410,14 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     return <Balon pos={[x, y, z]} rot={[0, 0, -T * 16 - t2 * 4]} />;
   };
 
-const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: number }> = ({ shot, frames, frameOverride }) => {
+const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: number; offset?: number }> = ({ shot, frames, frameOverride, offset = 0 }) => {
   const cf = useCurrentFrame();
   const frame = frameOverride ?? cf;
   const frameClamp = Math.max(0, Math.min(frames - 1, frame));
   const u = frames > 1 ? smoothstep(frameClamp / (frames - 1)) : 1;
+  // fotograma de la acción del plano: con resumen inicial, el plano empieza en offset (los primeros
+  // fotogramas son el pre-roll que se ve detrás del texto)
+  const fa = frameClamp - offset;
   const escNom = shot.escenario?.nombre;
   const Esc = escNom ? ESCENAS[escNom] : null;
   if (!escNom || !Esc) throw new Error(`Escenario desconocido en el motor: ${escNom}`);
@@ -421,7 +441,7 @@ const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: num
       framesMuestra = [Math.max(0, Math.round((enc.balon.contacto ?? 0.467) * FPS))];
     }
   }
-  const red = shot.balon === "chute" ? redChute(enc, frameClamp) : 0;
+  const red = shot.balon === "chute" ? redChute(enc, fa) : 0;
 
   return (
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
@@ -438,22 +458,22 @@ const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: num
         const conPies = p.nombre === muestraPara;
         const onPies = conPies
           ? (f: number, pies: PiesPose) => {
-              if (f === frameClamp) POSE.actual[p.nombre] = pies;
+              if (f === fa) POSE.actual[p.nombre] = pies;
               else (POSE.muestras[p.nombre] ||= {})[f] = pies;
             }
           : undefined;
         if (SENTADO.has(p.animacion)) {
           return (
             <PersonajeSentado key={i} cfg={cfg} clip={p.animacion as any} expr={p.expresion}
-              position={pos} yaw={p.yaw} seatTop={p.asiento ?? 0.42} frame={frameClamp} />
+              position={pos} yaw={p.yaw} cabezaYaw={p.cabezaYaw} seatTop={p.asiento ?? 0.42} frame={fa} />
           );
         }
         return (
           <PersonajeAnimado key={i} cfg={cfg} clip={p.animacion} expr={p.expresion}
-            position={pos} yaw={p.yaw} frame={frameClamp} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
+            position={pos} yaw={p.yaw} cabezaYaw={p.cabezaYaw} frame={fa} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
         );
       })}
-      <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={frameClamp} frames={frames} u={u} />
+      <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={fa} frames={frames} u={u} />
     </ThreeCanvas>
   );
 };
@@ -490,14 +510,21 @@ const STOPWORDS = new Set([
   "el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "al", "a", "en", "y", "e", "o", "u",
   "que", "por", "para", "con", "sin", "se", "su", "sus", "tu", "tus", "mi", "mis", "es", "son", "fue", "ha",
   "han", "lo", "le", "les", "me", "te", "nos", "no", "si", "mas", "pero", "como", "ya", "muy", "esto", "esta",
-  "este", "eso", "esa", "ese", "hay", "van", "va", "todo", "toda", "tambien", "aqui", "alli", "ahora",
+  "ese", "eso", "esa", "hay", "van", "va", "todo", "toda", "tambien", "aqui", "alli", "ahora",
 ]);
+
+// palabras con más carga que llevan acento propio: en "Vienen a verte a ti" la clave es "ti"
+const ENFATICAS = new Set(["ti", "tú", "mí", "sí", "yo", "él", "ella", "contigo", "nosotros", "vosotros"]);
 
 const normalizar = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
 
+const esEnfatica = (s: string) =>
+  ENFATICAS.has(s.toLowerCase().normalize("NFC").replace(/[^a-záéíóúüñ]/g, ""));
+
 /** Marca la palabra clave de cada frase: la indicada en el guion (palabra_clave/palabras_clave) o,
- *  si no la hay, la más importante (la más larga que no sea una palabra vacía; a igual longitud, la última). */
+ *  si no la hay, la de más carga (pronombres enfáticos como "ti"/"tú"/"mí"; si no, la más larga que no
+ *  sea palabra vacía; a igual puntuación, la última). */
 const marcarClaves = (palabras: VozPalabra[], marcas: string[], prefijo: string): PalabraGlobal[] => {
   const normMarcas = marcas.map(normalizar).filter(Boolean);
   const grupos = new Map<number, VozPalabra[]>();
@@ -517,8 +544,12 @@ const marcarClaves = (palabras: VozPalabra[], marcas: string[], prefijo: string)
       let mejor = -1, mejorScore = -1;
       g.forEach((w, i) => {
         const n = normalizar(w.word);
-        if (!n || STOPWORDS.has(n) || n.length < 3) return;
-        if (n.length >= mejorScore) { mejorScore = n.length; mejor = i; }
+        if (!n) return;
+        let score = -1;
+        if (esEnfatica(w.word)) score = 1000 + n.length;
+        else if (!STOPWORDS.has(n) && n.length >= 3) score = n.length;
+        if (score < 0) return;
+        if (score >= mejorScore) { mejorScore = score; mejor = i; }
       });
       if (mejor < 0) g.forEach((w, i) => { const n = normalizar(w.word); if (n.length >= mejorScore) { mejorScore = n.length; mejor = i; } });
       idx = mejor;
@@ -528,10 +559,10 @@ const marcarClaves = (palabras: VozPalabra[], marcas: string[], prefijo: string)
   return palabras.map((w, k) => ({ ...w, sentence: `${prefijo}-${w.sentence}`, clave: claves.has(k) }));
 };
 
-const Subtitulos: React.FC<{ words: PalabraGlobal[] }> = ({ words }) => {
+const Subtitulos: React.FC<{ words: PalabraGlobal[]; oculto: boolean }> = ({ words, oculto }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
-  if (!words.length) return null;
+  if (oculto || !words.length) return null;
   let active = -1;
   for (let i = 0; i < words.length; i++) if (t >= words[i].start) active = i;
   if (active < 0) return null;
@@ -543,14 +574,15 @@ const Subtitulos: React.FC<{ words: PalabraGlobal[] }> = ({ words }) => {
   // pequeña animación de entrada de la palabra clave al aparecer la frase
   const desdeInicioFrase = frame - frase[0].start * FPS;
   const popClave = spring({ frame: desdeInicioFrase, fps: FPS, config: { damping: 9, stiffness: 190, mass: 0.6 } });
+  const ALTO_LINEA = 66;
   return (
     <AbsoluteFill style={{ alignItems: "center", paddingTop: 120, paddingLeft: 36, paddingRight: 36 }}>
       <div
         style={{
-          display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "baseline", gap: "0 15px", maxWidth: 960,
-          textAlign: "center", fontFamily: SANS, fontSize: 56, lineHeight: 1.12,
+          display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "10px 15px", maxWidth: 960,
+          textAlign: "center", fontFamily: SANS, fontSize: 56, lineHeight: 1,
           fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase",
-          padding: "14px 30px 16px", borderRadius: 24,
+          padding: "18px 30px 18px", borderRadius: 24,
           backgroundColor: "rgba(10, 8, 16, 0.68)",
           border: "2px solid rgba(255,255,255,0.10)",
           boxShadow: "0 10px 30px rgba(0,0,0,0.45)",
@@ -564,19 +596,20 @@ const Subtitulos: React.FC<{ words: PalabraGlobal[] }> = ({ words }) => {
           if (w.clave) {
             const limpia = w.word.replace(/[.,!?;:…]+$/g, "") || w.word;
             return (
-              <span
-                key={i}
-                style={{
-                  display: "inline-block", fontFamily: SERIF, fontStyle: "italic", fontWeight: 400, fontSize: 90,
-                  lineHeight: 0.9, textTransform: "none", letterSpacing: 0, WebkitTextStroke: "0",
-                  color: actual ? "#ffe08a" : pasado ? "#ffd166" : "rgba(255,224,138,0.78)",
-                  transform: `scale(${(0.5 + 0.5 * popClave) * (actual ? 1.07 : 1)}) rotate(${(1 - popClave) * -12}deg)`,
-                  transformOrigin: "50% 75%",
-                  textShadow: "0 6px 18px rgba(0,0,0,0.95), 0 2px 4px rgba(0,0,0,0.95)",
-                  padding: "0 5px 0 3px", marginTop: -6,
-                }}
-              >
-                {limpia}
+              <span key={i} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: ALTO_LINEA, lineHeight: 1 }}>
+                <span
+                  style={{
+                    display: "inline-block", fontFamily: SERIF, fontStyle: "italic", fontWeight: 400, fontSize: 86,
+                    lineHeight: 1, textTransform: "none", letterSpacing: 0, WebkitTextStroke: "0",
+                    color: actual ? "#ffe08a" : pasado ? "#ffd166" : "rgba(255,224,138,0.78)",
+                    transform: `scale(${(0.55 + 0.45 * popClave) * (actual ? 1.06 : 1)}) rotate(${(1 - popClave) * -10}deg)`,
+                    transformOrigin: "50% 50%",
+                    textShadow: "0 6px 18px rgba(0,0,0,0.95), 0 2px 4px rgba(0,0,0,0.95)",
+                    padding: "0 4px",
+                  }}
+                >
+                  {limpia}
+                </span>
               </span>
             );
           }
@@ -584,6 +617,7 @@ const Subtitulos: React.FC<{ words: PalabraGlobal[] }> = ({ words }) => {
             <span
               key={i}
               style={{
+                display: "inline-flex", alignItems: "center", height: ALTO_LINEA, lineHeight: 1,
                 color: actual ? "#ffffff" : pasado ? "#b9b9b9" : "rgba(255,255,255,0.42)",
                 fontWeight: actual ? 900 : 800,
                 transform: actual ? "scale(1.06)" : "scale(1)",
@@ -594,6 +628,23 @@ const Subtitulos: React.FC<{ words: PalabraGlobal[] }> = ({ words }) => {
           );
         })}
       </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Plano 3D congelado y desenfocado (fondo de la ruleta y de la pantalla A/B). */
+const FondoPlano: React.FC<{
+  shot: MotorPlano; frames: number; frameOverride?: number;
+  blur?: number; brillo?: number; escala?: number;
+}> = ({ shot, frames, frameOverride, blur = 16, brillo = 0.5, escala = 1.12 }) => {
+  const img = shot.vineta?.imagen;
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "#140c16" }}>
+      <AbsoluteFill style={{ filter: `blur(${blur}px) brightness(${brillo}) saturate(1.05)`, transform: `scale(${escala})` }}>
+        {shot.vineta
+          ? (img ? <Img src={staticFile(img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null)
+          : <Escena3D shot={shot} frames={frames} frameOverride={frameOverride ?? frames - 1} />}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -614,43 +665,37 @@ const EtiquetaSerie: React.FC<{ episodio: number }> = ({ episodio }) => (
   </div>
 );
 
-/** Resumen inicial (1-1,5 s): texto grande con la voz del narrador. */
+/** Resumen inicial (máx. 1,5 s): texto grande superpuesto al primer plano, que ya está en movimiento. */
 const Intro: React.FC<{ intro: MotorIntro; frames: number }> = ({ intro, frames }) => {
   const frame = useCurrentFrame();
   const u = frame / Math.max(1, frames - 1);
-  const ent = spring({ frame, fps: FPS, config: { damping: 11, stiffness: 170, mass: 0.7 } });
-  // sin desvanecer del todo: el corte al primer plano lo hace la secuencia
-  const salida = interpolate(frame, [frames - 3, frames - 1], [1, 0.82], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const ent = spring({ frame, fps: FPS, config: { damping: 12, stiffness: 180, mass: 0.7 } });
+  const salida = interpolate(frame, [frames - 3, frames - 1], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const texto = intro.texto;
-  const fs = texto.length <= 22 ? 112 : texto.length <= 36 ? 90 : 72;
+  const fs = texto.length <= 22 ? 108 : texto.length <= 34 ? 84 : texto.length <= 48 ? 68 : 56;
   return (
-    <AbsoluteFill
-      style={{
-        background: "linear-gradient(160deg, #24153a 0%, #40216a 48%, #1c1230 100%)",
-        overflow: "hidden", alignItems: "center", justifyContent: "center", padding: 70,
-      }}
-    >
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: 60, opacity: salida }}>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,8,16,0.10) 0%, rgba(10,8,16,0.66) 38%, rgba(10,8,16,0.66) 62%, rgba(10,8,16,0.10) 100%)" }} />
       <div style={{
-        position: "absolute", width: 1250, height: 1250, borderRadius: "50%",
-        left: -260 + u * 260, top: -320 + Math.sin(u * Math.PI) * 120,
-        background: "radial-gradient(circle, rgba(255,196,84,0.24) 0%, rgba(255,196,84,0) 62%)",
+        position: "absolute", width: 1200, height: 1200, borderRadius: "50%",
+        left: -300 + u * 900, top: -420 + Math.sin(u * Math.PI) * 160,
+        background: "radial-gradient(circle, rgba(255,209,102,0.20) 0%, rgba(255,209,102,0) 62%)",
       }} />
-      <div style={{
-        position: "absolute", width: 950, height: 950, borderRadius: "50%",
-        right: -300 - u * 100, bottom: -280 + u * 180,
-        background: "radial-gradient(circle, rgba(128,96,255,0.24) 0%, rgba(128,96,255,0) 65%)",
-      }} />
-      <div style={{ zIndex: 2, textAlign: "center", maxWidth: 960, opacity: salida, transform: `scale(${0.86 + 0.14 * ent}) translateY(${(1 - ent) * 40}px)` }}>
-        <div style={{ fontFamily: SANS, fontSize: 31, fontWeight: 800, letterSpacing: 7, color: "#ffd166", textTransform: "uppercase", marginBottom: 26 }}>
+      <div style={{ zIndex: 2, textAlign: "center", maxWidth: 980, transform: `scale(${(0.84 + 0.16 * ent) * (1 + 0.05 * u)}) translateY(${(1 - ent) * 34}px)` }}>
+        <div style={{
+          display: "inline-block", fontFamily: SANS, fontSize: 30, fontWeight: 800, letterSpacing: 7, color: "#ffd166",
+          textTransform: "uppercase", marginBottom: 22, padding: "10px 26px", borderRadius: 999,
+          backgroundColor: "rgba(10,8,16,0.72)", border: "2px solid rgba(255,209,102,0.5)",
+        }}>
           Resultado anterior
         </div>
         <div style={{
-          fontFamily: SANS_BLACK, fontSize: fs, lineHeight: 1.05, fontWeight: 900, color: "#ffffff",
-          textShadow: "0 10px 34px rgba(0,0,0,0.65)", textTransform: "uppercase", letterSpacing: -0.5,
+          fontFamily: SANS_BLACK, fontSize: fs, lineHeight: 1.06, fontWeight: 900, color: "#ffffff",
+          textShadow: "0 10px 34px rgba(0,0,0,0.9), 0 3px 8px rgba(0,0,0,0.95)", textTransform: "uppercase", letterSpacing: -0.5,
         }}>
           {texto}
         </div>
-        <div style={{ margin: "44px auto 0", height: 10, width: 540, borderRadius: 99, background: "rgba(255,255,255,0.14)", overflow: "hidden" }}>
+        <div style={{ margin: "34px auto 0", height: 10, width: 520, borderRadius: 99, background: "rgba(255,255,255,0.24)", overflow: "hidden" }}>
           <div style={{ height: "100%", width: `${Math.min(1, u * 1.04) * 100}%`, background: "linear-gradient(90deg, #ffd166, #ff8a3d)" }} />
         </div>
       </div>
@@ -660,8 +705,9 @@ const Intro: React.FC<{ intro: MotorIntro; frames: number }> = ({ intro, frames 
 
 const PALETA_RULETA = ["#22c55e", "#ef4444", "#3b82f6", "#a855f7"];
 
-/** Ruleta determinista: gira y se para en la opción marcada por "ruleta.resultado" del guion. */
-const Ruleta: React.FC<{ ruleta: MotorRuletaProp; frames: number }> = ({ ruleta, frames }) => {
+/** Ruleta determinista sobre la escena congelada y desenfocada: tics que se frenan, golpe al parar
+ *  y resultado grande con destello. Gira y se para en la opción marcada por "ruleta.resultado". */
+const Ruleta: React.FC<{ ruleta: MotorRuletaProp; frames: number; fondo: React.ReactNode }> = ({ ruleta, frames, fondo }) => {
   const frame = useCurrentFrame();
   const opciones = ruleta.opciones;
   let acc = 0;
@@ -676,104 +722,136 @@ const Ruleta: React.FC<{ ruleta: MotorRuletaProp; frames: number }> = ({ ruleta,
   // la ruleta gira en sentido horario; la aguja está arriba (0°): el centro de la ganadora debe quedar arriba
   const objetivoRot = TURNOS * 360 + ((360 - (ganadora.mid % 360)) % 360);
   const spinEnd = Math.max(1, Math.round(frames * 0.72));
-  const p = Math.max(0, Math.min(1, frame / spinEnd));
-  const ease = 1 - Math.pow(1 - p, 3.2);
-  let rot = ease * objetivoRot;
-  if (frame > spinEnd) {
-    const f2 = frame - spinEnd;
-    rot += 3.4 * Math.sin(f2 * 0.55) * Math.exp(-f2 / 7);
-  }
+  const rotAt = (f: number) => {
+    const p = Math.max(0, Math.min(1, f / spinEnd));
+    const ease = 1 - Math.pow(1 - p, 3.2);
+    let r = ease * objetivoRot;
+    if (f > spinEnd) r += 3.4 * Math.sin((f - spinEnd) * 0.55) * Math.exp(-(f - spinEnd) / 7);
+    return r;
+  };
+  const rot = rotAt(frame);
   const parada = frame >= spinEnd;
   const pop = spring({ frame: frame - spinEnd, fps: FPS, config: { damping: 10, stiffness: 170, mass: 0.7 } });
   const entrada = spring({ frame, fps: FPS, config: { damping: 14, stiffness: 140, mass: 0.9 } });
-  const u = frame / Math.max(1, frames - 1);
+  // tics: cada vez que un clavo (cada 22,5°) cruza la aguja; al frenar, se espacian solos
+  const ticks = React.useMemo(() => {
+    const PASO = 22.5;
+    const out: number[] = [];
+    let prev = 0;
+    for (let f = 1; f <= spinEnd; f++) {
+      const p = f / spinEnd;
+      const r = (1 - Math.pow(1 - p, 3.2)) * objetivoRot;
+      if (Math.floor((prev + 0.01) / PASO) !== Math.floor((r + 0.01) / PASO)) out.push(f);
+      prev = r;
+    }
+    return out;
+  }, [spinEnd, objetivoRot]);
+  const flash = parada ? interpolate(frame - spinEnd, [0, 2, 9], [0.95, 0.7, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
   const R = 370, cx = 500, cy = 500;
   const pt = (ang: number, r: number): [number, number] => {
     const a = ((ang - 90) * Math.PI) / 180;
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   };
-  const fsOp = opciones.length <= 2 ? 50 : opciones.length === 3 ? 42 : 34;
+  const fsRes = ganadora.texto.length > 12 ? 78 : ganadora.texto.length > 8 ? 94 : 116;
   return (
-    <AbsoluteFill
-      style={{
-        background: "linear-gradient(165deg, #150e20 0%, #2c1748 50%, #120b18 100%)",
-        overflow: "hidden", alignItems: "center", paddingTop: 250,
-      }}
-    >
-      <div style={{
-        position: "absolute", width: 1200, height: 1200, borderRadius: "50%",
-        left: -250 + u * 200, top: -350 + u * 150,
-        background: "radial-gradient(circle, rgba(255,196,84,0.22) 0%, rgba(255,196,84,0) 62%)",
-      }} />
-      <div style={{
-        position: "absolute", width: 900, height: 900, borderRadius: "50%",
-        right: -280 - u * 120, bottom: -280 + u * 200,
-        background: "radial-gradient(circle, rgba(128,96,255,0.24) 0%, rgba(128,96,255,0) 65%)",
-      }} />
+    <AbsoluteFill style={{ overflow: "hidden", alignItems: "center", paddingTop: 150 }}>
+      {fondo}
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, rgba(10,8,16,0.18) 0%, rgba(10,8,16,0.60) 72%)" }} />
+      {ticks.map((f, i) => (
+        <Sequence key={i} from={f} durationInFrames={3}>
+          <Audio src={staticFile("audio/sfx_tic.wav")} volume={0.42} />
+        </Sequence>
+      ))}
+      {parada && (
+        <Sequence from={spinEnd} durationInFrames={21}>
+          <Audio src={staticFile("audio/sfx_ruleta_parada.wav")} volume={0.9} />
+        </Sequence>
+      )}
       <div style={{ zIndex: 2, textAlign: "center", transform: `scale(${0.88 + 0.12 * entrada})`, opacity: Math.min(1, entrada * 1.5) }}>
-        <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 800, letterSpacing: 6, color: "#ffd166", textTransform: "uppercase", marginBottom: 12 }}>
+        <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 800, letterSpacing: 6, color: "#ffd166", textTransform: "uppercase", marginBottom: 10, textShadow: "0 3px 12px rgba(0,0,0,0.9)" }}>
           La ruleta decide
         </div>
         <div style={{
-          fontFamily: SANS_BLACK, fontSize: 60, fontWeight: 900, color: "#fff", textTransform: "uppercase",
-          lineHeight: 1.05, maxWidth: 920, textShadow: "0 6px 24px rgba(0,0,0,0.6)",
+          fontFamily: SANS_BLACK, fontSize: 58, fontWeight: 900, color: "#fff", textTransform: "uppercase",
+          lineHeight: 1.05, maxWidth: 920, textShadow: "0 6px 24px rgba(0,0,0,0.9), 0 2px 6px rgba(0,0,0,0.9)",
         }}>
           {ruleta.titulo ?? "¿Qué pasa?"}
         </div>
       </div>
-      <div style={{ position: "relative", width: 820, height: 820, marginTop: 26, zIndex: 2 }}>
-        <svg viewBox="0 0 1000 1000" width={820} height={820}
-          style={{ transform: `rotate(${rot}deg)`, filter: "drop-shadow(0 24px 50px rgba(0,0,0,0.55))" }}>
+      <div style={{ position: "relative", width: 780, height: 780, marginTop: 18, zIndex: 2 }}>
+        <svg viewBox="0 0 1000 1000" width={780} height={780}
+          style={{ transform: `rotate(${rot}deg)`, filter: "drop-shadow(0 24px 50px rgba(0,0,0,0.7))" }}>
           {wedges.map((w, i) => {
             const [x0, y0] = pt(w.a0, R);
             const [x1, y1] = pt(w.a1, R);
             const large = w.a1 - w.a0 > 180 ? 1 : 0;
             const gana = parada && w.texto === ruleta.resultado;
             return (
+              <path
+                key={i}
+                d={`M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`}
+                fill={w.color} stroke={gana ? "#ffffff" : "rgba(10,8,16,0.65)"} strokeWidth={gana ? 12 : 7}
+              />
+            );
+          })}
+        </svg>
+        {/* etiquetas de las zonas, centro y aguja: siempre UPRIGHT (nunca del revés) y sin girar */}
+        <svg viewBox="0 0 1000 1000" width={780} height={780} style={{ position: "absolute", left: 0, top: 0 }}>
+          {wedges.map((w, i) => {
+            const a = ((w.mid + rot - 90) * Math.PI) / 180;
+            const lx = cx + R * 0.60 * Math.cos(a);
+            const ly = cy + R * 0.60 * Math.sin(a);
+            const ancho = Math.max(126, Math.min(240, w.texto.length * 30 + 44));
+            return (
               <g key={i}>
-                <path
-                  d={`M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`}
-                  fill={w.color} stroke={gana ? "#ffffff" : "rgba(10,8,16,0.55)"} strokeWidth={gana ? 10 : 6}
-                />
-                <g transform={`rotate(${w.mid} ${cx} ${cy})`}>
-                  <text x={cx} y={cy - R * 0.6} textAnchor="middle" style={{ fontFamily: SANS, fontWeight: 900, fontSize: fsOp }} fill="#ffffff">
-                    {w.texto}
-                  </text>
-                  <text x={cx} y={cy - R * 0.6 + fsOp * 0.95} textAnchor="middle" style={{ fontFamily: SANS, fontWeight: 800, fontSize: fsOp * 0.72 }} fill="rgba(255,255,255,0.9)">
-                    {Math.round(w.prob)} %
-                  </text>
-                </g>
+                <rect x={lx - ancho / 2} y={ly - 40} width={ancho} height={80} rx={18}
+                  fill="rgba(10,8,16,0.70)" stroke="rgba(255,255,255,0.30)" strokeWidth={2} />
+                <text x={lx} y={ly - 7} textAnchor="middle" dominantBaseline="middle"
+                  style={{ fontFamily: SANS, fontWeight: 900, fontSize: 40 }} fill="#ffffff"
+                  stroke="#140d1e" strokeWidth={7} paintOrder="stroke">
+                  {w.texto}
+                </text>
+                <text x={lx} y={ly + 24} textAnchor="middle" dominantBaseline="middle"
+                  style={{ fontFamily: SANS, fontWeight: 800, fontSize: 26 }} fill="#ffd166"
+                  stroke="#140d1e" strokeWidth={5} paintOrder="stroke">
+                  {Math.round(w.prob)} %
+                </text>
               </g>
             );
           })}
-          <circle cx={cx} cy={cy} r={104} fill="#140d1e" stroke="#ffd166" strokeWidth={10} />
-          <text x={cx} y={cy + 12} textAnchor="middle" style={{ fontFamily: SANS, fontWeight: 900, fontSize: 34, letterSpacing: 4 }} fill="#ffd166">
+          <circle cx={cx} cy={cy} r={112} fill="#140d1e" stroke="#ffd166" strokeWidth={10} />
+          <text x={cx} y={cy + 11} textAnchor="middle" style={{ fontFamily: SANS, fontWeight: 900, fontSize: 34, letterSpacing: 4 }} fill="#ffd166">
             RULETA
           </text>
-        </svg>
-        <svg viewBox="0 0 1000 1000" width={820} height={820} style={{ position: "absolute", left: 0, top: 0 }}>
-          <polygon points="500,70 450,204 550,204" fill="#ffd166" stroke="#140d1e" strokeWidth={10} strokeLinejoin="round" />
+          <polygon points="500,52 444,190 556,190" fill="#ffd166" stroke="#140d1e" strokeWidth={12} strokeLinejoin="round" />
         </svg>
       </div>
-      <div style={{ marginTop: 22, height: 130, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ marginTop: 10, height: 180, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {parada && (
           <div style={{
             transform: `scale(${pop})`, opacity: Math.min(1, (frame - spinEnd) / 4 + 0.2),
-            fontFamily: SANS_BLACK, fontWeight: 900, fontSize: 72, color: "#fff", padding: "16px 50px", borderRadius: 999,
-            background: "rgba(10,8,16,0.74)", border: `5px solid ${ganadora.color}`, boxShadow: `0 0 44px ${ganadora.color}88`,
-            textTransform: "uppercase", letterSpacing: 1, whiteSpace: "nowrap",
+            fontFamily: SANS_BLACK, fontWeight: 900, fontSize: fsRes, color: "#fff", padding: "18px 58px 22px", borderRadius: 34,
+            background: "rgba(10,8,16,0.80)", border: `7px solid ${ganadora.color}`,
+            boxShadow: `0 0 70px ${ganadora.color}, 0 16px 44px rgba(0,0,0,0.6)`,
+            textTransform: "uppercase", letterSpacing: 2, whiteSpace: "nowrap",
+            textShadow: "0 6px 20px rgba(0,0,0,0.9)",
           }}>
             {ganadora.texto}
           </div>
         )}
       </div>
+      {flash > 0 && <AbsoluteFill style={{ backgroundColor: "#fff", opacity: flash, zIndex: 5, pointerEvents: "none" }} />}
     </AbsoluteFill>
   );
 };
 
-/** Pantalla A/B final: dos tarjetas apiladas con miniatura 3D, letra en círculo (A verde, B rojo) y CTA. */
-const Decision: React.FC<{ decision: MotorDecision; frames: number }> = ({ decision, frames }) => {
+/** Pantalla A/B final: pregunta locutada, último plano desenfocado de fondo, tarjetas apiladas
+ *  con miniatura 3D y animación continua suave, letra en círculo (A verde, B rojo) y CTA. */
+const Decision: React.FC<{
+  decision: MotorDecision; frames: number; fondoShot: MotorPlano; fondoFrames: number;
+}> = ({ decision, frames, fondoShot, fondoFrames }) => {
   const frame = useCurrentFrame();
+  const t = frame / FPS;
   const u = frame / Math.max(1, frames - 1);
   const head = spring({ frame: frame + 4, fps: FPS, config: { damping: 14, stiffness: 160, mass: 0.8 } });
   const ctaIn = spring({ frame: frame - 30, fps: FPS, config: { damping: 9, stiffness: 190, mass: 0.6 } });
@@ -782,55 +860,49 @@ const Decision: React.FC<{ decision: MotorDecision; frames: number }> = ({ decis
     throw new Error("Decisión sin miniaturas generadas: el motor debe crear miniatura_A/B antes de renderizar");
   }
   const tarjetas = [
-    { letra: "A", texto: decision.A, imagen: decision.imagen_A, color: "#22c55e", glow: "34,197,94", desde: -130, delay: 0 },
-    { letra: "B", texto: decision.B, imagen: decision.imagen_B, color: "#ef4444", glow: "239,68,68", desde: 130, delay: 9 },
+    { letra: "A", texto: decision.A, imagen: decision.imagen_A, color: "#22c55e", glow: "34,197,94", desde: -130, delay: 0, fase: 0 },
+    { letra: "B", texto: decision.B, imagen: decision.imagen_B, color: "#ef4444", glow: "239,68,68", desde: 130, delay: 9, fase: 1.7 },
   ];
+  const fsp = decision.pregunta.length <= 18 ? 74 : decision.pregunta.length <= 30 ? 60 : decision.pregunta.length <= 42 ? 50 : 44;
   return (
-    <AbsoluteFill
-      style={{
-        background: "linear-gradient(170deg, #22143a 0%, #3a1e63 52%, #1c1230 100%)",
-        overflow: "hidden", alignItems: "center", paddingTop: 130,
-      }}
-    >
-      <div style={{
-        position: "absolute", width: 1300, height: 1300, borderRadius: "50%",
-        left: -300 + u * 420, top: -420 + Math.sin(u * Math.PI) * 120,
-        background: "radial-gradient(circle, rgba(255,196,84,0.30) 0%, rgba(255,196,84,0) 62%)",
-      }} />
-      <div style={{
-        position: "absolute", width: 1100, height: 1100, borderRadius: "50%",
-        right: -320 - u * 120, bottom: -360 + u * 320,
-        background: "radial-gradient(circle, rgba(150,118,255,0.32) 0%, rgba(150,118,255,0) 65%)",
-      }} />
-      <div style={{ zIndex: 2, textAlign: "center", opacity: Math.min(1, 0.55 + head * 0.45), transform: `translateY(${(1 - head) * 30}px)` }}>
-        <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 800, letterSpacing: 7, color: "#ffd166", textTransform: "uppercase", marginBottom: 8 }}>
+    <AbsoluteFill style={{ overflow: "hidden", alignItems: "center", paddingTop: 120 }}>
+      <AbsoluteFill style={{ transform: `scale(${1.0 + 0.05 * u})` }}>
+        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} blur={18} brillo={0.42} escala={1.12} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,10,22,0.72) 0%, rgba(14,10,22,0.50) 45%, rgba(14,10,22,0.78) 100%)" }} />
+      <div style={{ zIndex: 2, textAlign: "center", opacity: Math.min(1, 0.55 + head * 0.45), transform: `translateY(${(1 - head) * 30}px)`, maxWidth: 980, paddingLeft: 30, paddingRight: 30 }}>
+        <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 800, letterSpacing: 7, color: "#ffd166", textTransform: "uppercase", marginBottom: 10, textShadow: "0 3px 12px rgba(0,0,0,0.9)" }}>
           Decisión final
         </div>
-        <div style={{ fontFamily: SANS_BLACK, fontSize: 78, fontWeight: 900, color: "#fff", textTransform: "uppercase", lineHeight: 1, letterSpacing: 0.5 }}>
-          ¿Qué eliges?
+        <div style={{ fontFamily: SANS_BLACK, fontSize: fsp, fontWeight: 900, color: "#fff", textTransform: "uppercase", lineHeight: 1.04, letterSpacing: 0.4, textShadow: "0 8px 26px rgba(0,0,0,0.9), 0 2px 6px rgba(0,0,0,0.9)" }}>
+          {decision.pregunta}
         </div>
       </div>
-      <div style={{ marginTop: 34, display: "flex", flexDirection: "column", gap: 32, zIndex: 2 }}>
-        {tarjetas.map((t) => {
-          const s = spring({ frame: frame - t.delay, fps: FPS, config: { damping: 14, stiffness: 150, mass: 0.8 } });
-          const flota = frame > t.delay + 10 ? Math.sin((frame - t.delay) * 0.085) * 6 : 0;
-          const fs = t.texto.length > 26 ? 40 : t.texto.length > 18 ? 46 : 52;
+      <div style={{ marginTop: 30, display: "flex", flexDirection: "column", gap: 30, zIndex: 2 }}>
+        {tarjetas.map((tc) => {
+          const s = spring({ frame: frame - tc.delay, fps: FPS, config: { damping: 14, stiffness: 150, mass: 0.8 } });
+          const tt = Math.max(0, t - tc.delay / FPS);
+          const flota = Math.sin(tt * 2.1 + tc.fase) * 8;
+          const balanceo = Math.sin(tt * 1.55 + tc.fase + 0.8) * 0.85;
+          const respira = 1 + 0.012 * Math.sin(tt * 1.9 + tc.fase);
+          const pulso = 0.35 + 0.18 * Math.sin(tt * 2.3 + tc.fase);
+          const fs = tc.texto.length > 26 ? 40 : tc.texto.length > 18 ? 46 : 52;
           return (
             <div
-              key={t.letra}
+              key={tc.letra}
               style={{
                 width: 950, height: 560, display: "flex", borderRadius: 40, overflow: "hidden",
                 background: "linear-gradient(135deg, #261c36 0%, #16101f 100%)",
-                border: `5px solid ${t.color}`,
-                boxShadow: `0 18px 50px rgba(0,0,0,0.55), 0 0 46px rgba(${t.glow},0.35)`,
-                transform: `translateX(${(1 - s) * t.desde}px) translateY(${flota}px) scale(${0.86 + 0.14 * s})`,
+                border: `5px solid ${tc.color}`,
+                boxShadow: `0 18px 50px rgba(0,0,0,0.55), 0 0 ${40 + 14 * Math.sin(tt * 2.3 + tc.fase)}px rgba(${tc.glow},${pulso})`,
+                transform: `translateX(${(1 - s) * tc.desde}px) translateY(${flota}px) rotate(${balanceo}deg) scale(${(0.86 + 0.14 * s) * respira})`,
                 opacity: Math.min(1, s * 1.7),
               }}
             >
               <div style={{ width: 372, height: 560, padding: 24, boxSizing: "border-box", flexShrink: 0 }}>
                 <div style={{ width: "100%", height: "100%", borderRadius: 26, overflow: "hidden", position: "relative", background: "#000" }}>
                   <Img
-                    src={staticFile(t.imagen)}
+                    src={staticFile(tc.imagen)}
                     style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 36%", transform: `scale(${1.06 + 0.12 * u})` }}
                   />
                   <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%)" }} />
@@ -838,21 +910,21 @@ const Decision: React.FC<{ decision: MotorDecision; frames: number }> = ({ decis
               </div>
               <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: "20px 34px 20px 6px" }}>
                 <div style={{
-                  width: 162, height: 162, borderRadius: 999, background: t.color, display: "flex", alignItems: "center", justifyContent: "center",
+                  width: 162, height: 162, borderRadius: 999, background: tc.color, display: "flex", alignItems: "center", justifyContent: "center",
                   fontFamily: SANS_BLACK, fontWeight: 900, fontSize: 114, color: "#fff", lineHeight: 1, paddingBottom: 10,
-                  border: "5px solid rgba(255,255,255,0.92)", boxShadow: `0 12px 34px rgba(${t.glow},0.5)`,
+                  border: "5px solid rgba(255,255,255,0.92)", boxShadow: `0 12px 34px rgba(${tc.glow},0.5)`,
                 }}>
-                  {t.letra}
+                  {tc.letra}
                 </div>
                 <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: fs, color: "#fff", textAlign: "center", lineHeight: 1.14, letterSpacing: 0.3 }}>
-                  {t.texto}
+                  {tc.texto}
                 </div>
               </div>
             </div>
           );
         })}
       </div>
-      <div style={{ marginTop: 40, zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+      <div style={{ marginTop: 36, zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
         <div style={{
           position: "relative", overflow: "hidden",
           transform: `scale(${(0.6 + 0.4 * ctaIn) * ctaPulso})`, opacity: Math.min(1, ctaIn * 1.5),
@@ -863,7 +935,7 @@ const Decision: React.FC<{ decision: MotorDecision; frames: number }> = ({ decis
         </div>
         <div style={{
           opacity: Math.min(1, ctaIn), fontFamily: SANS, fontSize: 30, fontWeight: 700, letterSpacing: 3,
-          color: "rgba(255,255,255,0.72)", textTransform: "uppercase",
+          color: "rgba(255,255,255,0.78)", textTransform: "uppercase",
         }}>
           Vota en comentarios · 24 h
         </div>
@@ -885,51 +957,64 @@ export const MotorGuionCuadro: React.FC<{ guion: MotorGuion; plano: number; tiem
   );
 };
 
-export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, ruleta }) => {
+export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, ruleta, decision: decisionVoz }) => {
+  const frameGlobal = useCurrentFrame();
   const introFrames = intro ? Math.max(1, Math.round(intro.duracion * FPS)) : 0;
   const ruletaFrames = ruleta ? Math.max(1, Math.round(ruleta.duracion * FPS)) : 0;
-  const framesPorPlano = guion.planos.map((p) => Math.max(1, Math.round(p.duracion * FPS)));
+  const planos = guion.planos;
+  const framesPorPlano = planos.map((p) => Math.max(1, Math.round(p.duracion * FPS)));
   const decision = guion.decision ?? null;
   const decisionFrames = decision ? Math.max(1, Math.round((decision.duracion ?? 3.5) * FPS)) : 0;
-  const inicioRuleta = introFrames;
-  const inicioPlanos = introFrames + ruletaFrames;
-  const inicios: number[] = [];
-  let acc = inicioPlanos;
-  for (const f of framesPorPlano) { inicios.push(acc); acc += f; }
-  const inicioDecision = acc;
+  const ruletaTras = ruleta ? ruleta.despues_de_plano : -1;
 
-  // Palabras globales (tiempo absoluto en segundos) para subtítulos y ducking
+  // Línea de tiempo: el resumen inicial (intro) se superpone a los primeros fotogramas del plano 1,
+  // así el plano ya está en movimiento detrás del texto; la ruleta va tras el plano que la decide.
+  const inicioVisual: number[] = [];
+  const visualFrames: number[] = [];
+  const inicioVoz: number[] = [];
+  let ruletaStart = -1;
+  let cursor = 0;
+  planos.forEach((_, i) => {
+    inicioVisual[i] = cursor;
+    visualFrames[i] = framesPorPlano[i] + (i === 0 ? introFrames : 0);
+    inicioVoz[i] = cursor + (i === 0 ? introFrames : 0);
+    cursor += visualFrames[i];
+    if (ruleta && ruletaTras === i + 1) {
+      ruletaStart = cursor;
+      cursor += ruletaFrames;
+    }
+  });
+  const inicioDecision = cursor;
+
+  // Palabras globales (tiempo absoluto en segundos) para los subtítulos
   const words = React.useMemo(() => {
     const out: PalabraGlobal[] = [];
-    if (ruleta && ruleta.words && ruleta.words.length) {
-      const ini = inicioRuleta / FPS;
-      for (const w of marcarClaves(ruleta.words, [], "r")) out.push({ ...w, start: ini + w.start, end: ini + w.end });
-    }
     voces.forEach((v, i) => {
-      const ini = inicios[i] / FPS;
-      const p = guion.planos[i];
+      const ini = inicioVoz[i] / FPS;
+      const p = planos[i];
       const marcas = [p.palabra_clave ?? "", ...(p.palabras_clave ?? [])].filter((m) => m && m.trim());
       for (const w of marcarClaves(v.words, marcas, `p${i}`)) out.push({ ...w, start: ini + w.start, end: ini + w.end });
     });
     return out.sort((a, b) => a.start - b.start);
-  }, [voces, guion, ruleta, inicioRuleta, inicioPlanos]);
+  }, [voces, planos, inicioVoz.join(",")]);
 
+  // Intervalos de voz (para bajar la música mientras habla el narrador)
   const spans = React.useMemo(() => {
     const out: [number, number][] = [];
     if (intro && intro.words.length) {
       out.push([intro.words[0].start, intro.words[intro.words.length - 1].end]);
     }
     if (ruleta && ruleta.words && ruleta.words.length) {
-      const o = inicioRuleta / FPS;
+      const o = ruletaStart / FPS;
       out.push([o + ruleta.words[0].start, o + ruleta.words[ruleta.words.length - 1].end]);
     }
     voces.forEach((v, i) => {
       if (!v.words.length) return;
-      const o = inicios[i] / FPS;
+      const o = inicioVoz[i] / FPS;
       out.push([o + v.words[0].start, o + v.words[v.words.length - 1].end]);
     });
     return out;
-  }, [intro, ruleta, voces, inicioRuleta, inicioPlanos]);
+  }, [intro, ruleta, voces, inicioVoz.join(","), ruletaStart]);
 
   const musicVolume = (f: number) => {
     const t = f / FPS;
@@ -944,28 +1029,25 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
   };
 
   const musicFile = MUSICA_AUDIO[guion.musica];
+  // Sin subtítulos sobre otros textos de pantalla: resumen inicial, ruleta y pantalla A/B
+  const ocultarSubs =
+    (!!intro && frameGlobal < introFrames) ||
+    (!!ruleta && ruletaStart >= 0 && frameGlobal >= ruletaStart && frameGlobal < ruletaStart + ruletaFrames) ||
+    (!!decision && frameGlobal >= inicioDecision);
+  const primerPlano = planos[0];
+  const ultimoPlano = planos[planos.length - 1];
+  const ruletaFondoIndice = ruleta ? ruletaTras - 1 : 0;
+  const decisionVozAudio = decisionVoz?.audio ?? "";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#140c16" }}>
-      {intro && (
-        <Sequence from={0} durationInFrames={introFrames}>
-          <Intro intro={intro} frames={introFrames} />
-          {intro.audio && <Audio src={staticFile(intro.audio)} volume={1} />}
-        </Sequence>
-      )}
-      {ruleta && (
-        <Sequence from={inicioRuleta} durationInFrames={ruletaFrames}>
-          <Ruleta ruleta={ruleta} frames={ruletaFrames} />
-          {ruleta.audio && <Audio src={staticFile(ruleta.audio)} volume={1} />}
-        </Sequence>
-      )}
-      {guion.planos.map((shot, i) => {
+      {planos.map((shot, i) => {
         const frames = framesPorPlano[i];
         const voz = voces[i];
         const esVineta = shot.vineta != null;
-        return (
-          <Sequence key={i} from={inicios[i]} durationInFrames={frames}>
-            {esVineta ? <Vineta imagen={shot.vineta?.imagen ?? ""} frames={frames} /> : <Escena3D shot={shot} frames={frames} />}
+        const conIntro = i === 0 && introFrames > 0;
+        const capasAudio = (
+          <>
             {voz && voz.audio && <Audio src={staticFile(voz.audio)} volume={1} />}
             {(shot.sfx ?? []).map((s, k) => {
               const def = SFX_AUDIO[s.nombre];
@@ -977,15 +1059,52 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
                 </Sequence>
               );
             })}
+          </>
+        );
+        return (
+          <Sequence key={i} from={inicioVisual[i]} durationInFrames={visualFrames[i]}>
+            {esVineta ? <Vineta imagen={shot.vineta?.imagen ?? ""} frames={frames} /> : <Escena3D shot={shot} frames={visualFrames[i]} offset={conIntro ? introFrames : 0} />}
+            {conIntro
+              ? <Sequence from={introFrames} durationInFrames={frames}>{capasAudio}</Sequence>
+              : capasAudio}
           </Sequence>
         );
       })}
-      {decision && (
-        <Sequence from={inicioDecision} durationInFrames={decisionFrames}>
-          <Decision decision={decision} frames={decisionFrames} />
+      {ruleta && ruletaStart >= 0 && (
+        <Sequence from={ruletaStart} durationInFrames={ruletaFrames}>
+          <Ruleta
+            ruleta={ruleta}
+            frames={ruletaFrames}
+            fondo={
+              <FondoPlano
+                shot={planos[ruletaFondoIndice]}
+                frames={visualFrames[ruletaFondoIndice]}
+                frameOverride={visualFrames[ruletaFondoIndice] - 1}
+                blur={11} brillo={0.62} escala={1.14}
+              />
+            }
+          />
+          {ruleta.audio && <Audio src={staticFile(ruleta.audio)} volume={1} />}
         </Sequence>
       )}
-      <Subtitulos words={words} />
+      {decision && (
+        <Sequence from={inicioDecision} durationInFrames={decisionFrames}>
+          <Decision
+            decision={decision}
+            frames={decisionFrames}
+            fondoShot={ultimoPlano}
+            fondoFrames={visualFrames[planos.length - 1]}
+          />
+          {decisionVozAudio && <Audio src={staticFile(decisionVozAudio)} volume={1} />}
+        </Sequence>
+      )}
+      {intro && (
+        <Sequence from={0} durationInFrames={introFrames}>
+          <Intro intro={intro} frames={introFrames} />
+          {intro.audio && <Audio src={staticFile(intro.audio)} volume={1} />}
+        </Sequence>
+      )}
+      <Subtitulos words={words} oculto={ocultarSubs} />
       <EtiquetaSerie episodio={guion.episodio ?? 0} />
       {musicFile && <Audio src={staticFile(musicFile)} loop volume={musicVolume} />}
     </AbsoluteFill>

@@ -21,9 +21,11 @@ miniaturas A/B de la decisión desde el propio 3D (ver abajo), renderiza la comp
 (1080x1920, 30 fps), pasa `scripts/verificar_render.py` y crea `previews/<nombre>_preview.mp4`
 (540x960, <5 MB) y `previews/<nombre>_sheet.jpg` (1 fotograma cada 0,5 s, ≤2 MB).
 
-Orden del vídeo: **resumen inicial** (si hay `resultado_anterior`) → **ruleta** (si hay `ruleta`) →
-**planos** → **pantalla A/B** (si hay `decision`). La etiqueta de serie (`MODO CARRERA · EP. N`) está
-siempre visible en la esquina superior izquierda.
+Orden del vídeo: **resumen inicial** (si hay `resultado_anterior`) → **planos 1..N** → **ruleta** (si hay
+`ruleta`, justo después del plano `ruleta.despues_de_plano`, p. ej. tras el disparo) → **planos N+1..** →
+**pantalla A/B** (si hay `decision`). La etiqueta de serie (`MODO CARRERA · EP. N`) está siempre visible
+en la esquina superior izquierda. Los subtítulos se ocultan solos mientras hay otro texto en pantalla
+(resumen inicial, ruleta y pantalla A/B), así que nunca se solapan.
 
 El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver «Estado de la carrera»).
 
@@ -40,8 +42,8 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `voz` | ruta | sí | Por defecto `"config/voz.json"` (única voz disponible) |
 | `gancho` | objeto | sí | `que_se_ve` y `que_se_dice`: lo que se ve y se oye en los 2 primeros segundos |
 | `musica` | texto | sí | Solo `"musica_tension"` (`public/audio/musica_tension.wav`, 8 s en bucle exacto, con percusión suave + bajo + pad y ducking bajo la voz; suena durante todo el vídeo) |
-| `resultado_anterior` | texto o `null` | no | Resumen inicial: si existe, el vídeo empieza con ese texto grande en pantalla durante 1-1,5 s, locutado por el narrador. La voz debe caber en 1,5 s (texto muy corto, p. ej. `"Ganó la A."`); si no cabe, el motor da error |
-| `ruleta` | objeto o `null` | no | Ruleta animada determinista que se muestra al principio (después del resumen inicial). Ver «Ruleta» |
+| `resultado_anterior` | texto o `null` | no | Resumen inicial: si existe, el vídeo empieza con ese texto grande **sobre el primer plano, que ya está en movimiento**, durante 1-1,5 s como máximo, locutado por el narrador. Formato obligatorio `"Ganó la A: <texto de la opción ganadora>"` (p. ej. `"Ganó la A: aceptas la prueba"`); la validación falla si falta la opción. El plano 1 no puede ser viñeta. La voz se genera más rápida y se comprime para caber en 1,46 s; si no cabe, error |
+| `ruleta` | objeto o `null` | no | Ruleta animada determinista que se inserta tras el plano que decide (`despues_de_plano`). Ver «Ruleta» |
 | `planos` | lista | sí | Uno o más planos (ver abajo) |
 | `decision` | objeto o `null` | no | Pantalla A/B final de 3-4 s con dos tarjetas apiladas y miniaturas 3D. Ver «Pantalla A/B y estado de la carrera» |
 
@@ -77,16 +79,23 @@ animación (los clips de sentado exigen que el sitio tenga `asiento`).
 
 ### Ruleta
 
-Para decisiones con probabilidad (p. ej. «70 % de marcar»). Se muestra al principio, justo después
-del resumen inicial, antes de los planos.
+Para decisiones con probabilidad (p. ej. «70 % de marcar»). Se coloca **después de la acción que decide**
+y **el plano siguiente muestra el resultado**: el guion ordena acción (chute) → ruleta → consecuencia
+(gol o fallo). `despues_de_plano` debe estar entre 1 y (número de planos - 1); la narración de esos planos
+no puede hablar de otra cosa mientras gira la ruleta.
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
+| `despues_de_plano` | entero | sí | Nº del plano (1..N) tras el cual se inserta la ruleta (p. ej. `1` = tras el disparo) |
 | `titulo` | texto | no | Pregunta sobre la ruleta (p. ej. `"¿Marca tu disparo?"`) |
 | `opciones` | lista de 2-4 | sí | `[{ "texto": "Gol", "probabilidad": 70 }, { "texto": "Fallo", "probabilidad": 30 }]`; las probabilidades suman 100 |
 | `resultado` | texto | sí | Texto exacto de la opción ganadora. **Lo marca el guion, no el azar en el render**: el motor calcula el giro para que la aguja se pare en esa opción |
 | `duracion` | número (s) | no | 2-4 s (por defecto 3,0): ~70 % del tiempo gira con desaceleración y el resto muestra el resultado |
 | `narrador` | texto | no | Locución opcional durante la ruleta (debe caber en `duracion`) |
+
+La ruleta se dibuja **sobre el plano congelado y desenfocado** (nada de fondo liso): sectores con
+etiquetas siempre legibles y derechas, centro fijo «RULETA» y aguja arriba; suena un «tic» que se va
+espaciando con la desaceleración, un golpe al parar y el resultado sale grande con destello blanco.
 
 ### Pantalla A/B (decisión final)
 
@@ -94,16 +103,19 @@ del resumen inicial, antes de los planos.
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `A`, `B` | texto | sí | Textos cortos de las dos opciones (se muestran en las tarjetas; idea: ≤ 25 caracteres) |
+| `pregunta` | texto | sí | Pregunta que locuta el narrador en la pantalla final (p. ej. `"¿Qué haces con los ojeadores?"`); la voz debe caber en `duracion + 0,05 s` |
+| `A`, `B` | texto | sí | Textos cortos de las dos opciones (se muestran en las tarjetas; idea: ≤ 25 caracteres). **Coherencia obligatoria**: A y B salen de lo que acaba de pasar en el episodio (p. ej. tras ver a los ojeadores: A «Hablas con los ojeadores» / B «Te vas sin mirarles») |
 | `duracion` | número (s) | no | 3-4 s (por defecto 3,5) |
 | `miniatura_A`, `miniatura_B` | objeto | no | `{ "de_plano": N, "en": s }`: fotograma 3D del plano N del propio guion que se usa como miniatura. Por defecto: A = primer plano 3D al 50 %, B = último plano 3D al 50 % |
 | `riesgo` | objeto | no | `{ "A": 2, "B": 1 }`: nivel de riesgo de cada opción para la regla de empate (`scripts/registrar_voto.py`) |
 | `efectos` | objeto | no | `{ "A": { "confianza": 6, ... }, "B": { ... } }`: cambios de atributos al ganar esa opción (se aplican en `estado.json` al registrar la votación) |
 
-La pantalla final tiene fondo oscuro animado, título «¿QUÉ ELIGES?», dos tarjetas apiladas (A con
-letra en círculo verde, B en círculo rojo) cada una con su miniatura 3D generada por el motor
-(`public/motor/miniatura_<salida>_A.png` y `_B.png`), su texto corto, animación de entrada y el
-texto «Comenta A o B» con «Vota en comentarios · 24 h». No hay voz del narrador en esta pantalla.
+La pantalla final usa como fondo el **último plano congelado y desenfocado** con un zoom lento, rótulo
+«Decisión final» y la `pregunta` en grande (la locuta el narrador); debajo, dos tarjetas apiladas (A con
+letra en círculo verde, B en círculo rojo) con su miniatura 3D generada por el motor
+(`public/motor/miniatura_<salida>_A.png` y `_B.png`), su texto corto, animación continua y suave
+mientras están en pantalla (flotación, balanceo, respiración y brillo, además de la entrada con muelle)
+y el texto «Comenta A o B» con «Vota en comentarios · 24 h». No hay subtítulos en esta pantalla.
 
 ## Encuadres con nombre (`assets/escenarios/encuadres.json`)
 
@@ -156,9 +168,10 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 
 ## Notas de montaje
 
-- Subtítulos arriba sobre una franja redonda oscura semitransparente y texto con borde oscuro, legibles sobre cualquier fondo; palabra activa en blanco y el resto de la frase en gris/tenue. La **palabra clave** de cada frase se muestra más grande, en serif cursiva dorada (`public/fonts/InstrumentSerif-Italic.ttf`, licencia OFL) y con una pequeña animación de entrada (escala y giro) al aparecer la frase; se elige con `palabra_clave`/`palabras_clave` o automáticamente (la palabra más larga que no sea vacía; a igual longitud, la última).
-- **Resumen inicial**: fondo degradado con luces suaves en movimiento, rótulo «RESULTADO ANTERIOR», texto grande en mayúsculas y barra de progreso; dura lo que marque la voz (entre 1,0 y 1,5 s).
-- **Ruleta**: rueda SVG con sectores de colores, porcentajes, aguja arriba y resultado en pastilla bajo la rueda; el giro (5 vueltas con desaceleración y pequeña oscilación) termina siempre en la opción de `ruleta.resultado`.
+- Subtítulos arriba sobre una franja redonda oscura semitransparente y texto con borde oscuro, legibles sobre cualquier fondo; palabra activa en blanco y el resto de la frase en gris/tenue. La **palabra clave** de cada frase se muestra más grande, en serif cursiva dorada (`public/fonts/InstrumentSerif-Italic.ttf`, licencia OFL) y con una pequeña animación de entrada (escala y giro) al aparecer la frase, sin desalinear la línea (cajas de palabra con altura de línea fija y centradas). Se elige con `palabra_clave`/`palabras_clave` o automáticamente: primero la palabra con más carga (pronombres enfáticos: `ti`, `tú`, `mí`, `sí`, `yo`, `él`, `ella`, `contigo`, `nosotros`, `vosotros`); si no hay, la más larga que no sea palabra vacía (a igual longitud, la última). En «Vienen a verte a ti» sale `ti`.
+- **Resumen inicial**: texto grande en mayúsculas con rótulo «RESULTADO ANTERIOR», barra de progreso y una franja degradada sobre **el primer plano, que ya se mueve** (nada de fondo vacío); dura como máximo 1,5 s. Los subtítulos se ocultan durante él.
+- **Ruleta**: rueda SVG con sectores de colores y porcentajes, sobre el plano congelado y desenfocado; etiquetas siempre derechas, centro «RULETA» y aguja fijos, «tic» que se espacia al frenar, golpe al parar, destello blanco y resultado grande; el giro termina siempre en `ruleta.resultado`. Sin subtítulos durante ella.
+- **Miradas (`mira_a`)**: el personaje gira cuerpo (65 % del ángulo hacia el punto) y cabeza/cuello (35 %, con tope ±0,85 rad) para que se note que mira al campo o a la tele aunque la cámara le vea de frente.
 - **Etiqueta de serie**: pastilla discreta `MODO CARRERA · EP. N` en la esquina superior izquierda, visible en todo el vídeo.
 - La música suena de principio a fin del vídeo (duración total, bucle continuo): baja a 0.16 mientras habla el narrador y sube a 0.38 con rampa de 0.25 s al terminar.
 - Los efectos (`aplauso`, `ambiente_tele`, etc.) se reproducen hasta 3 s desde su inicio dentro del plano.
@@ -185,4 +198,4 @@ python3 scripts/registrar_voto.py guiones/prueba_formato.json --votos-a 120 --vo
 - Aplica los `efectos` de la opción ganadora a los atributos (limitados a 0-100), añade la entrada al
   `historial` y avanza `episodio_actual`.
 - Opciones: `--episodio N`, `--empate A|B`, `--estado RUTA`, `--fecha AAAA-MM-DD`, `--sin-guardar`.
-- Imprime el resultado y sugiere el `resultado_anterior` para el siguiente guion (`"Ganó la A."`).
+- Imprime el resultado y sugiere el `resultado_anterior` para el siguiente guion (`"Ganó la A: <texto de la opción>"`).

@@ -46,6 +46,7 @@
     }
   ],
   "decision": {
+    "pregunta": "¿Qué haces?",
     "A": "Texto corto de la opción A",
     "B": "Texto corto de la opción B",
     "duracion": 3.5,

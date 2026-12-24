@@ -199,6 +199,26 @@ export class MixamoActor {
     }
     this.shadow.x = v.x; this.shadow.z = v.z;
   }
+
+  /** Gira cuello y cabeza respecto al cuerpo (tras apply) alrededor del eje vertical de la escena.
+   *  Se usa para que la mirada (`mira_a`) se note: el cuerpo gira una parte y la cabeza el resto. */
+  girarCabeza(yaw: number) {
+    if (!yaw) return;
+    this.container.updateMatrixWorld(true);
+    const up = new THREE.Vector3(0, 1, 0);
+    const rotar = (nombre: string, angulo: number) => {
+      const bone = this.bones.get(nombre);
+      if (!bone || !bone.parent) return;
+      bone.parent.updateMatrixWorld(true);
+      const qp = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+      const qw = new THREE.Quaternion().setFromAxisAngle(up, angulo);
+      const ql = qp.clone().invert().multiply(qw).multiply(qp);
+      bone.quaternion.premultiply(ql);
+      bone.updateMatrixWorld(true);
+    };
+    rotar("Neck", yaw * 0.4);
+    rotar("Head", yaw * 0.6);
+  }
 }
 
 type BibEntryExt = { espejoDe?: string };

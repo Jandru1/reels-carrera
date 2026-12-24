@@ -135,7 +135,7 @@ def main():
             print(f"  {k}: {c['antes']} -> {c['despues']} ({c['cambio']:+d})")
     else:
         print("  sin cambios de atributos")
-    print(f"  resultado_anterior sugerido: \"Ganó la {ganadora}.\"")
+    print(f"  resultado_anterior sugerido: \"Ganó la {ganadora}: {texto_opcion(decision, ganadora)}\"")
     print(f"  estado: {os.path.relpath(args.estado, ROOT)} (episodio_actual {estado['episodio_actual']})")
     return 0
 

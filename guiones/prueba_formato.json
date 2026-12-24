@@ -2,14 +2,14 @@
   "formato": "reel-carrera-guion/1",
   "titulo": "Dos ojeadores en la grada",
   "episodio": 0,
-  "duracion_objetivo": 22.1,
+  "duracion_objetivo": 21.8,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Dos ojeadores sentados en la grada de piedra al atardecer, mirando al campo mientras la cámara se acerca a ellos.",
     "que_se_dice": "Hoy hay dos ojeadores en la grada."
   },
   "musica": "musica_tension",
-  "resultado_anterior": "Ganó la A.",
+  "resultado_anterior": "Ganó la A: aceptas la prueba",
   "planos": [
     {
       "duracion": 2.9,
@@ -186,7 +186,7 @@
       "vineta": null
     },
     {
-      "duracion": 1.3,
+      "duracion": 0.9,
       "escenario": {
         "nombre": "CasaFamiliar",
         "hora": "atardecer",
@@ -231,8 +231,9 @@
     }
   ],
   "decision": {
-    "A": "Fichas por el Madrid",
-    "B": "Te quedas en tu pueblo",
+    "pregunta": "¿Qué haces con los ojeadores?",
+    "A": "Hablas con los ojeadores",
+    "B": "Te vas sin mirarles",
     "duracion": 3.5,
     "riesgo": {
       "A": 2,
@@ -242,7 +243,6 @@
       "A": {
         "confianza": 6,
         "nivel": 3,
-        "fama": 5,
         "relacion_hermano": -2
       },
       "B": {
@@ -251,11 +251,11 @@
       }
     },
     "miniatura_A": {
-      "de_plano": 4,
-      "en": 0.9
+      "de_plano": 1,
+      "en": 1.6
     },
     "miniatura_B": {
-      "de_plano": 6,
+      "de_plano": 3,
       "en": 1.0
     }
   }

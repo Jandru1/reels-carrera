@@ -1,15 +1,15 @@
 {
   "formato": "reel-carrera-guion/1",
-  "titulo": "Prueba de ruleta y resumen",
+  "titulo": "Prueba de ruleta en su sitio",
   "episodio": 1,
-  "duracion_objetivo": 9.1,
+  "duracion_objetivo": 9.9,
   "voz": "config/voz.json",
   "gancho": {
-    "que_se_ve": "Ruleta que gira y se para en Gol; después, el plano de los ojeadores con acercamiento.",
-    "que_se_dice": "Vienen a verte a ti."
+    "que_se_ve": "Chutas a portería y el disparo sale; encima aparece el resultado anterior.",
+    "que_se_dice": "Ganó la A: hablas con ellos. Ese disparo lo cambia todo."
   },
   "musica": "musica_tension",
-  "resultado_anterior": "Ganó la A.",
+  "resultado_anterior": "Ganó la A: hablas con ellos.",
   "ruleta": {
     "titulo": "¿Marca tu disparo?",
     "opciones": [
@@ -23,62 +23,81 @@
       }
     ],
     "resultado": "Gol",
-    "duracion": 3.0,
-    "narrador": "Vienen a verte a ti."
+    "despues_de_plano": 1,
+    "duracion": 3.2
   },
   "planos": [
     {
-      "duracion": 1.9,
+      "duracion": 2.4,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CampoPueblo.carrera_lateral",
-      "camara": "seguimiento",
+      "encuadre": "CampoPueblo.porteria",
+      "camara": "acercamiento",
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "correr_2_alta_calidad",
-          "expresion": "ambicion"
+          "animacion": "chutar_derecha",
+          "expresion": "ambicion",
+          "mira_a": "porteria"
         }
       ],
-      "balon": "pie",
-      "narrador": "Vienen a verte a ti.",
-      "sfx": [],
-      "vineta": null
+      "balon": "chute",
+      "narrador": "Ese disparo lo cambia todo.",
+      "sfx": [
+        {
+          "nombre": "chute",
+          "en": 0.467,
+          "volumen": 0.55
+        }
+      ],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.35
+      }
     },
     {
-      "duracion": 2.9,
+      "duracion": 2.8,
       "escenario": {
-        "nombre": "GradaPueblo",
+        "nombre": "CampoPueblo",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "encuadre": "CampoPueblo.porteria",
       "camara": "acercamiento",
       "camara_parametros": {
         "zoom": 1.35
       },
       "personajes": [
         {
-          "nombre": "ojeador1",
-          "animacion": "sentado_hablar_2",
-          "expresion": "concentrado",
-          "mira_a": "campo"
-        },
-        {
-          "nombre": "ojeador2",
-          "animacion": "sentado",
-          "expresion": "preocupacion",
-          "mira_a": "campo"
+          "nombre": "tu",
+          "animacion": "chutar_derecha",
+          "expresion": "celebracion",
+          "mira_a": "porteria"
         }
       ],
-      "balon": null,
-      "narrador": "Hoy hay dos ojeadores en la grada.",
-      "sfx": [],
-      "vineta": null,
-      "palabra_clave": "ojeadores"
+      "balon": "chute",
+      "narrador": "¡Gol! Los ojeadores aplauden.",
+      "sfx": [
+        {
+          "nombre": "chute",
+          "en": 0.467,
+          "volumen": 0.55
+        },
+        {
+          "nombre": "red",
+          "en": 1.32,
+          "volumen": 0.8
+        },
+        {
+          "nombre": "aplauso",
+          "en": 1.5,
+          "volumen": 0.5
+        }
+      ],
+      "vineta": null
     }
   ],
   "decision": null

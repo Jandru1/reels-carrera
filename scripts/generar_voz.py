@@ -56,8 +56,11 @@ def palabras_desde_alignment(a):
     return palabras
 
 
-def generar(texto, nombre):
+def generar(texto, nombre, speed=None):
     cfg = json.load(open(CONFIG, encoding="utf-8"))
+    voice_settings = dict(cfg.get("voice_settings", {}))
+    if speed is not None:
+        voice_settings["speed"] = speed
     api_key = leer_env("ELEVENLABS_API_KEY")
     url = (
         f"https://api.elevenlabs.io/v1/text-to-speech/{cfg['voice_id']}/with-timestamps"
@@ -66,7 +69,7 @@ def generar(texto, nombre):
     body = {
         "text": texto,
         "model_id": cfg.get("model_id", "eleven_multilingual_v2"),
-        "voice_settings": cfg.get("voice_settings", {}),
+        "voice_settings": voice_settings,
     }
     req = urllib.request.Request(
         url,
@@ -92,12 +95,21 @@ def generar(texto, nombre):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit('Uso: python3 scripts/generar_voz.py "texto" nombre_salida')
-    texto, nombre = sys.argv[1], sys.argv[2]
+    args = sys.argv[1:]
+    speed = None
+    if "--speed" in args:
+        i = args.index("--speed")
+        try:
+            speed = float(args[i + 1])
+        except (IndexError, ValueError):
+            raise SystemExit("--speed necesita un número (p. ej. 1.2)")
+        del args[i:i + 2]
+    if len(args) != 2:
+        raise SystemExit('Uso: python3 scripts/generar_voz.py "texto" nombre_salida [--speed 1.2]')
+    texto, nombre = args
     if len(texto) > 5000:
         raise SystemExit("Texto demasiado largo")
-    audio, words, palabras = generar(texto, nombre)
+    audio, words, palabras = generar(texto, nombre, speed)
     print("audio:", os.path.relpath(audio, ROOT), f"({len(texto)} caracteres)")
     print("palabras:", os.path.relpath(words, ROOT), len(palabras))
     print(" ".join(f"{w['word']}@{w['start']:.2f}-{w['end']:.2f}" for w in palabras))

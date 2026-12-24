@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -49,7 +50,8 @@ FORMATO = "reel-carrera-guion/1"
 MAX_CARACTERES_AVISO = 150
 MAX_SIN_VOZ = 1.5       # segundos máximos de plano sin narración (salvo motivo_sin_voz)
 MAX_VINETAS = 1         # como máximo una viñeta por episodio, solo en el momento clave
-INTRO_MIN, INTRO_MAX, INTRO_ESTIMADA = 1.0, 1.5, 1.4   # resumen inicial: 1-1,5 s
+INTRO_MIN, INTRO_MAX, INTRO_ESTIMADA = 1.0, 1.5, 1.4   # resumen inicial: 1-1,5 s sobre el primer plano
+INTRO_SPEED = 1.2      # el resumen inicial es corto: voz algo más rápida (y atempo si no cabe)
 RULETA_DUR_DEF, RULETA_DUR_MIN, RULETA_DUR_MAX = 3.0, 2.0, 4.0
 DECISION_DUR_DEF, DECISION_DUR_MIN, DECISION_DUR_MAX = 3.5, 3.0, 4.0
 
@@ -122,8 +124,12 @@ def validar(guion, personajes_ok, anims_ok):
         err("'episodio' debe ser un entero >= 0 (etiqueta de serie: MODO CARRERA · EP. N)")
 
     res_ant = guion.get("resultado_anterior")
-    if res_ant is not None and (not isinstance(res_ant, str) or not res_ant.strip()):
-        err("'resultado_anterior' debe ser texto no vacío o null")
+    if res_ant is not None:
+        if not isinstance(res_ant, str) or not res_ant.strip():
+            err("'resultado_anterior' debe ser texto no vacío o null")
+        elif not re.match(r"^\s*Gan[oó]\s+la\s+[AB]\s*:\s*\S", res_ant.strip(), re.I):
+            err("'resultado_anterior' debe decir qué ganó y qué significa, con el texto de la opción "
+                "(p. ej. \"Ganó la A: aceptas la prueba\")")
 
     decision = guion.get("decision")
     if decision is not None:
@@ -131,6 +137,9 @@ def validar(guion, personajes_ok, anims_ok):
                 or not decision["A"].strip() or not decision["B"].strip():
             err("'decision' debe ser null o { \"A\": \"texto\", \"B\": \"texto\" } no vacíos")
         else:
+            if not isinstance(decision.get("pregunta"), str) or not decision["pregunta"].strip():
+                err("'decision.pregunta' es obligatoria: el narrador la dice en la pantalla A/B "
+                    "(p. ej. \"¿Qué haces con los ojeadores?\")")
             if "duracion" in decision and (not es_num(decision["duracion"])
                                            or not (DECISION_DUR_MIN <= decision["duracion"] <= DECISION_DUR_MAX)):
                 err(f"'decision.duracion' debe estar entre {DECISION_DUR_MIN} y {DECISION_DUR_MAX} s (pantalla A/B)")
@@ -194,11 +203,25 @@ def validar(guion, personajes_ok, anims_ok):
                 err(f"'ruleta.duracion' debe estar entre {RULETA_DUR_MIN} y {RULETA_DUR_MAX} s")
             if "narrador" in ruleta and not isinstance(ruleta["narrador"], str):
                 err("'ruleta.narrador' debe ser texto")
+            ddp = ruleta.get("despues_de_plano")
+            if not isinstance(ddp, int) or isinstance(ddp, bool) or ddp < 1:
+                err("'ruleta.despues_de_plano' es obligatorio: número de plano tras el que se coloca la ruleta "
+                    "(después de la acción que decide; el plano siguiente muestra el resultado)")
 
     planos = guion.get("planos")
     if not isinstance(planos, list) or not planos:
         err("falta 'planos' (lista no vacía)")
         return errores, avisos
+
+    if isinstance(ruleta, dict) and isinstance(ruleta.get("despues_de_plano"), int) \
+            and not isinstance(ruleta.get("despues_de_plano"), bool):
+        ddp = ruleta["despues_de_plano"]
+        if not (1 <= ddp < len(planos)):
+            err(f"'ruleta.despues_de_plano' debe estar entre 1 y {len(planos) - 1}: la ruleta va después de la "
+                "acción que decide y el plano siguiente muestra el resultado")
+    if isinstance(res_ant, str) and res_ant.strip() and planos and isinstance(planos[0], dict) \
+            and isinstance(planos[0].get("vineta"), dict):
+        err("con 'resultado_anterior' el primer plano debe ser 3D (el resumen inicial se superpone al primer plano)")
 
     total_chars = 0
     total_dur = 0.0
@@ -446,21 +469,21 @@ def con_frases(palabras):
     return out
 
 
-def _voz(texto, ctx):
-    """Devuelve {"audio", "words"} para un texto, con caché por hash en assets/audio/motor_*.mp3."""
+def _voz(texto, ctx, speed=None):
+    """Devuelve {"audio", "words", ...} para un texto, con caché por hash en assets/audio/motor_*.mp3."""
     cfg = open(os.path.join(ROOT, "config", "voz.json"), encoding="utf-8").read()
     os.makedirs(os.path.join(ROOT, "public", "audio", "motor"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "assets", "audio"), exist_ok=True)
-    key = hashlib.sha1((texto + "|" + cfg).encode("utf-8")).hexdigest()[:12]
+    key = hashlib.sha1((texto + "|" + cfg + "|" + str(speed or "")).encode("utf-8")).hexdigest()[:12]
     nombre = f"motor_{key}"
     mp3 = os.path.join(ROOT, "assets", "audio", nombre + ".mp3")
     wjson = os.path.join(ROOT, "assets", "audio", nombre + "_words.json")
     if not (os.path.exists(mp3) and os.path.exists(wjson)):
         print(f"Voz {ctx}: generando con ElevenLabs ({len(texto)} caracteres)...")
-        r = subprocess.run(
-            [sys.executable, os.path.join(ROOT, "scripts", "generar_voz.py"), texto, nombre],
-            cwd=ROOT, capture_output=True, text=True,
-        )
+        cmd = [sys.executable, os.path.join(ROOT, "scripts", "generar_voz.py"), texto, nombre]
+        if speed:
+            cmd += ["--speed", str(speed)]
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         if r.returncode != 0:
             detalle = (r.stderr or r.stdout).strip()[-400:]
             raise SystemExit(f"ERROR: fallo al generar la voz ({ctx}): {detalle}\nNo se ha renderizado nada.")
@@ -470,23 +493,52 @@ def _voz(texto, ctx):
     shutil.copyfile(mp3, dest)
     data = json.load(open(wjson, encoding="utf-8"))
     palabras = con_frases(data.get("words", []))
-    return {"audio": f"audio/motor/{nombre}.mp3", "words": palabras}
+    return {"audio": f"audio/motor/{nombre}.mp3", "words": palabras, "mp3": mp3, "nombre": nombre}
+
+
+def _acortar_voz(v, objetivo, ctx):
+    """Si la voz supera `objetivo` s, la acelera con atempo (máx 1,5x) y reescala las marcas de palabra."""
+    words = v["words"]
+    fin = words[-1]["end"] if words else 0.0
+    if fin <= objetivo:
+        return v
+    factor = fin / max(0.2, objetivo)
+    if factor > 1.5:
+        raise SystemExit(
+            f"ERROR: la voz de {ctx} dura {fin:.2f} s y no cabe en {objetivo:.2f} s ni acelerando (máx 1,5x). "
+            "Acorta el texto. No se ha renderizado nada."
+        )
+    nombre_c = v["nombre"] + "_c"
+    mp3c = os.path.join(ROOT, "assets", "audio", nombre_c + ".mp3")
+    wc = os.path.join(ROOT, "assets", "audio", nombre_c + "_words.json")
+    if not (os.path.exists(mp3c) and os.path.exists(wc)):
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-y", "-i", v["mp3"], "-filter:a", f"atempo={factor:.4f}",
+            "-c:a", "libmp3lame", "-b:a", "128k", mp3c,
+        ], check=True)
+        words_c = [{**w, "start": round(w["start"] / factor, 4), "end": round(w["end"] / factor, 4)} for w in words]
+        json.dump({"text": "", "words": words_c}, open(wc, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    dest = os.path.join(ROOT, "public", "audio", "motor", nombre_c + ".mp3")
+    shutil.copyfile(mp3c, dest)
+    data = json.load(open(wc, encoding="utf-8"))
+    return {"audio": f"audio/motor/{nombre_c}.mp3", "words": con_frases(data["words"]), "nombre": nombre_c}
 
 
 def generar_voces(guion, slug):
-    """Genera la voz del resumen inicial, de la ruleta (si la lleva) y de cada plano."""
+    """Genera la voz del resumen inicial, de la ruleta (si la lleva), de cada plano y de la pregunta A/B."""
     intro = None
     res_ant = guion.get("resultado_anterior")
     if isinstance(res_ant, str) and res_ant.strip():
         texto = res_ant.strip()
-        v = _voz(texto, "resumen inicial")
+        v = _voz(texto, "resumen inicial", speed=INTRO_SPEED)
+        v = _acortar_voz(v, INTRO_MAX - 0.04, "resumen inicial")
         fin = v["words"][-1]["end"] if v["words"] else 0.0
         if fin > INTRO_MAX:
             raise SystemExit(
                 f"ERROR: 'resultado_anterior' dura {fin:.2f} s de voz y el resumen inicial admite como máximo "
-                f"{INTRO_MAX} s. Acorta el texto (p. ej. \"Ganó la A.\"). No se ha renderizado nada."
+                f"{INTRO_MAX} s. Acorta el texto. No se ha renderizado nada."
             )
-        dur = round(min(INTRO_MAX, max(INTRO_MIN, fin + 0.18)), 2)
+        dur = round(min(INTRO_MAX, max(INTRO_MIN, fin + 0.10)), 2)
         if dur < fin:
             dur = min(INTRO_MAX, fin + 0.02)
         intro = {"texto": texto, "duracion": dur, "audio": v["audio"], "words": v["words"]}
@@ -545,7 +597,21 @@ def generar_voces(guion, slug):
                 "'motivo_sin_voz'. Acorta el plano o justifícalo en el guion. No se ha renderizado nada."
             )
         voces.append({"audio": v["audio"], "words": palabras})
-    return {"intro": intro, "ruleta": ruleta, "planos": voces}
+
+    decision = None
+    dec = guion.get("decision")
+    if isinstance(dec, dict):
+        dur = float(dec.get("duracion", DECISION_DUR_DEF))
+        texto = dec["pregunta"].strip()
+        v = _voz(texto, "pregunta final")
+        fin = v["words"][-1]["end"] if v["words"] else 0.0
+        if fin > dur + 0.05:
+            raise SystemExit(
+                f"ERROR: la pregunta de la pantalla A/B termina en {fin:.2f} s y la pantalla dura {dur:.2f} s. "
+                "Acorta 'decision.pregunta' o alarga 'decision.duracion'. No se ha renderizado nada."
+            )
+        decision = {"audio": v["audio"], "words": v["words"], "texto": texto}
+    return {"intro": intro, "ruleta": ruleta, "planos": voces, "decision": decision}
 
 
 def crear_previews(video):
@@ -699,7 +765,8 @@ def main():
     props_dir = os.path.join(ROOT, "assets", "audio", "motor")
     os.makedirs(props_dir, exist_ok=True)
     props_path = os.path.join(props_dir, f"props_{slug}.json")
-    props = {"guion": guion, "voces": voces["planos"], "intro": voces["intro"], "ruleta": voces["ruleta"]}
+    props = {"guion": guion, "voces": voces["planos"], "intro": voces["intro"], "ruleta": voces["ruleta"],
+             "decision": voces["decision"]}
     json.dump(props, open(props_path, "w", encoding="utf-8"), ensure_ascii=False)
 
     print("Renderizando con Remotion (MotorGuion)...")
