@@ -129,6 +129,11 @@ def linea_tiempo(props):
         dn = fr(dec.get("duracion", 3.5))
         segs.append({"nombre": "decisión", "ini": cursor / FPS_VIDEO, "fin": (cursor + dn) / FPS_VIDEO, "plano": None})
         cursor += dn
+    cie = guion.get("cierre") if isinstance(guion, dict) else None
+    if isinstance(cie, dict):
+        cn = fr(cie.get("duracion", 2.5))
+        segs.append({"nombre": "cierre", "ini": cursor / FPS_VIDEO, "fin": (cursor + cn) / FPS_VIDEO, "plano": None})
+        cursor += cn
     return segs
 
 
@@ -162,8 +167,8 @@ def ventanas_rapidas(segs):
         if "intro_fin" in s:
             # el resumen inicial se funde en sus últimos 3 fotogramas (0,1 s): salto legítimo de luz
             v.append((s["intro_fin"] - 0.35, s["intro_fin"] + 0.1))
-        if s["nombre"] in ("decisión", "ruleta"):
-            # pantallas de interfaz animadas (tarjetas A/B, botón, giro de la ruleta): sus saltos son de diseño
+        if s["nombre"] in ("decisión", "ruleta", "cierre"):
+            # pantallas de interfaz animadas (tarjetas A/B, botón, giro de la ruleta, cierre): sus saltos son de diseño
             v.append((ini - 0.1, s["fin"] + 0.1))
             continue
         if not p:
@@ -458,7 +463,7 @@ def main():
         cam = (s["plano"] or {}).get("camara", "-") if s["plano"] else "-"
         enc = (s["plano"] or {}).get("encuadre", "") if s["plano"] else ""
         filas.append((s["nombre"], enc, cam, s["ini"], s["fin"], lm, sm, mv))
-        if s["nombre"] not in ("decisión", "ruleta") and not (args.lum_min <= lm <= args.lum_max):
+        if s["nombre"] not in ("decisión", "ruleta", "cierre") and not (args.lum_min <= lm <= args.lum_max):
             avisos.append(f"{s['nombre']} ({enc}): luminancia media {lm:.0f} fuera del objetivo {args.lum_min:.0f}-{args.lum_max:.0f}")
     if segs:
         total_plan = segs[-1]["fin"]

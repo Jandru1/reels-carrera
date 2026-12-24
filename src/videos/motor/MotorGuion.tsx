@@ -102,6 +102,19 @@ export type MotorDecision = {
   imagen_B?: string;
 };
 
+/** Pantalla final de cierre (episodios sin votación): texto grande y texto pequeño sobre el
+ *  último plano congelado y desenfocado, locutados por el narrador. */
+export type MotorCierre = {
+  /** texto grande en pantalla (p. ej. "Tu carrera empieza en el episodio 1") */
+  grande: string;
+  /** texto pequeño en pantalla (p. ej. "Síguenos: tú decides cada paso en los comentarios") */
+  pequeno: string;
+  /** 2-3 s (por defecto 2.5) */
+  duracion?: number;
+  /** lo que dice el narrador; si falta, lee grande y pequeño */
+  narrador?: string;
+};
+
 export type MotorRuleta = {
   titulo?: string;
   opciones: { texto: string; probabilidad: number }[];
@@ -124,6 +137,10 @@ export type MotorGuion = {
   ruleta?: MotorRuleta | null;
   planos: MotorPlano[];
   decision?: MotorDecision | null;
+  /** cierre final sin votación; excluyente con 'decision' */
+  cierre?: MotorCierre | null;
+  /** true en guiones de prueba: la etiqueta de serie muestra "MODO CARRERA · PRUEBA" */
+  prueba?: boolean;
 };
 
 export type VozPalabra = { word: string; start: number; end: number; sentence: number };
@@ -142,18 +159,22 @@ export type MotorGuionProps = {
   voces: VozPlano[];
   intro?: MotorIntro | null;
   ruleta?: MotorRuletaProp | null;
-  /** voz de la pregunta de la pantalla A/B */
+  /** voz de la pregunta de la pantalla A/B o del cierre */
   decision?: MotorDecisionVoz;
+  /** voz de la pantalla de cierre */
+  cierre?: MotorDecisionVoz;
 };
 
-/** Duración total del episodio: resumen inicial (sobre el primer plano) + planos + ruleta + pantalla A/B. */
+/** Duración total del episodio: resumen inicial (sobre el primer plano) + planos + ruleta + pantalla A/B o cierre. */
 export const duracionTotalFrames = (props: MotorGuionProps): number => {
   const introF = props.intro ? Math.max(1, Math.round(props.intro.duracion * FPS)) : 0;
   const rulF = props.ruleta ? Math.max(1, Math.round((props.ruleta.duracion ?? 3) * FPS)) : 0;
   const planF = props.guion.planos.reduce((a, p) => a + Math.max(1, Math.round(p.duracion * FPS)), 0);
   const dec = props.guion.decision;
   const decF = dec ? Math.max(1, Math.round((dec.duracion ?? 3.5) * FPS)) : 0;
-  return Math.max(1, introF + planF + rulF + decF);
+  const cie = props.guion.cierre;
+  const cieF = cie ? Math.max(1, Math.round((cie.duracion ?? 2.5) * FPS)) : 0;
+  return Math.max(1, introF + planF + rulF + decF + cieF);
 };
 
 const REPARTO: Record<string, MunecoConfig> = {
@@ -707,8 +728,8 @@ const FondoPlano: React.FC<{
   );
 };
 
-/** Etiqueta discreta de serie en la esquina superior: "MODO CARRERA · EP. N". */
-const EtiquetaSerie: React.FC<{ episodio: number }> = ({ episodio }) => (
+/** Etiqueta discreta de serie en la esquina superior: "MODO CARRERA · EP. N" o "MODO CARRERA · PRUEBA". */
+const EtiquetaSerie: React.FC<{ episodio: number; prueba?: boolean }> = ({ episodio, prueba = false }) => (
   <div
     style={{
       position: "absolute", top: 42, left: 34, zIndex: 60, display: "flex", alignItems: "center", gap: 11,
@@ -719,7 +740,7 @@ const EtiquetaSerie: React.FC<{ episodio: number }> = ({ episodio }) => (
     }}
   >
     <span style={{ width: 11, height: 11, borderRadius: 99, backgroundColor: "#ffd166", boxShadow: "0 0 12px rgba(255,209,102,0.85)" }} />
-    MODO CARRERA · EP. {episodio}
+    MODO CARRERA · {prueba ? "PRUEBA" : `EP. ${episodio}`}
   </div>
 );
 
@@ -1012,6 +1033,59 @@ const Decision: React.FC<{
   );
 };
 
+/** Pantalla de cierre (episodios sin votación): último plano congelado y desenfocado con zoom lento,
+ *  un texto grande y otro pequeño, ambos locutados por el narrador. */
+const Cierre: React.FC<{
+  cierre: MotorCierre; frames: number; fondoShot: MotorPlano; fondoFrames: number;
+  fondoOffset?: number; fondoPrev?: MotorPlano | null;
+}> = ({ cierre, frames, fondoShot, fondoFrames, fondoOffset = 0, fondoPrev = null }) => {
+  const frame = useCurrentFrame();
+  const u = frame / Math.max(1, frames - 1);
+  const head = spring({ frame: frame + 2, fps: FPS, config: { damping: 14, stiffness: 170, mass: 0.8 } });
+  const sub = spring({ frame: frame - 12, fps: FPS, config: { damping: 13, stiffness: 160, mass: 0.7 } });
+  const flota = Math.sin(frame * 0.11) * 7;
+  const pulso = 1 + 0.025 * Math.sin(frame * 0.17);
+  const fg = cierre.grande.length <= 24 ? 104 : cierre.grande.length <= 40 ? 84 : cierre.grande.length <= 60 ? 68 : 56;
+  const fp = cierre.pequeno.length <= 46 ? 42 : cierre.pequeno.length <= 70 ? 36 : 30;
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", alignItems: "center", justifyContent: "center", padding: 70 }}>
+      <AbsoluteFill style={{ transform: `scale(${1.0 + 0.06 * u})` }}>
+        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} offset={fondoOffset} prev={fondoPrev} blur={18} brillo={0.42} escala={1.12} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,10,22,0.72) 0%, rgba(14,10,22,0.50) 45%, rgba(14,10,22,0.78) 100%)" }} />
+      <div style={{
+        position: "absolute", width: 1200, height: 1200, borderRadius: "50%", zIndex: 1,
+        left: -300 + u * 900, top: -420 + Math.sin(u * Math.PI) * 160,
+        background: "radial-gradient(circle, rgba(255,209,102,0.22) 0%, rgba(255,209,102,0) 62%)",
+      }} />
+      <div style={{ zIndex: 2, textAlign: "center", maxWidth: 960 }}>
+        <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 800, letterSpacing: 7, color: "#ffd166", textTransform: "uppercase", marginBottom: 28, textShadow: "0 3px 12px rgba(0,0,0,0.9)" }}>
+          Modo Carrera
+        </div>
+        <div style={{
+          opacity: Math.min(1, 0.35 + head * 0.65),
+          transform: `translateY(${(1 - head) * 36 + flota}px) scale(${(0.9 + 0.1 * head) * pulso})`,
+          fontFamily: SANS_BLACK, fontWeight: 900, fontSize: fg, color: "#fff", textTransform: "uppercase",
+          lineHeight: 1.04, letterSpacing: 0.4, textShadow: "0 8px 26px rgba(0,0,0,0.9), 0 2px 6px rgba(0,0,0,0.9)",
+        }}>
+          {cierre.grande}
+        </div>
+        <div style={{
+          opacity: Math.min(1, sub),
+          transform: `translateY(${(1 - sub) * 26}px)`,
+          marginTop: 42, display: "inline-block",
+          fontFamily: SANS, fontWeight: 800, fontSize: fp, color: "#fff", lineHeight: 1.25, letterSpacing: 0.5,
+          padding: "22px 36px", borderRadius: 28,
+          background: "rgba(10,8,16,0.72)", border: "2px solid rgba(255,209,102,0.45)",
+          textShadow: "0 3px 12px rgba(0,0,0,0.9)",
+        }}>
+          {cierre.pequeno}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 /** Cuadro estático de un plano 3D (para generar las viñetas de cómic del propio 3D actual). */
 export const MotorGuionCuadro: React.FC<{ guion: MotorGuion; plano: number; tiempo: number }> = ({ guion, plano, tiempo }) => {
   const shot = guion.planos[plano - 1];
@@ -1026,7 +1100,7 @@ export const MotorGuionCuadro: React.FC<{ guion: MotorGuion; plano: number; tiem
   );
 };
 
-export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, ruleta, decision: decisionVoz }) => {
+export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, ruleta, decision: decisionVoz, cierre: cierreVoz }) => {
   const frameGlobal = useCurrentFrame();
   const introFrames = intro ? Math.max(1, Math.round(intro.duracion * FPS)) : 0;
   const ruletaFrames = ruleta ? Math.max(1, Math.round(ruleta.duracion * FPS)) : 0;
@@ -1034,6 +1108,8 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
   const framesPorPlano = planos.map((p) => Math.max(1, Math.round(p.duracion * FPS)));
   const decision = guion.decision ?? null;
   const decisionFrames = decision ? Math.max(1, Math.round((decision.duracion ?? 3.5) * FPS)) : 0;
+  const cierre = guion.cierre ?? null;
+  const cierreFrames = cierre ? Math.max(1, Math.round((cierre.duracion ?? 2.5) * FPS)) : 0;
   const ruletaTras = ruleta ? ruleta.despues_de_plano : -1;
 
   // Línea de tiempo: el resumen inicial (intro) se superpone a los primeros fotogramas del plano 1,
@@ -1054,6 +1130,7 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
     }
   });
   const inicioDecision = cursor;
+  const inicioCierre = cursor;
 
   // Palabras globales (tiempo absoluto en segundos) para los subtítulos
   const words = React.useMemo(() => {
@@ -1098,15 +1175,17 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
   };
 
   const musicFile = MUSICA_AUDIO[guion.musica];
-  // Sin subtítulos sobre otros textos de pantalla: resumen inicial, ruleta y pantalla A/B
+  // Sin subtítulos sobre otros textos de pantalla: resumen inicial, ruleta, pantalla A/B y cierre
   const ocultarSubs =
     (!!intro && frameGlobal < introFrames) ||
     (!!ruleta && ruletaStart >= 0 && frameGlobal >= ruletaStart && frameGlobal < ruletaStart + ruletaFrames) ||
-    (!!decision && frameGlobal >= inicioDecision);
+    (!!decision && frameGlobal >= inicioDecision) ||
+    (!!cierre && frameGlobal >= inicioCierre);
   const primerPlano = planos[0];
   const ultimoPlano = planos[planos.length - 1];
   const ruletaFondoIndice = ruleta ? ruletaTras - 1 : 0;
   const decisionVozAudio = decisionVoz?.audio ?? "";
+  const cierreVozAudio = cierreVoz?.audio ?? "";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#140c16" }}>
@@ -1173,6 +1252,19 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
           {decisionVozAudio && <Audio src={staticFile(decisionVozAudio)} volume={1} />}
         </Sequence>
       )}
+      {cierre && (
+        <Sequence from={inicioCierre} durationInFrames={cierreFrames}>
+          <Cierre
+            cierre={cierre}
+            frames={cierreFrames}
+            fondoShot={ultimoPlano}
+            fondoFrames={visualFrames[planos.length - 1]}
+            fondoOffset={planos.length === 1 ? introFrames : 0}
+            fondoPrev={planos.length > 1 ? planos[planos.length - 2] : null}
+          />
+          {cierreVozAudio && <Audio src={staticFile(cierreVozAudio)} volume={1} />}
+        </Sequence>
+      )}
       {intro && (
         <Sequence from={0} durationInFrames={introFrames}>
           <Intro intro={intro} frames={introFrames} />
@@ -1180,7 +1272,7 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
         </Sequence>
       )}
       <Subtitulos words={words} oculto={ocultarSubs} />
-      <EtiquetaSerie episodio={guion.episodio ?? 0} />
+      <EtiquetaSerie episodio={guion.episodio ?? 0} prueba={guion.prueba ?? false} />
       {musicFile && <Audio src={staticFile(musicFile)} loop volume={musicVolume} />}
     </AbsoluteFill>
   );
@@ -1206,6 +1298,8 @@ export const MOTOR_DEFAULT_PROPS: MotorGuionProps = {
       },
     ],
     decision: null,
+    cierre: null,
+    prueba: false,
   },
   voces: [],
 };

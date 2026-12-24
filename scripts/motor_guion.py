@@ -57,6 +57,22 @@ INTRO_MIN, INTRO_MAX, INTRO_ESTIMADA = 1.0, 1.5, 1.4   # resumen inicial: 1-1,5 
 INTRO_SPEED = 1.2      # el resumen inicial es corto: voz algo más rápida (y atempo si no cabe)
 RULETA_DUR_DEF, RULETA_DUR_MIN, RULETA_DUR_MAX = 3.0, 2.0, 4.0
 DECISION_DUR_DEF, DECISION_DUR_MIN, DECISION_DUR_MAX = 3.5, 3.0, 4.0
+CIERRE_DUR_DEF, CIERRE_DUR_MIN, CIERRE_DUR_MAX = 2.5, 2.0, 3.0
+
+
+def texto_cierre(cierre):
+    """Lo que dice el narrador en la pantalla de cierre: 'cierre.narrador' o, si falta, grande + pequeño."""
+    if not isinstance(cierre, dict):
+        return ""
+    if isinstance(cierre.get("narrador"), str) and cierre["narrador"].strip():
+        return cierre["narrador"].strip()
+    partes = [x.strip() for x in (cierre.get("grande"), cierre.get("pequeno"))
+              if isinstance(x, str) and x.strip()]
+    if not partes:
+        return ""
+    texto = ". ".join(p.rstrip(".") for p in partes)
+    return texto if texto.rstrip().endswith((".", "!", "?", "…")) else texto + "."
+
 
 
 def normalizar(texto):
@@ -125,6 +141,8 @@ def validar(guion, personajes_ok, anims_ok):
     episodio = guion.get("episodio", 0)
     if not isinstance(episodio, int) or isinstance(episodio, bool) or episodio < 0:
         err("'episodio' debe ser un entero >= 0 (etiqueta de serie: MODO CARRERA · EP. N)")
+    if "prueba" in guion and not isinstance(guion["prueba"], bool):
+        err("'prueba' debe ser true o false (con true la etiqueta de serie dice MODO CARRERA · PRUEBA)")
 
     res_ant = guion.get("resultado_anterior")
     if res_ant is not None:
@@ -174,6 +192,25 @@ def validar(guion, personajes_ok, anims_ok):
                     if not isinstance(m, dict) or not isinstance(m.get("de_plano"), int) or isinstance(m.get("de_plano"), bool) \
                             or not es_num(m.get("en")) or m["en"] < 0:
                         err(f"'decision.miniatura_{letra}' debe ser {{ \"de_plano\": N, \"en\": s }}")
+
+    cierre = guion.get("cierre")
+    if cierre is not None:
+        if not isinstance(cierre, dict):
+            err("'cierre' debe ser null o { \"grande\": \"texto\", \"pequeno\": \"texto\" }")
+        else:
+            if not isinstance(cierre.get("grande"), str) or not cierre["grande"].strip():
+                err("'cierre.grande' es obligatorio: texto grande de la pantalla final "
+                    "(p. ej. \"Tu carrera empieza en el episodio 1\")")
+            if not isinstance(cierre.get("pequeno"), str) or not cierre["pequeno"].strip():
+                err("'cierre.pequeno' es obligatorio: texto pequeño de la pantalla final "
+                    "(p. ej. \"Síguenos: tú decides cada paso en los comentarios\")")
+            if "duracion" in cierre and (not es_num(cierre["duracion"])
+                                         or not (CIERRE_DUR_MIN <= cierre["duracion"] <= CIERRE_DUR_MAX)):
+                err(f"'cierre.duracion' debe estar entre {CIERRE_DUR_MIN:g} y {CIERRE_DUR_MAX:g} s (pantalla de cierre)")
+            if "narrador" in cierre and (not isinstance(cierre["narrador"], str) or not cierre["narrador"].strip()):
+                err("'cierre.narrador' debe ser texto no vacío (si falta, el narrador lee grande y pequeño)")
+    if decision is not None and cierre is not None:
+        err("un guion lleva 'decision' o 'cierre', no los dos")
 
     ruleta = guion.get("ruleta")
     if ruleta is not None:
@@ -233,6 +270,8 @@ def validar(guion, personajes_ok, anims_ok):
         total_chars += len(res_ant.strip())
     if isinstance(ruleta, dict) and isinstance(ruleta.get("narrador"), str):
         total_chars += len(ruleta["narrador"].strip())
+    if isinstance(cierre, dict):
+        total_chars += len(texto_cierre(cierre))
     for n, p in enumerate(planos, 1):
         pref = f"plano {n}:"
         if not isinstance(p, dict):
@@ -520,9 +559,11 @@ def validar(guion, personajes_ok, anims_ok):
         extra_dur += ruleta["duracion"] if es_num(ruleta.get("duracion")) else RULETA_DUR_DEF
     if isinstance(decision, dict):
         extra_dur += decision["duracion"] if es_num(decision.get("duracion")) else DECISION_DUR_DEF
+    if isinstance(cierre, dict):
+        extra_dur += cierre["duracion"] if es_num(cierre.get("duracion")) else CIERRE_DUR_DEF
     objetivo = guion.get("duracion_objetivo")
     if es_num(objetivo) and abs(total_dur + extra_dur - objetivo) > 0.5:
-        avi(f"la suma de planos + intro/ruleta/decisión es {total_dur + extra_dur:.2f} s y duracion_objetivo es {objetivo:.2f} s")
+        avi(f"la suma de planos + intro/ruleta/decisión/cierre es {total_dur + extra_dur:.2f} s y duracion_objetivo es {objetivo:.2f} s")
     if total_chars > MAX_CARACTERES_AVISO:
         avi(f"narración con {total_chars} caracteres (más de {MAX_CARACTERES_AVISO}: cuida el gasto de ElevenLabs)")
     return errores, avisos
@@ -594,7 +635,8 @@ def _acortar_voz(v, objetivo, ctx):
 
 
 def generar_voces(guion, slug):
-    """Genera la voz del resumen inicial, de la ruleta (si la lleva), de cada plano y de la pregunta A/B."""
+    """Genera la voz del resumen inicial, de la ruleta (si la lleva), de cada plano, de la pregunta A/B
+    o del cierre."""
     intro = None
     res_ant = guion.get("resultado_anterior")
     if isinstance(res_ant, str) and res_ant.strip():
@@ -680,7 +722,21 @@ def generar_voces(guion, slug):
                 "Acorta 'decision.pregunta' o alarga 'decision.duracion'. No se ha renderizado nada."
             )
         decision = {"audio": v["audio"], "words": v["words"], "texto": texto}
-    return {"intro": intro, "ruleta": ruleta, "planos": voces, "decision": decision}
+
+    cierre = None
+    cie = guion.get("cierre")
+    if isinstance(cie, dict):
+        dur = float(cie.get("duracion", CIERRE_DUR_DEF))
+        texto = texto_cierre(cie)
+        v = _voz(texto, "cierre")
+        fin = v["words"][-1]["end"] if v["words"] else 0.0
+        if fin > dur + 0.05:
+            raise SystemExit(
+                f"ERROR: la narración del cierre termina en {fin:.2f} s y la pantalla dura {dur:.2f} s. "
+                "Acorta 'cierre.narrador' o alarga 'cierre.duracion'. No se ha renderizado nada."
+            )
+        cierre = {"audio": v["audio"], "words": v["words"], "texto": texto}
+    return {"intro": intro, "ruleta": ruleta, "planos": voces, "decision": decision, "cierre": cierre}
 
 
 def crear_previews(video):
@@ -835,7 +891,7 @@ def main():
     os.makedirs(props_dir, exist_ok=True)
     props_path = os.path.join(props_dir, f"props_{slug}.json")
     props = {"guion": guion, "voces": voces["planos"], "intro": voces["intro"], "ruleta": voces["ruleta"],
-             "decision": voces["decision"]}
+             "decision": voces["decision"], "cierre": voces["cierre"]}
     json.dump(props, open(props_path, "w", encoding="utf-8"), ensure_ascii=False)
 
     print("Renderizando con Remotion (MotorGuion)...")

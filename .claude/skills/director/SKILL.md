@@ -1,6 +1,6 @@
 ---
 name: director
-description: Revisa el último vídeo, junta las opiniones del usuario con lo que detectas tú, propone una lista de cambios completa y, tras el "adelante" del usuario, la ejecuta. Úsala SIEMPRE que el usuario opine sobre un vídeo, pida cambios, correcciones o algo nuevo en el proyecto.
+description: Revisa el último vídeo, junta las opiniones del usuario con lo que detectas tú, propone una lista de cambios completa y, tras el "adelante" del usuario, la ejecuta. Úsala SIEMPRE que el usuario opine sobre un vídeo, pida cambios, correcciones o algo nuevo en el proyecto. También crea episodios nuevos y registra votos.
 Director: revisar, proponer y ejecutar cambios
 ---
 
@@ -107,22 +107,70 @@ Prohibido
 * Push forzado, borrar historial o borrar archivos que no hayas creado tú.
 * Decir que algo funciona sin haberlo visto en la hoja renderizada.
 
+Modo episodio nuevo (cuando el usuario cuenta una idea para un episodio)
+Sigue estos pasos EN ORDEN. No generes voz ni renderices nada hasta el paso 6.
+
+1. Lee BIBLIA.md, estado.json (episodio, atributos e historial), guiones/FORMATO.md y los recursos disponibles: escenarios y encuadres (assets/escenarios/encuadres.json), reparto (assets/reparto) y animaciones (assets/mixamo/biblioteca.json).
+2. Usa las skills sw-story-structure, sw-character-conflict, sw-scene-craft y viral-short-form para convertir la idea en un guion de 40-45 s: gancho con tensión en los 2 primeros segundos, un conflicto claro, un giro, la ruleta si hay una acción con resultado incierto y la decisión A/B final, que sale de lo que acaba de pasar. Si no es el primer episodio, empieza con "Ganó la A/B: <opción>" según estado.json. Narración en segunda persona y sin nombres, según la biblia. Respeta las ideas del usuario: mejóralas, no las sustituyas.
+Excepción, EPISODIO 0: sin ruleta ni decisión A/B ni resultado anterior; termina con "cierre" (ver BIBLIA.md). Aun así, necesita gancho con tensión en los 2 primeros segundos.
+3. Puntúa el guion del 1 al 10 en: gancho, claridad, tensión, coherencia con la biblia y fuerza del final (decisión A/B o cierre). Si alguna nota es menor de 8, reescríbelo (como mucho 2 veces).
+4. Comprueba que cada plano usa solo escenarios, encuadres, personajes y animaciones que existen. Si la idea necesita algo que no existe, apúntalo como "Falta" y propón una alternativa con lo que ya existe.
+5. Enséñale al usuario, en lenguaje sencillo y SIN el JSON: título y resumen en 2 frases; tabla de planos (número, segundos, qué se ve y qué dice el narrador); ruleta y opciones A/B, o el texto de cierre; notas de la puntuación; "Lo que he cambiado de tu idea y por qué"; "2-3 sugerencias opcionales"; "Falta" y la alternativa; y los caracteres de narración (coste de ElevenLabs). Termina con: "¿Cambias algo? Responde 'adelante' para hacer el vídeo."
+6. Solo tras el "adelante": escribe el guion en guiones/, genera la voz, renderiza con el motor y sigue el paso 5a.
+
+Modo registrar votos (cuando el usuario da el resultado de una votación)
+
+1. Pide, si faltan, el número del episodio y los votos de A y de B.
+2. Ejecuta scripts/registrar_voto.py, que aplica los efectos y la regla de empate.
+3. Dile en 2 líneas qué opción ganó y cómo cambian los atributos. Commit y push.
+4. MANUAL: crea MANUAL.md con EXACTAMENTE este contenido:
+
+Manual de uso diario
+Todo se hace hablando con Claude en la carpeta reels-carrera. Empieza siempre la frase con "Usa la skill director".
+Hacer un episodio
+
+1. Modelo: deepseek-v4.1-flash-1214.
+2. Di: "Usa la skill director, modo episodio nuevo, episodio N: <tu idea en un par de frases>".
+3. Lee su propuesta de guion. Si quieres cambios, díselo. Si te gusta, responde "adelante".
+4. Mira el vídeo (en GitHub, carpeta previews, desde el móvil).
+
+Corregir un vídeo
+
+1. Di: "Usa la skill director: <lo que no te gusta, una cosa por línea>".
+2. Revisa su lista y responde "adelante".
+3. Cuando te guste, di: "Apruebo el episodio N".
+
+Después de publicar (a las 24 h)
+
+1. Di: "Usa la skill director, registra votos del episodio N: A <votos>, B <votos>".
+
+Si algo falla
+
+* Se corta por falta de saldo: recarga en openrouter.ai/settings/credits y di "Se cortó: revisa qué está hecho y continúa".
+* Hizo cambios sin enseñarte la lista: di "Sigue la skill director: primero la lista y espera mi adelante".
+* No ves el vídeo nuevo: di "Comprueba que todo está subido a GitHub".
+
+Normas de oro
+
+* Nunca digas "apruebo" sin haber visto el vídeo.
+* Si dudas, pide "solo prompt" y consúltalo antes.
+
 Lecciones aprendidas (léelas siempre y amplíalas)
 Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 
-* Miradas: orienta el cuerpo entero; no gires la cabeza por separado (las cabezas "dan vueltas").
-* Ojeadores en la grada: sentados de frente sobre el escalón, como en la fase 4 (commit 685171b).
+* Miradas: ver guiones/FORMATO.md («Miradas (`mira_a`)»).
+* Ojeadores en la grada: ver guiones/FORMATO.md (tabla de encuadres).
 * El abrigo azul largo del ojeador 2 no es un error: es su ropa.
 * Caras: nunca contornos gruesos en los ojos ni líneas marrones en los labios, tampoco con la boca abierta.
-* Viñetas de cómic: como mucho 1 por episodio y solo en el momento clave.
-* Palabra clave de los subtítulos: solo si la marca el guion, como mucho 3 por episodio.
-* Ruleta: va después de la acción que decide; se corta en el contacto y luego se ve el resultado, sin repetir la acción.
-* El resumen inicial dice qué ganó: "Ganó la A: <opción>", sobre una escena ya en movimiento.
-* Planos finales: el protagonista de frente a cámara, salvo que el guion pida otra cosa.
-* Si el narrador dice algo ("los ojeadores aplauden"), el plano lo muestra.
-* Detalle al pedir diseños: cuanto más detallado, mejor sale.
-* Personajes sentados (sofá, banco): mueble y personaje miran en la misma dirección, la pelvis sobre el cojín (asiento ≈0,38-0,42 m) y los pies en el suelo; comprobarlo en un plano medio. Si el sofá es muy hondo (KayKit couch_pillows), sentarlos en el borde delantero del cojín (la pelvis a ≈0,32 m del centro) y reencuadrar la cámara: si no, las piernas quedan metidas dentro del cojín.
-* La ruleta no se para siempre en el centro de la opción ganadora: la aguja cae en un punto aleatorio (pero estable) dentro de ella, con margen respecto a los bordes.
+* Viñetas de cómic: ver guiones/FORMATO.md («Valores válidos»).
+* Palabra clave de los subtítulos: ver guiones/FORMATO.md («Notas de montaje»).
+* Ruleta: ver guiones/FORMATO.md («Ruleta»).
+* El resumen inicial: ver guiones/FORMATO.md («Datos generales»).
+* Planos finales: ver guiones/FORMATO.md («Notas de montaje»).
+* Si el narrador dice algo ("los ojeadores aplauden"), el plano lo muestra: ver guiones/FORMATO.md («Reglas de guion»).
+* Detalle al pedir diseños: ver CLAUDE.md (regla 13).
+* Personajes sentados (sofá, banco): ver guiones/FORMATO.md (tabla de encuadres y nota de `asiento`).
+* Parada de la ruleta: ver guiones/FORMATO.md («Notas de montaje»).
 * Sonido de la ruleta: tics y golpe de parada a volumen bajo (0,21 y 0,45); a 0,42 y 0,9 tapan la música.
 * Cámara `latigo`: solo si el guion pide un giro. Para presentar a un personaje justo después de un corte, empezar con `fijo` y enseñarlo desde el primer fotograma.
 * Sonidos: efectos reales de bibliotecas CC0 (BigSoundBank), no generados por código; créditos en `assets/audio/CREDITOS.md`.

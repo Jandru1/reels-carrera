@@ -2,6 +2,7 @@
   "formato": "reel-carrera-guion/1",
   "titulo": "Dos ojeadores en la grada",
   "episodio": 0,
+  "prueba": true,
   "duracion_objetivo": 21.8,
   "voz": "config/voz.json",
   "gancho": {

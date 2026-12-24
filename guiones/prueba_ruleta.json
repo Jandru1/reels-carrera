@@ -2,6 +2,7 @@
   "formato": "reel-carrera-guion/1",
   "titulo": "Prueba de ruleta en su sitio",
   "episodio": 1,
+  "prueba": true,
   "duracion_objetivo": 10.9,
   "voz": "config/voz.json",
   "gancho": {

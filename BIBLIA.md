@@ -8,6 +8,11 @@ Fuente de verdad del proyecto. Todo episodio debe respetar este documento.
 "Tú decides tu carrera." Tienes 16 años y vives a la sombra de tu hermano, la nueva estrella del fútbol.
 Cada Reel, una decisión. Los comentarios deciden tu destino.
 
+Excepción, episodio 0: el episodio 0 es una presentación sin votación: presenta al protagonista, su
+entorno, su familia y a su hermano, explica que desde el episodio 1 el público decide en los comentarios
+y termina con un cierre. Se prepara ahora y se publica el día del lanzamiento, junto al episodio 1, y se
+fija en el perfil.
+
 ## 2. Narración y punto de vista
 
 - Siempre en SEGUNDA PERSONA: el protagonista es "tú". NUNCA tiene nombre.

@@ -2,6 +2,7 @@
   "formato": "reel-carrera-guion/1",
   "titulo": "Título del episodio",
   "episodio": 0,
+  "prueba": false,
   "duracion_objetivo": 6.5,
   "voz": "config/voz.json",
   "gancho": {
@@ -68,5 +69,6 @@
       "de_plano": 1,
       "en": 2.0
     }
-  }
+  },
+  "cierre": null
 }

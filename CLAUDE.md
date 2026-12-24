@@ -8,6 +8,11 @@ termina con una decisión A/B que vota el público ("Comenta A o B"). El protago
 (siempre "tú"); el hermano tampoco (siempre "tu hermano"). Clubes y jugadores ficticios, salvo el Real
 Madrid del hermano.
 
+Excepción, episodio 0: el episodio 0 es una presentación sin votación: presenta al protagonista, su
+entorno, su familia y a su hermano, explica que desde el episodio 1 el público decide en los comentarios
+y termina con un cierre. Se prepara ahora y se publica el día del lanzamiento, junto al episodio 1, y se
+fija en el perfil.
+
 Estilo: muñecos 3D sencillos tipo juguete hechos por código (muñeco V4 en `src/videos/variantes/`) dentro
 de escenarios 3D (three.js + Remotion), con viñetas de cómic estáticas en momentos clave. Animaciones:
 Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para lo simple.
@@ -32,6 +37,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - `out/` — renders finales e imágenes de aprobación.
 - `previews/` — vídeos ligeros (540x960, <5 MB) y hojas JPG (1 frame/0.5 s, ≤2 MB).
 - `guiones/` — guiones de episodios.
+- `MANUAL.md` — manual de uso diario del usuario (lo mantiene la skill director).
 - `referencias/` — vídeo de referencia.
 
 ## Reglas de trabajo (obligatorias)
@@ -54,6 +60,8 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 12. Un error nunca genera vídeo: si un FBX o asset no carga, el render se aborta con error claro (nada de texto de error sobre fondo negro).
 13. Al pedir o crear cualquier diseño (personajes, escenarios, planos, viñetas), describe con mucho detalle cada elemento: proporciones, colores, ropa, expresión, iluminación, encuadre y posición de cada personaje. Cuanto más detalle, mejor resultado.
 14. Para opiniones, revisiones o cambios del usuario, usa SIEMPRE la skill director.
+15. Cada norma vive en un solo sitio: las del guion y el vídeo en `guiones/FORMATO.md`, las de cómo trabajar en la skill director y las generales aquí. En los demás sitios, solo una referencia. Antes de añadir una norma, busca si ya existe o si contradice otra; si choca, avisa al usuario.
+16. `MANUAL.md` es el manual del usuario: actualízalo, corto y sencillo, cada vez que cambie la forma de trabajar.
 
 ## Repositorio
 
@@ -86,14 +94,13 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 5 con las mejoras de ideas_thuann (sonido CC0, muebles CC0, luz de personaje, lenguaje de cámara, verificación ampliada) y correcciones de la revisión del 24-12-2026, **pendiente de revisión del usuario; NO aprobada**. Después: fase 6 (Telegram).
-- Cambios (24-12-2026): padres de `CasaFamiliar.sofa_mirando_tele` sentados en el borde delantero del cojín (piernas colgando por delante, pies al suelo; `SOFA.asientos` en z 0,45) con encuadre reencuadrado; ruleta con volumen a la mitad (tic 0,21, parada 0,45) y parada en un punto aleatorio estable dentro del sector ganador (margen 12 %); `prueba_ruleta` plano 4 con cámara `fijo` (corte directo a los ojeadores, sin barrido por la grada vacía); lecciones nuevas en la skill director y en `guiones/FORMATO.md`.
-- Antes (misma fase): muebles CC0 KayKit (casa) y Kenney (vestuario) con `src/videos/escenarios/muebles.tsx`; luz de personaje (`LuzPersonaje`); 6 cámaras nuevas (`descenso_esquina`, `paneo`, `zoom_vertiginoso`, `latigo`, `sobre_hombra`, `zoom_seco`; `fijo` con deriva); 7 efectos reales CC0 → `assets/audio/CREDITOS.md`; `verificar_render.py` ampliado. Detalle en `HISTORIAL_TECNICO.md`.
-- Prueba: `guiones/prueba_formato.json` (EP. 0, 8 planos, 21,8 s) → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` (EP. 1, ruleta, 11,0 s) → `out/prueba_ruleta.mp4`; previews en `previews/`, `verificar_render.py` OK (aviso de luminancia en `prueba_ruleta` plano 1 y en `ojeadores_primer_plano` de `prueba_formato`), hojas en `out/verificacion/`.
+- **Fase**: 5 con las mejoras de ideas_thuann y correcciones del 24-12-2026, **pendiente de revisión del usuario; NO aprobada**. Hecho (24-12-2026): campo `cierre` en el motor (pantalla final sin votación, excluyente con `decision`), etiqueta `PRUEBA` en guiones de prueba (`prueba: true`), excepción del episodio 0 en CLAUDE.md y BIBLIA.md, regla de una sola fuente, modos "episodio nuevo" y "registrar votos" en la skill director y `MANUAL.md`. **Siguiente: episodio 0 con el modo episodio nuevo**; después, fase 6 (Telegram).
+- Cambios (24-12-2026): padres de `CasaFamiliar.sofa_mirando_tele` sentados en el borde delantero del cojín con encuadre reencuadrado; ruleta con volumen a la mitad (tic 0,21, parada 0,45) y parada en un punto aleatorio estable dentro del sector ganador (margen 12 %); `prueba_ruleta` plano 4 con cámara `fijo`; lecciones nuevas en la skill director y en `guiones/FORMATO.md`.
+- Prueba: `guiones/prueba_formato.json` (etiqueta PRUEBA, 8 planos, 21,8 s) → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` (etiqueta PRUEBA, ruleta, 11,0 s) → `out/prueba_ruleta.mp4`; previews en `previews/`, `verificar_render.py` OK (aviso de luminancia en `prueba_ruleta` plano 1 y en `ojeadores_primer_plano` de `prueba_formato`), hojas en `out/verificacion/`.
 - Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
-- **Aprobado**: fase 5 (antes de estas correcciones), fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`; ojeadores y escena de la tele (última revisión).
+- **Aprobado**: fase 5 (antes de las correcciones), fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`; ojeadores y escena de la tele.
 - Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
-- **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
+- **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST; subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto
 

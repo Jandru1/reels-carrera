@@ -23,9 +23,10 @@ miniaturas A/B de la decisión desde el propio 3D (ver abajo), renderiza la comp
 
 Orden del vídeo: **resumen inicial** (si hay `resultado_anterior`) → **planos 1..N** → **ruleta** (si hay
 `ruleta`, justo después del plano `ruleta.despues_de_plano`, p. ej. tras el disparo) → **planos N+1..** →
-**pantalla A/B** (si hay `decision`). La etiqueta de serie (`MODO CARRERA · EP. N`) está siempre visible
+**pantalla A/B** (si hay `decision`) o **pantalla de cierre** (si hay `cierre`; nunca las dos). La etiqueta
+de serie (`MODO CARRERA · EP. N`, o `MODO CARRERA · PRUEBA` si `prueba` es `true`) está siempre visible
 en la esquina superior izquierda. Los subtítulos se ocultan solos mientras hay otro texto en pantalla
-(resumen inicial, ruleta y pantalla A/B), así que nunca se solapan.
+(resumen inicial, ruleta, pantalla A/B y cierre), así que nunca se solapan.
 
 El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver «Estado de la carrera»).
 
@@ -38,14 +39,16 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `formato` | texto | no | `"reel-carrera-guion/1"` |
 | `titulo` | texto | sí | Título interno del episodio |
 | `episodio` | entero ≥ 0 | no (defecto 0) | Número de episodio de la etiqueta de serie: `MODO CARRERA · EP. N` (esquina superior, discreta, todo el vídeo) |
-| `duracion_objetivo` | número (s) | sí | Duración total prevista (resumen inicial + ruleta + planos + pantalla A/B); el motor avisa si se aleja más de 0,5 s |
+| `prueba` | booleano | no (defecto false) | Con `true` la etiqueta de serie dice `MODO CARRERA · PRUEBA` en vez de `EP. N` (guiones de prueba, para no confundirlos con episodios reales) |
+| `duracion_objetivo` | número (s) | sí | Duración total prevista (resumen inicial + ruleta + planos + pantalla A/B o cierre); el motor avisa si se aleja más de 0,5 s |
 | `voz` | ruta | sí | Por defecto `"config/voz.json"` (única voz disponible) |
 | `gancho` | objeto | sí | `que_se_ve` y `que_se_dice`: lo que se ve y se oye en los 2 primeros segundos |
 | `musica` | texto | sí | Solo `"musica_tension"` (`public/audio/musica_tension.wav`, 8 s en bucle exacto, con percusión suave + bajo + pad y ducking bajo la voz; suena durante todo el vídeo) |
 | `resultado_anterior` | texto o `null` | no | Resumen inicial: si existe, el vídeo empieza con ese texto grande **sobre el primer plano, que ya está en movimiento**, durante 1-1,5 s como máximo, locutado por el narrador. Formato obligatorio `"Ganó la A: <texto de la opción ganadora>"` (p. ej. `"Ganó la A: aceptas la prueba"`); la validación falla si falta la opción. El plano 1 no puede ser viñeta. La voz se genera más rápida y se comprime para caber en 1,46 s; si no cabe, error |
 | `ruleta` | objeto o `null` | no | Ruleta animada determinista que se inserta tras el plano que decide (`despues_de_plano`). Ver «Ruleta» |
 | `planos` | lista | sí | Uno o más planos (ver abajo) |
-| `decision` | objeto o `null` | no | Pantalla A/B final de 3-4 s con dos tarjetas apiladas y miniaturas 3D. Ver «Pantalla A/B y estado de la carrera» |
+| `decision` | objeto o `null` | no | Pantalla A/B final de 3-4 s con dos tarjetas apiladas y miniaturas 3D. Ver «Pantalla A/B y estado de la carrera». Excluyente con `cierre` |
+| `cierre` | objeto o `null` | no | Pantalla final de cierre de 2-3 s para episodios sin votación (texto grande y texto pequeño sobre el último plano desenfocado, locutados por el narrador). Excluyente con `decision`: un guion lleva uno de los dos. Ver «Pantalla de cierre» |
 
 ### Cada plano
 
@@ -127,6 +130,22 @@ letra en círculo verde, B en círculo rojo) con su miniatura 3D generada por el
 mientras están en pantalla (flotación, balanceo, respiración y brillo, además de la entrada con muelle)
 y el texto «Comenta A o B» con «Vota en comentarios · 24 h». No hay subtítulos en esta pantalla.
 
+### Pantalla de cierre (episodios sin votación)
+
+`cierre` es `null` o un objeto (solo para episodios sin votación, como el episodio 0). Un guion lleva
+`decision` o `cierre`, **no los dos**:
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `grande` | texto | sí | Texto grande en pantalla (p. ej. `"Tu carrera empieza en el episodio 1"`) |
+| `pequeno` | texto | sí | Texto pequeño en pantalla (p. ej. `"Síguenos: tú decides cada paso en los comentarios"`) |
+| `duracion` | número (s) | no | 2-3 s (por defecto 2,5) |
+| `narrador` | texto | no | Lo que dice el narrador durante el cierre; si falta, lee `grande` y `pequeno`. La voz debe caber en `duracion + 0,05 s` |
+
+La pantalla usa como fondo el **último plano congelado y desenfocado** con un zoom lento, rótulo
+«Modo Carrera», el texto `grande` en mayúsculas con entrada y flotación suaves, y el texto `pequeno` en
+una caja redonda oscura, ambos locutados por el narrador. No hay subtítulos en esta pantalla.
+
 ## Encuadres con nombre (`assets/escenarios/encuadres.json`)
 
 Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicion`, `objetivo`, `fov`),
@@ -146,10 +165,15 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 | `Vestuario.banco` | `tu`, `entrenador` | — | — |
 | `EstadioGrande.centro_campo` | `hermano_madrid` | — | `pie` desde `hermano_madrid` |
 
+Ojeadores en la grada: sentados de frente sobre el escalón, como en la fase 4 (commit 685171b).
+
 `asiento` es la altura de la **superficie superior** del asiento (grada fila 0: 0,48 m; fila 1: 0,90 m;
 cojín del sofá: 0,52 m; banco del vestuario: 0,42 m). La `posicion` del personaje sentado se coloca cerca
 del borde delantero para que la cadera apoye sobre el asiento y las piernas queden por delante, sin
-atravesar el mueble.
+atravesar el mueble. Personajes sentados (sofá, banco): mueble y personaje miran en la misma dirección,
+la pelvis sobre el cojín (asiento ≈0,38-0,42 m) y los pies en el suelo; comprobarlo en un plano medio.
+Si el sofá es muy hondo (KayKit couch_pillows), sentarlos en el borde delantero del cojín (la pelvis a
+≈0,32 m del centro) y reencuadrar la cámara: si no, las piernas quedan metidas dentro del cojín.
 
 Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con un plano de prueba.
 
@@ -168,6 +192,7 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 - **Efectos**: `chute` (0.55), `red` (0.80), `destello` (0.35), `aplauso` (0.50), `ambiente_tele` (0.45) — volumen por defecto entre paréntesis.
 - **Viñetas**: como máximo 1 por episodio, solo en el momento clave; siempre generadas desde un plano 3D del propio guion (`vineta.tipo = "comic"`).
 - **Ritmo**: ningún plano puede estar sin voz más de 1,5 s salvo que lleve `motivo_sin_voz`.
+- **Cierre**: `cierre` solo en episodios sin votación (episodio 0); `decision` y `cierre` son excluyentes.
 
 ## Reglas de guion (BIBLIA.md + skills)
 
@@ -183,8 +208,8 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 - **Ruleta**: rueda SVG con sectores de colores y porcentajes, sobre el plano congelado y desenfocado; etiquetas siempre derechas, centro «RULETA» y aguja fijos, «tic» que se espacia al frenar, golpe al parar, destello blanco y resultado grande; el giro termina siempre dentro de `ruleta.resultado`, en un punto aleatorio (estable para el mismo guion) con margen respecto a los bordes del sector. Sin subtítulos durante ella.
 - **Miradas (`mira_a`)**: el personaje entero se orienta hacia el punto al que mira (como en la fase 4); la cabeza no gira aparte. Los personajes **sentados en la grada** no llevan `mira_a`: se sientan de frente sobre el escalón, bien encajados. La cámara y los encuadres deben dejar en cuadro a los personajes principales (sin brazos ni cuerpos cortados por el borde).
 - **Tele de casa**: la pantalla muestra un render real del estadio grande con tu hermano jugando (`public/motor/tele_estadio.png`, composición `TeleEstadio`) con un marcador sencillo encima (2 - 0, 67', EN DIRECTO, LIGA · JORNADA 12).
-- **Plano final**: `GradaPueblo.tu_final` muestra a `tu` de frente a cámara, iluminado por la luz cálida del atardecer, con la grada y el pueblo detrás.
-- **Etiqueta de serie**: pastilla discreta `MODO CARRERA · EP. N` en la esquina superior izquierda, visible en todo el vídeo.
+- **Plano final**: `GradaPueblo.tu_final` muestra a `tu` de frente a cámara, iluminado por la luz cálida del atardecer, con la grada y el pueblo detrás. Por norma, el protagonista de frente a cámara, salvo que el guion pida otra cosa.
+- **Etiqueta de serie**: pastilla discreta `MODO CARRERA · EP. N` en la esquina superior izquierda, visible en todo el vídeo (`MODO CARRERA · PRUEBA` si el guion lleva `prueba: true`).
 - La música suena de principio a fin del vídeo (duración total, bucle continuo): baja a 0.16 mientras habla el narrador y sube a 0.38 con rampa de 0.25 s al terminar.
 - Los efectos (`aplauso`, `ambiente_tele`, etc.) se reproducen hasta 3 s desde su inicio dentro del plano.
 - Los audios de voz se guardan por hash del texto en `assets/audio/motor_*.mp3` (caché; no se vuelve a gastar cuota).
