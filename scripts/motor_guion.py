@@ -33,6 +33,7 @@ CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro al
 ENCUADRES_PATH = os.path.join(ROOT, "assets", "escenarios", "encuadres.json")
 ENCUADRES = json.load(open(ENCUADRES_PATH, encoding="utf-8")) if os.path.exists(ENCUADRES_PATH) else {}
 MODOS_BALON = ["pie", "chute"]
+CONTINUA_CHUTE = ["gol", "fallo"]
 SENTADO = [
     "sentado", "sentado_hablar", "sentado_hablar_2", "sentado_hablar_2_espejo",
     "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
@@ -402,6 +403,60 @@ def validar(guion, personajes_ok, anims_ok):
                 err(f"{pref} sfx {k}: 'en' debe estar entre 0 y la duración del plano")
             if "volumen" in s and (not es_num(s["volumen"]) or not (0 <= s["volumen"] <= 1)):
                 err(f"{pref} sfx {k}: 'volumen' debe estar entre 0 y 1")
+
+    # Plano que continúa el chute de la ruleta sin repetirlo: el anterior se corta en el contacto del pie
+    # con el balón y este sigue el vuelo (dentro o fuera) y la animación del que chuta desde ese fotograma.
+    for n, p in enumerate(planos, 1):
+        if not isinstance(p, dict) or "continua_chute" not in p:
+            continue
+        pref = f"plano {n}:"
+        cc = p.get("continua_chute")
+        if cc not in CONTINUA_CHUTE:
+            err(f"{pref} 'continua_chute' debe ser \"gol\" o \"fallo\"")
+            continue
+        if isinstance(p.get("vineta"), dict):
+            err(f"{pref} 'continua_chute' no vale en una viñeta")
+            continue
+        ddp = ruleta.get("despues_de_plano") if isinstance(ruleta, dict) else None
+        if not isinstance(ddp, int) or isinstance(ddp, bool) or n != ddp + 1:
+            err(f"{pref} 'continua_chute' solo vale en el plano justo después de la ruleta (el del resultado)")
+        else:
+            res_norm = normalizar(str(ruleta.get("resultado", "")))
+            if (cc == "gol") != ("gol" in res_norm):
+                err(f"{pref} 'continua_chute: \"{cc}\"' no es coherente con ruleta.resultado '{ruleta.get('resultado')}' "
+                    "(\"gol\" si el resultado es gol; \"fallo\" si no)")
+        if p.get("balon") != "chute":
+            err(f"{pref} 'continua_chute' necesita 'balon': \"chute\" (el balón sigue su vuelo desde el contacto)")
+        if n < 2 or not isinstance(planos[n - 2], dict):
+            err(f"{pref} 'continua_chute' necesita un plano anterior con 'balon': \"chute\"")
+            continue
+        prev = planos[n - 2]
+        if prev.get("balon") != "chute":
+            err(f"{pref} el plano {n - 1} debe tener 'balon': \"chute\" (es el chute que continúa el plano {n})")
+        if prev.get("encuadre") != p.get("encuadre"):
+            err(f"{pref} 'continua_chute' exige el mismo 'encuadre' que el plano {n - 1} para que la acción siga sin cortes")
+        prev_esc = prev.get("escenario") if isinstance(prev.get("escenario"), dict) else {}
+        p_esc = p.get("escenario") if isinstance(p.get("escenario"), dict) else {}
+        if prev_esc.get("nombre") != p_esc.get("nombre") or prev_esc.get("hora") != p_esc.get("hora"):
+            err(f"{pref} 'continua_chute' exige el mismo escenario y hora que el plano {n - 1}")
+        enc_cur = p.get("encuadre") if isinstance(p.get("encuadre"), str) and "." in p.get("encuadre") else ""
+        enc_def = (ENCUADRES.get(p_esc.get("nombre"), {}) or {}).get(enc_cur.partition(".")[2]) or {}
+        bdef = enc_def.get("balon") if isinstance(enc_def, dict) else None
+        if not isinstance(bdef, dict) or bdef.get("modo") != "chute":
+            continue
+        contacto = bdef.get("contacto", 0.467) if es_num(bdef.get("contacto", 0.467)) else 0.467
+        frames_contacto = round(contacto * FPS) + 1
+        dur_prev = prev.get("duracion") if es_num(prev.get("duracion")) else 0
+        if round(dur_prev * FPS) != frames_contacto:
+            err(f"{pref} el plano {n - 1} del chute debe cortarse justo en el contacto: 'duracion' = {frames_contacto / FPS:.2f} s")
+        desde = bdef.get("desde")
+        p_prev = next((c for c in (prev.get("personajes") or []) if isinstance(c, dict) and c.get("nombre") == desde), None)
+        p_cur = next((c for c in (p.get("personajes") or []) if isinstance(c, dict) and c.get("nombre") == desde), None)
+        if not p_prev or not p_cur:
+            err(f"{pref} 'continua_chute' necesita a '{desde}' (quien chuta) en los planos {n - 1} y {n}")
+        elif p_prev.get("animacion") != p_cur.get("animacion"):
+            err(f"{pref} '{desde}' debe repetir en el plano {n} la animación del plano {n - 1} "
+                f"('{p_prev.get('animacion')}'): la acción sigue desde el contacto sin repetir el chute")
 
     n_vinetas = sum(1 for p in planos if isinstance(p, dict) and isinstance(p.get("vineta"), dict))
     if n_vinetas > MAX_VINETAS:

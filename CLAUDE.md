@@ -85,14 +85,13 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 5 (decisión final y estado de la carrera implementados; **pendiente de revisar, NO aprobado**).
-- **Fase 4 aprobada** por el usuario. Pendientes menores: los ojeadores se sientan sobre cubos azules en vez de sobre la grada de piedra (corregida la mirada: cuerpo 65 % + cabeza 35 %).
-- Fase 5 corregida tras revisión (8 puntos): resumen inicial «Ganó la A: <opción>» validado, sobre el plano 1 en movimiento y ≤1,5 s; ruleta insertada tras el plano que decide (`despues_de_plano`) y el siguiente muestra el resultado, sobre plano congelado/desenfocado, etiquetas derechas, centro fijo, tic que frena, golpe, destello y resultado grande; palabra clave con más carga (`ti`) y sin desalinear; subtítulos ocultos si hay otro texto; A/B con `pregunta` locutada, fondo del último plano desenfocado y tarjetas animadas; opciones coherentes con lo ocurrido; tele 0,9 s; padres y ojeadores giran cuerpo y cabeza. Detalle en `guiones/FORMATO.md`.
+- **Fase**: 5 terminada y **aprobada** por el usuario (24-12-2026). **Siguiente: fase 6 (control desde el móvil por Telegram).**
+- **Fase 4 aprobada**. Pendiente menor: los ojeadores se sientan sobre cubos azules en vez de sobre la grada de piedra.
+- Fase 5, últimos 4 ajustes: miradas con el cuerpo entero (sin giro de cabeza aparte); ruleta sin repetir el chute (`continua_chute` `"gol"`/`"fallo"`: el plano previo se corta en el contacto y el siguiente sigue vuelo y animación, luego celebración o lamento); encuadres sin cortes (`CampoPueblo.porteria`, ojeadores primer plano y plano medio) y los ojeadores aplauden cuando se locuta; palabra clave entra al 90 % de su tamaño final. Detalle en `guiones/FORMATO.md`.
 - Estado: `estado.json` (episodio, atributos confianza/nivel/relación con tu hermano/fama, regla de empate = opción más arriesgada, plazo 24 h, historial) y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N` (aplica efectos y desempata).
-- Prueba: `guiones/prueba_formato.json` (EP. 0, «Ganó la A: aceptas la prueba», 8 planos, decisión A/B, 21,8 s) → `out/prueba_formato.mp4` + previews; `guiones/prueba_ruleta.json` (EP. 1, chute → ruleta 70 % Gol / 30 % Fallo → gol, 9,9 s) → `out/prueba_ruleta.mp4` + previews. `verificar_render.py` OK, hojas y fotogramas revisados a ojo. **Pendiente de aprobar.**
-- **Aprobado**: fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`.
+- Prueba: `guiones/prueba_formato.json` (EP. 0, «Ganó la A: aceptas la prueba», 8 planos, decisión A/B, 21,8 s) → `out/prueba_formato.mp4` + previews; `guiones/prueba_ruleta.json` (EP. 1, chute → ruleta 70 % Gol / 30 % Fallo → gol → celebración → ojeadores aplaudiendo, 11,0 s) → `out/prueba_ruleta.mp4` + previews. `verificar_render.py` OK y hojas revisadas a ojo.
+- **Aprobado**: fase 5, fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`.
 - Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
-- **Siguiente**: revisión de la fase 5; fase 6 (control por Telegram).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

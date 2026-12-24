@@ -137,8 +137,8 @@
         },
         {
           "nombre": "ojeador2",
-          "animacion": "sentado_hablar_2",
-          "expresion": "sorpresa",
+          "animacion": "sentado_aplaudir",
+          "expresion": "ilusion",
           "mira_a": "campo"
         }
       ],

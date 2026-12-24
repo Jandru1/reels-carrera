@@ -58,6 +58,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `camara_parametros` | objeto | no | `distancia` (travelling lateral, m; por defecto 2.5), `zoom` (acercamiento, por defecto 1.4; mínimo recomendado 1.4 para que se note), `barrido` (giro alrededor, rad; por defecto 0.7) |
 | `personajes` | lista | sí en planos 3D (puede ser vacía) | Personajes del reparto colocados en los sitios del encuadre (ver abajo) |
 | `balon` | texto o `null` | no | `"pie"` (balón pegado al pie del personaje que corre, siguiendo la animación) o `"chute"` (sale disparado en el fotograma de contacto y vuela a portería). Solo si el encuadre define esa interacción. Sin interacción → sin balón en escena (nunca hay dos balones) |
+| `continua_chute` | texto o `null` | no | `"gol"` o `"fallo"`: plano que **continúa el chute del plano anterior desde el contacto, sin repetir el chute** (ver «Ruleta sin repetir el chute»). Solo en el plano siguiente a la ruleta (`despues_de_plano + 1`) |
 | `narrador` | texto | no | Lo que locuta el narrador en este plano; los subtítulos palabra a palabra se sincronizan con la voz |
 | `palabra_clave` | texto | no | Palabra del `narrador` que se destaca en el subtítulo (serif cursiva, más grande y con animación de entrada). Si falta, el motor elige la más importante de cada frase (la más larga que no sea palabra vacía) |
 | `palabras_clave` | lista de textos | no | Varias palabras clave (una o más por plano; cada frase usa la primera que aparezca en ella; las frases sin coincidencia eligen la suya automáticamente). Todas deben aparecer en `narrador` |
@@ -72,7 +73,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `nombre` | texto | sí | Uno de `assets/reparto/*.json`: `tu`, `hermano_madrid`, `hermano_calle`, `ojeador1`, `ojeador2`, `madre`, `padre`, `entrenador`, `portero`, `rival`. Debe tener sitio en el encuadre elegido |
 | `animacion` | texto | sí | Clip de `assets/mixamo/biblioteca.json` (sin notas) |
 | `expresion` | texto | no | `alegre`, `neutral`, `concentrado`, `preocupacion`, `sorpresa`, `enfado`, `triste`, `celebracion`, `ambicion`, `ilusion`, `chuleria` |
-| `mira_a` | texto | no | Hacia dónde gira cabeza y cuerpo el personaje: `"campo"`, `"tele"`, `"grada"`, `"porteria"` (puntos definidos en `miradas` del encuadre), `"camara"` (mira a la cámara) o el `nombre` de otro personaje del mismo plano (p. ej. `"ojeador1"`). Si falta, usa la orientación del sitio (`yaw`) |
+| `mira_a` | texto | no | Hacia dónde se orienta el personaje **con el cuerpo entero** (sin girar la cabeza aparte): `"campo"`, `"tele"`, `"grada"`, `"porteria"` (puntos definidos en `miradas` del encuadre), `"camara"` (mira a la cámara) o el `nombre` de otro personaje del mismo plano (p. ej. `"ojeador1"`). Si falta, usa la orientación del sitio (`yaw`) |
 
 No se admiten `posicion`, `yaw`, `hasta` ni `asiento` en el guion: los dan el sitio del encuadre y la
 animación (los clips de sentado exigen que el sitio tenga `asiento`).
@@ -96,6 +97,15 @@ no puede hablar de otra cosa mientras gira la ruleta.
 La ruleta se dibuja **sobre el plano congelado y desenfocado** (nada de fondo liso): sectores con
 etiquetas siempre legibles y derechas, centro fijo «RULETA» y aguja arriba; suena un «tic» que se va
 espaciando con la desaceleración, un golpe al parar y el resultado sale grande con destello blanco.
+
+**Ruleta sin repetir el chute**: el plano anterior a la ruleta se corta **justo en el contacto del pie
+con el balón** (`duracion = round(contacto * 30) / 30`, p. ej. 0,5 s con `contacto = 0,467`) y el plano
+siguiente a la ruleta lleva `continua_chute` (`"gol"` si `ruleta.resultado` es gol, `"fallo"` si no):
+el mismo encuadre, mismo chutador y misma animación que siguen desde el fotograma siguiente al
+contacto; el balón continúa el vuelo desde el pie hasta la portería (entra y mueve la red) o se va
+fuera si es fallo. Después va la celebración (`celebrar_1`, `celebrar_2_vitorea`) o el lamento
+(`lamentarse`). La validación exige el mismo encuadre, escenario y hora, el chutador con la misma
+animación en ambos planos y la coherencia entre `continua_chute` y `ruleta.resultado`.
 
 ### Pantalla A/B (decisión final)
 
@@ -168,10 +178,10 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 
 ## Notas de montaje
 
-- Subtítulos arriba sobre una franja redonda oscura semitransparente y texto con borde oscuro, legibles sobre cualquier fondo; palabra activa en blanco y el resto de la frase en gris/tenue. La **palabra clave** de cada frase se muestra más grande, en serif cursiva dorada (`public/fonts/InstrumentSerif-Italic.ttf`, licencia OFL) y con una pequeña animación de entrada (escala y giro) al aparecer la frase, sin desalinear la línea (cajas de palabra con altura de línea fija y centradas). Se elige con `palabra_clave`/`palabras_clave` o automáticamente: primero la palabra con más carga (pronombres enfáticos: `ti`, `tú`, `mí`, `sí`, `yo`, `él`, `ella`, `contigo`, `nosotros`, `vosotros`); si no hay, la más larga que no sea palabra vacía (a igual longitud, la última). En «Vienen a verte a ti» sale `ti`.
+- Subtítulos arriba sobre una franja redonda oscura semitransparente y texto con borde oscuro, legibles sobre cualquier fondo; palabra activa en blanco y el resto de la frase en gris/tenue. La **palabra clave** de cada frase se muestra más grande, en serif cursiva dorada (`public/fonts/InstrumentSerif-Italic.ttf`, licencia OFL) y entra con un tamaño cercano al final (escala 0,9 → 1 y giro leve de -4°) para no dejar huecos en la frase, sin desalinear la línea (cajas de palabra con altura de línea fija y centradas). Se elige con `palabra_clave`/`palabras_clave` o automáticamente: primero la palabra con más carga (pronombres enfáticos: `ti`, `tú`, `mí`, `sí`, `yo`, `él`, `ella`, `contigo`, `nosotros`, `vosotros`); si no hay, la más larga que no sea palabra vacía (a igual longitud, la última). En «Vienen a verte a ti» sale `ti`.
 - **Resumen inicial**: texto grande en mayúsculas con rótulo «RESULTADO ANTERIOR», barra de progreso y una franja degradada sobre **el primer plano, que ya se mueve** (nada de fondo vacío); dura como máximo 1,5 s. Los subtítulos se ocultan durante él.
 - **Ruleta**: rueda SVG con sectores de colores y porcentajes, sobre el plano congelado y desenfocado; etiquetas siempre derechas, centro «RULETA» y aguja fijos, «tic» que se espacia al frenar, golpe al parar, destello blanco y resultado grande; el giro termina siempre en `ruleta.resultado`. Sin subtítulos durante ella.
-- **Miradas (`mira_a`)**: el personaje gira cuerpo (65 % del ángulo hacia el punto) y cabeza/cuello (35 %, con tope ±0,85 rad) para que se note que mira al campo o a la tele aunque la cámara le vea de frente.
+- **Miradas (`mira_a`)**: el personaje entero se orienta hacia el punto al que mira (como en la fase 4); la cabeza no gira aparte. La cámara y los encuadres deben dejar en cuadro a los personajes principales (sin brazos ni cuerpos cortados por el borde).
 - **Etiqueta de serie**: pastilla discreta `MODO CARRERA · EP. N` en la esquina superior izquierda, visible en todo el vídeo.
 - La música suena de principio a fin del vídeo (duración total, bucle continuo): baja a 0.16 mientras habla el narrador y sube a 0.38 con rampa de 0.25 s al terminar.
 - Los efectos (`aplauso`, `ambiente_tele`, etc.) se reproducen hasta 3 s desde su inicio dentro del plano.

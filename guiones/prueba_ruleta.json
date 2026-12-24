@@ -2,10 +2,10 @@
   "formato": "reel-carrera-guion/1",
   "titulo": "Prueba de ruleta en su sitio",
   "episodio": 1,
-  "duracion_objetivo": 9.9,
+  "duracion_objetivo": 10.9,
   "voz": "config/voz.json",
   "gancho": {
-    "que_se_ve": "Chutas a portería y el disparo sale; encima aparece el resultado anterior.",
+    "que_se_ve": "Chutas a portería y el plano se corta en el contacto del pie con el balón; encima aparece el resultado anterior.",
     "que_se_dice": "Ganó la A: hablas con ellos. Ese disparo lo cambia todo."
   },
   "musica": "musica_tension",
@@ -28,14 +28,14 @@
   },
   "planos": [
     {
-      "duracion": 2.4,
+      "duracion": 0.5,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
         "publico": false
       },
       "encuadre": "CampoPueblo.porteria",
-      "camara": "acercamiento",
+      "camara": "fijo",
       "personajes": [
         {
           "nombre": "tu",
@@ -45,7 +45,7 @@
         }
       ],
       "balon": "chute",
-      "narrador": "Ese disparo lo cambia todo.",
+      "narrador": "",
       "sfx": [
         {
           "nombre": "chute",
@@ -53,23 +53,17 @@
           "volumen": 0.55
         }
       ],
-      "vineta": null,
-      "camara_parametros": {
-        "zoom": 1.35
-      }
+      "vineta": null
     },
     {
-      "duracion": 2.8,
+      "duracion": 1.6,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
         "publico": false
       },
       "encuadre": "CampoPueblo.porteria",
-      "camara": "acercamiento",
-      "camara_parametros": {
-        "zoom": 1.35
-      },
+      "camara": "fijo",
       "personajes": [
         {
           "nombre": "tu",
@@ -79,25 +73,77 @@
         }
       ],
       "balon": "chute",
-      "narrador": "¡Gol! Los ojeadores aplauden.",
+      "continua_chute": "gol",
+      "narrador": "¡Gol!",
       "sfx": [
         {
-          "nombre": "chute",
-          "en": 0.467,
-          "volumen": 0.55
-        },
-        {
           "nombre": "red",
-          "en": 1.32,
+          "en": 0.83,
           "volumen": 0.8
-        },
-        {
-          "nombre": "aplauso",
-          "en": 1.5,
-          "volumen": 0.5
         }
       ],
       "vineta": null
+    },
+    {
+      "duracion": 2.0,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.porteria",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "celebrar_1",
+          "expresion": "celebracion",
+          "mira_a": "camara"
+        }
+      ],
+      "balon": null,
+      "narrador": "",
+      "motivo_sin_voz": "Celebración del gol: se ve la animación de celebrar de la biblioteca con música y sin narración.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 2.2,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.25
+      },
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_aplaudir",
+          "expresion": "ilusion",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_aplaudir",
+          "expresion": "ilusion",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "Los ojeadores aplauden.",
+      "sfx": [
+        {
+          "nombre": "aplauso",
+          "en": 0.0,
+          "volumen": 0.5
+        }
+      ],
+      "vineta": null,
+      "palabra_clave": "ojeadores"
     }
   ],
   "decision": null

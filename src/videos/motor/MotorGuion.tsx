@@ -79,6 +79,9 @@ export type MotorPlano = {
   vineta?: MotorVinetaComic | null;
   /** interacción del balón: "pie" (pegado al pie) o "chute" (sale disparado al contacto). Sin valor = sin balón */
   balon?: "pie" | "chute" | null;
+  /** continúa el chute del plano anterior desde el contacto (sin repetir el chute): "gol" entra en la portería,
+   *  "fallo" se va fuera. Solo en el plano siguiente a la ruleta; exige el mismo encuadre y la misma animación */
+  continua_chute?: "gol" | "fallo";
   /** palabra clave para el subtítulo animado (si falta, el motor elige la más importante de cada frase) */
   palabra_clave?: string;
   palabras_clave?: string[];
@@ -219,19 +222,15 @@ const yawHacia = (desde: Vec3, hacia: Vec3) => Math.atan2(-(hacia[0] - desde[0])
 
 type Resuelto = {
   nombre: string; animacion: string; expresion?: Expr;
-  posicion: Vec3; hasta?: Vec3; yaw: number; cabezaYaw: number; asiento?: number;
+  posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number;
 };
 
-// la mirada se reparte entre cuerpo (65 %) y cuello/cabeza (35 %) para que el giro se note
-const FRACCION_CUERPO_MIRADA = 0.65;
-
+// mirada: el personaje entero se orienta hacia donde mira (sin girar la cabeza aparte)
 const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
   (shot.personajes ?? []).map((c) => {
     const slot = enc.personajes?.[c.nombre];
     if (!slot) throw new Error(`Encuadre ${shot.encuadre}: no hay posición para '${c.nombre}'`);
-    const base = slot.yaw ?? 0;
-    let yaw = base;
-    let cabezaYaw = 0;
+    let yaw = slot.yaw ?? 0;
     if (c.mira_a) {
       // mirada: nombre del encuadre ("campo", "tele", "grada"), "camara" o el nombre de otro personaje del plano
       let obj: Vec3 | undefined = enc.miradas?.[c.mira_a];
@@ -241,16 +240,11 @@ const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
         if (otro) obj = enc.personajes?.[otro.nombre]?.posicion;
       }
       if (!obj) throw new Error(`Encuadre ${shot.encuadre}: mirada desconocida '${c.mira_a}'`);
-      const objetivo = yawHacia(slot.posicion, obj);
-      let delta = objetivo - base;
-      while (delta > Math.PI) delta -= 2 * Math.PI;
-      while (delta < -Math.PI) delta += 2 * Math.PI;
-      yaw = base + delta * FRACCION_CUERPO_MIRADA;
-      cabezaYaw = Math.max(-0.85, Math.min(0.85, delta * (1 - FRACCION_CUERPO_MIRADA)));
+      yaw = yawHacia(slot.posicion, obj);
     }
     return {
       nombre: c.nombre, animacion: c.animacion, expresion: c.expresion,
-      posicion: slot.posicion, hasta: slot.hasta, yaw, cabezaYaw, asiento: slot.asiento,
+      posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento,
     };
   });
 
@@ -357,6 +351,9 @@ const Balon: React.FC<{ pos: Vec3; rot: Vec3 }> = ({ pos, rot }) => (
   </group>
 );
 
+// objetivo del balón cuando el chute se va fuera: pasa por fuera del palo derecho (z > GOAL_HALF)
+const FALLO_OBJETIVO: Vec3 = [20.5, 1.7, 5.0];
+
 /** Un único balón por plano, solo si el guion define interacción. Se renderiza después de los personajes. */
 const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Resuelto[]; frame: number; frames: number; u: number }> =
   ({ shot, enc, personajes, frame, frames, u }) => {
@@ -366,12 +363,13 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     const p = personajes.find((c) => c.nombre === cfg.desde);
     if (!p) return null;
     const pies = POSE.actual[p.nombre];
-    if (!pies) return null;
+    if (!pies && !shot.continua_chute) return null;
     const pos = posEnPlano(p, u);
     const yaw = p.yaw;
     const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
 
     if (cfg.modo === "pie") {
+      if (!pies) return null;
       const lead = pieAdelantado(pies, pos, yaw);
       const w = pieMundo(lead, yaw, pos, new THREE.Vector3());
       const bx = w.x + fwdX * 0.2, bz = w.z + fwdZ * 0.2;
@@ -381,19 +379,22 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     // chute: punto de golpeo calculado con la pose del fotograma de contacto (determinista por fotograma)
     const contacto = cfg.contacto ?? 0.467;
     const vuelo = cfg.vuelo ?? 1.1;
-    const E = cfg.objetivo ?? [20.02, 1.88, 1.5];
     const contactFrame = Math.max(0, Math.round(contacto * FPS));
     const muestra = POSE.muestras[p.nombre]?.[contactFrame];
     if (!muestra) return null;
-    const uContacto = frames > 1 ? smoothstep(contactFrame / (frames - 1)) : 1;
+    // en un plano que continúa el chute el plano anterior acabó en su último fotograma (u = 1)
+    const uContacto = shot.continua_chute || frames <= 1 ? 1 : smoothstep(contactFrame / (frames - 1));
     const posContacto = posEnPlano(p, uContacto);
     const lead = pieAdelantado(muestra, posContacto, yaw);
     const wc = pieMundo(lead, yaw, posContacto, new THREE.Vector3());
     const K: Vec3 = [wc.x + fwdX * 0.17, 0.11, wc.z + fwdZ * 0.17];
 
-    if (frame <= contactFrame) return <Balon pos={K} rot={[0, 0, 0]} />;
     const T = Math.max(0.1, vuelo);
-    const t = (frame - contactFrame) / FPS;
+    const gol = shot.continua_chute !== "fallo";
+    const E = shot.continua_chute && !gol ? FALLO_OBJETIVO : (cfg.objetivo ?? [20.02, 1.88, 1.5]);
+    // en el plano de continuación el contacto fue el último fotograma del plano anterior: el vuelo sigue desde ahí
+    const t = shot.continua_chute ? (frame + 1) / FPS : (frame - contactFrame) / FPS;
+    if (!shot.continua_chute && frame <= contactFrame) return <Balon pos={K} rot={[0, 0, 0]} />;
     if (t < T) {
       const uu = t / T;
       const x = K[0] + (E[0] - K[0]) * uu;
@@ -403,6 +404,12 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
       return <Balon pos={[x, y, z]} rot={[0, 0, -t * 16]} />;
     }
     const t2 = t - T;
+    if (!gol) {
+      // fallo: el balón sigue de largo por fuera de la portería y cae al campo
+      const avance = 1.7 * (1 - Math.exp(-t2 / 0.45));
+      const y = Math.max(0.11, E[1] - 5.2 * t2 - 4.9 * t2 * t2);
+      return <Balon pos={[E[0] + avance, y, E[2] + 0.8 * avance]} rot={[0, 0, -T * 16 - t2 * 5]} />;
+    }
     const s = 1 - Math.exp(-t2 / 0.09);
     const x = E[0] + 0.42 * s;
     const z = E[2] + 0.08 * s;
@@ -410,7 +417,11 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     return <Balon pos={[x, y, z]} rot={[0, 0, -T * 16 - t2 * 4]} />;
   };
 
-const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: number; offset?: number }> = ({ shot, frames, frameOverride, offset = 0 }) => {
+const Escena3D: React.FC<{
+  shot: MotorPlano; frames: number; frameOverride?: number; offset?: number;
+  /** plano anterior (para continuar el chute sin repetirlo) */
+  prev?: MotorPlano | null;
+}> = ({ shot, frames, frameOverride, offset = 0, prev = null }) => {
   const cf = useCurrentFrame();
   const frame = frameOverride ?? cf;
   const frameClamp = Math.max(0, Math.min(frames - 1, frame));
@@ -433,15 +444,18 @@ const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: num
   POSE.muestras = {};
 
   // fotograma de contacto (para muestrear la pose del pie que golpea al balón)
+  const contactFrame = Math.max(0, Math.round((enc.balon?.contacto ?? 0.467) * FPS));
   let framesMuestra: number[] | undefined;
   let muestraPara: string | undefined;
   if (shot.balon && enc.balon?.modo === shot.balon) {
     muestraPara = enc.balon.desde;
-    if (shot.balon === "chute") {
-      framesMuestra = [Math.max(0, Math.round((enc.balon.contacto ?? 0.467) * FPS))];
-    }
+    if (shot.balon === "chute") framesMuestra = [contactFrame];
   }
-  const red = shot.balon === "chute" ? redChute(enc, fa) : 0;
+  // un plano que continúa el chute sigue el clip del muñeco desde el fotograma siguiente al contacto
+  const animacionPrevia = muestraPara && prev ? prev.personajes?.find((c) => c.nombre === muestraPara)?.animacion : undefined;
+  const red = shot.balon === "chute" && shot.continua_chute !== "fallo"
+    ? redChute(enc, shot.continua_chute ? contactFrame + 1 + fa : fa)
+    : 0;
 
   return (
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
@@ -455,22 +469,24 @@ const Escena3D: React.FC<{ shot: MotorPlano; frames: number; frameOverride?: num
         const cfg = REPARTO[p.nombre];
         if (!cfg) throw new Error(`Personaje desconocido en el motor: ${p.nombre}`);
         const pos = posEnPlano(p, u);
+        const continuaClip = !!shot.continua_chute && p.nombre === muestraPara && animacionPrevia === p.animacion;
+        const fPersonaje = fa + (continuaClip ? contactFrame + 1 : 0);
         const conPies = p.nombre === muestraPara;
         const onPies = conPies
           ? (f: number, pies: PiesPose) => {
-              if (f === fa) POSE.actual[p.nombre] = pies;
-              else (POSE.muestras[p.nombre] ||= {})[f] = pies;
+              if (f === fPersonaje) POSE.actual[p.nombre] = pies;
+              (POSE.muestras[p.nombre] ||= {})[f] = pies;
             }
           : undefined;
         if (SENTADO.has(p.animacion)) {
           return (
             <PersonajeSentado key={i} cfg={cfg} clip={p.animacion as any} expr={p.expresion}
-              position={pos} yaw={p.yaw} cabezaYaw={p.cabezaYaw} seatTop={p.asiento ?? 0.42} frame={fa} />
+              position={pos} yaw={p.yaw} seatTop={p.asiento ?? 0.42} frame={fPersonaje} />
           );
         }
         return (
           <PersonajeAnimado key={i} cfg={cfg} clip={p.animacion} expr={p.expresion}
-            position={pos} yaw={p.yaw} cabezaYaw={p.cabezaYaw} frame={fa} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
+            position={pos} yaw={p.yaw} frame={fPersonaje} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
         );
       })}
       <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={fa} frames={frames} u={u} />
@@ -602,7 +618,7 @@ const Subtitulos: React.FC<{ words: PalabraGlobal[]; oculto: boolean }> = ({ wor
                     display: "inline-block", fontFamily: SERIF, fontStyle: "italic", fontWeight: 400, fontSize: 86,
                     lineHeight: 1, textTransform: "none", letterSpacing: 0, WebkitTextStroke: "0",
                     color: actual ? "#ffe08a" : pasado ? "#ffd166" : "rgba(255,224,138,0.78)",
-                    transform: `scale(${(0.55 + 0.45 * popClave) * (actual ? 1.06 : 1)}) rotate(${(1 - popClave) * -10}deg)`,
+                    transform: `scale(${(0.9 + 0.1 * popClave) * (actual ? 1.06 : 1)}) rotate(${(1 - popClave) * -4}deg)`,
                     transformOrigin: "50% 50%",
                     textShadow: "0 6px 18px rgba(0,0,0,0.95), 0 2px 4px rgba(0,0,0,0.95)",
                     padding: "0 4px",
@@ -634,16 +650,16 @@ const Subtitulos: React.FC<{ words: PalabraGlobal[]; oculto: boolean }> = ({ wor
 
 /** Plano 3D congelado y desenfocado (fondo de la ruleta y de la pantalla A/B). */
 const FondoPlano: React.FC<{
-  shot: MotorPlano; frames: number; frameOverride?: number;
+  shot: MotorPlano; frames: number; frameOverride?: number; offset?: number; prev?: MotorPlano | null;
   blur?: number; brillo?: number; escala?: number;
-}> = ({ shot, frames, frameOverride, blur = 16, brillo = 0.5, escala = 1.12 }) => {
+}> = ({ shot, frames, frameOverride, offset = 0, prev = null, blur = 16, brillo = 0.5, escala = 1.12 }) => {
   const img = shot.vineta?.imagen;
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "#140c16" }}>
       <AbsoluteFill style={{ filter: `blur(${blur}px) brightness(${brillo}) saturate(1.05)`, transform: `scale(${escala})` }}>
         {shot.vineta
           ? (img ? <Img src={staticFile(img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null)
-          : <Escena3D shot={shot} frames={frames} frameOverride={frameOverride ?? frames - 1} />}
+          : <Escena3D shot={shot} frames={frames} frameOverride={frameOverride ?? frames - 1} offset={offset} prev={prev} />}
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -849,7 +865,8 @@ const Ruleta: React.FC<{ ruleta: MotorRuletaProp; frames: number; fondo: React.R
  *  con miniatura 3D y animación continua suave, letra en círculo (A verde, B rojo) y CTA. */
 const Decision: React.FC<{
   decision: MotorDecision; frames: number; fondoShot: MotorPlano; fondoFrames: number;
-}> = ({ decision, frames, fondoShot, fondoFrames }) => {
+  fondoOffset?: number; fondoPrev?: MotorPlano | null;
+}> = ({ decision, frames, fondoShot, fondoFrames, fondoOffset = 0, fondoPrev = null }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const u = frame / Math.max(1, frames - 1);
@@ -867,7 +884,7 @@ const Decision: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden", alignItems: "center", paddingTop: 120 }}>
       <AbsoluteFill style={{ transform: `scale(${1.0 + 0.05 * u})` }}>
-        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} blur={18} brillo={0.42} escala={1.12} />
+        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} offset={fondoOffset} prev={fondoPrev} blur={18} brillo={0.42} escala={1.12} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,10,22,0.72) 0%, rgba(14,10,22,0.50) 45%, rgba(14,10,22,0.78) 100%)" }} />
       <div style={{ zIndex: 2, textAlign: "center", opacity: Math.min(1, 0.55 + head * 0.45), transform: `translateY(${(1 - head) * 30}px)`, maxWidth: 980, paddingLeft: 30, paddingRight: 30 }}>
@@ -950,9 +967,10 @@ export const MotorGuionCuadro: React.FC<{ guion: MotorGuion; plano: number; tiem
   if (!shot || shot.vineta) throw new Error(`MotorGuionCuadro: el plano ${plano} no es un plano 3D`);
   const frames = Math.max(1, Math.round(shot.duracion * FPS));
   const frame = Math.max(0, Math.min(frames - 1, Math.round(tiempo * FPS)));
+  const prev = plano > 1 ? guion.planos[plano - 2] : null;
   return (
     <AbsoluteFill style={{ backgroundColor: "#140c16" }}>
-      <Escena3D shot={shot} frames={frames} frameOverride={frame} />
+      <Escena3D shot={shot} frames={frames} frameOverride={frame} prev={prev} />
     </AbsoluteFill>
   );
 };
@@ -1063,7 +1081,9 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
         );
         return (
           <Sequence key={i} from={inicioVisual[i]} durationInFrames={visualFrames[i]}>
-            {esVineta ? <Vineta imagen={shot.vineta?.imagen ?? ""} frames={frames} /> : <Escena3D shot={shot} frames={visualFrames[i]} offset={conIntro ? introFrames : 0} />}
+            {esVineta
+              ? <Vineta imagen={shot.vineta?.imagen ?? ""} frames={frames} />
+              : <Escena3D shot={shot} frames={visualFrames[i]} offset={conIntro ? introFrames : 0} prev={i > 0 ? planos[i - 1] : null} />}
             {conIntro
               ? <Sequence from={introFrames} durationInFrames={frames}>{capasAudio}</Sequence>
               : capasAudio}
@@ -1080,6 +1100,8 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
                 shot={planos[ruletaFondoIndice]}
                 frames={visualFrames[ruletaFondoIndice]}
                 frameOverride={visualFrames[ruletaFondoIndice] - 1}
+                offset={ruletaFondoIndice === 0 ? introFrames : 0}
+                prev={ruletaFondoIndice > 0 ? planos[ruletaFondoIndice - 1] : null}
                 blur={11} brillo={0.62} escala={1.14}
               />
             }
@@ -1094,6 +1116,8 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
             frames={decisionFrames}
             fondoShot={ultimoPlano}
             fondoFrames={visualFrames[planos.length - 1]}
+            fondoOffset={planos.length === 1 ? introFrames : 0}
+            fondoPrev={planos.length > 1 ? planos[planos.length - 2] : null}
           />
           {decisionVozAudio && <Audio src={staticFile(decisionVozAudio)} volume={1} />}
         </Sequence>

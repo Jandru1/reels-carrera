@@ -36,16 +36,16 @@
     "porteria": {
       "descripcion": "Plano desde el lado del campo: tu personaje en primer término chuta y el balón vuela hasta la portería al fondo.",
       "posicion": [
-        6.2,
-        2.05,
-        -2.3
+        4.8,
+        2.0,
+        -1.6
       ],
       "objetivo": [
         15.0,
-        1.1,
-        1.7
+        1.05,
+        1.5
       ],
-      "fov": 50,
+      "fov": 52,
       "personajes": {
         "tu": {
           "posicion": [
@@ -80,16 +80,16 @@
     "ojeadores_plano_medio": {
       "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
-        0.22,
-        1.8,
-        8.8
+        0.345,
+        2.1,
+        5.315
       ],
       "objetivo": [
         -0.03,
         1.2,
         15.8
       ],
-      "fov": 42,
+      "fov": 46,
       "personajes": {
         "ojeador1": {
           "posicion": [
@@ -120,13 +120,13 @@
       "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
         0.75,
-        1.45,
-        13.0
+        1.55,
+        12.1
       ],
       "objetivo": [
-        0.5,
-        1.27,
-        15.8
+        0.62,
+        1.25,
+        15.96
       ],
       "fov": 36,
       "personajes": {
