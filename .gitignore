@@ -57,3 +57,4 @@ assets/audio/motor/
 assets/audio/motor_*.mp3
 assets/audio/motor_*.json
 public/audio/motor/
+out/verificacion/

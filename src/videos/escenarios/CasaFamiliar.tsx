@@ -1,48 +1,41 @@
-// Escenario: casa familiar (salón sencillo con sofá, mesa y televisión para ver jugar a tu hermano).
-// Parámetros: hora ("atardecer" | "noche": luz de la ventana y lámpara) y publico (sin efecto: es un interior).
+// Escenario: casa familiar (salón con sofá, mesa baja, tele para ver jugar a tu hermano, lámpara,
+// cuadro y planta). Muebles reales CC0 de KayKit Furniture Bits (glTF, sin contorno de tinta) con
+// escala calibrada contra el muñeco (1,78 m): el sofá mide 2,4 m de ancho y su asiento queda a 0,40 m
+// del suelo, la altura exacta a la que el muñeco sentado apoya los pies en el suelo.
+// Parámetros: hora ("atardecer" | "noche": luz de la ventana y lámpara) y publico (sin efecto).
 import React, { useEffect, useMemo, useState } from "react";
 import { cancelRender, continueRender, delayRender, staticFile } from "remotion";
 import * as THREE from "three";
 import { cv, EscenarioProps, emat, mat, rng, tex, ventanaCanvas } from "./comun";
+import { Mueble } from "./muebles";
 
+// ---- colocación del sofá y de la tele (una sola fuente para el escenario y los encuadres) ----
+// El sofá (KayKit couch_pillows, frente hacia +Z del modelo) está girado para mirar a la tele.
+const SOFA_POS = { x: -0.25, z: 1.15 };
+const TV_POS: [number, number, number] = [-2.5, 0, 0.55];
+const dirSofaTele = (() => {
+  const dx = TV_POS[0] - SOFA_POS.x, dz = TV_POS[2] - SOFA_POS.z;
+  const l = Math.hypot(dx, dz);
+  return [dx / l, dz / l] as const;
+})();
 export const SOFA = (() => {
-  const x = -0.05, z = 1.42, yaw = 0.52, seatTop = 0.44;
-  const dx = 0.56;
+  const escala = 0.8;
+  const x = SOFA_POS.x, z = SOFA_POS.z, seatTop = 0.4;
+  // yaw del muñeco mirando a la tele (su frente es -sin/-cos) y giro del mueble (su frente es +sin/+cos)
+  const yaw = Math.atan2(-dirSofaTele[0], -dirSofaTele[1]);
+  const yawMueble = Math.atan2(dirSofaTele[0], dirSofaTele[1]);
+  // plazas: en el modelo (unidades KayKit × escala) la pelvis va en x = ±0,50 y z = -0,10
+  // (0,16 m por delante del respaldo, que está en z = -0,32 m)
+  const plaza = (lx: number, lz: number) => ({
+    x: x + (lx * Math.cos(yawMueble) + lz * Math.sin(yawMueble)) * escala,
+    z: z + (-lx * Math.sin(yawMueble) + lz * Math.cos(yawMueble)) * escala,
+  });
   return {
-    x, z, yaw, seatTop,
-    asientos: [
-      { x: x - dx * Math.cos(yaw), z: z + dx * Math.sin(yaw) },
-      { x: x + dx * Math.cos(yaw), z: z - dx * Math.sin(yaw) },
-    ],
+    x, z, yaw, yawMueble, escala, seatTop,
+    asientos: [plaza(0.5, -0.1), plaza(-0.5, -0.1)], // [0] a la derecha del que se sienta (madre), [1] padre
   };
 })();
-
-const maderaCanvas = () => {
-  const [c, g] = cv(256, 256);
-  const r = rng(5);
-  g.fillStyle = "#9a6f48"; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 8; i++) {
-    g.fillStyle = i % 2 ? "#a67a52" : "#8f6540";
-    g.fillRect(0, i * 32, 256, 30);
-    g.fillStyle = "rgba(60,38,20,0.35)"; g.fillRect(0, i * 32 + 30, 256, 2);
-  }
-  g.globalAlpha = 0.12; g.strokeStyle = "#5a3c22";
-  for (let i = 0; i < 50; i++) { const y = r() * 256; g.beginPath(); g.moveTo(r() * 256, y); g.lineTo(r() * 256, y + (r() - 0.5) * 6); g.stroke(); }
-  g.globalAlpha = 1;
-  return c;
-};
-
-const alfombraCanvas = () => {
-  const [c, g] = cv(256, 256);
-  g.fillStyle = "#8f3f3a"; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = "#e2c58f"; g.lineWidth = 8; g.strokeRect(14, 14, 228, 228);
-  g.strokeStyle = "#3f5568"; g.lineWidth = 4; g.strokeRect(34, 34, 188, 188);
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
-    g.fillStyle = (i + j) % 2 ? "#c9a26a" : "#5b6f80";
-    g.beginPath(); g.arc(64 + i * 32, 64 + j * 32, 6, 0, Math.PI * 2); g.fill();
-  }
-  return c;
-};
+export const TV_YAW = Math.atan2(-dirSofaTele[0], -dirSofaTele[1]); // la pantalla mira hacia el sofá
 
 // Retransmisión de la tele: render real del estadio grande con tu hermano jugando
 // (public/motor/tele_estadio.png, composición TeleEstadio) más un marcador sencillo encima.
@@ -66,10 +59,11 @@ const teleCanvas = (img: HTMLImageElement) => {
   return c;
 };
 
+const K = "muebles/kaykit/";
+
 export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) => {
   const noche = hora === "noche";
   const floorTex = useMemo(() => tex(maderaCanvas(), 4, 4), []);
-  const rugTex = useMemo(() => tex(alfombraCanvas()), []);
   // textura de la tele: se carga el render del estadio antes de dibujar (error claro si falta)
   const [tvTex, setTvTex] = useState<THREE.Texture | null>(null);
   const [tvHandle] = useState(() => delayRender("CasaFamiliar: tele (tele_estadio.png)"));
@@ -92,10 +86,6 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
   const winTex = useMemo(() => tex(ventanaCanvas(hora)), [hora]);
   const W = 6, D = 5, H = 2.8;
 
-  const sofaCol = "#6e8494", sofaLight = "#8198a8", wood = "#8a5f3a";
-  const tvAngle = 2.05;
-  const tvPos: [number, number, number] = [-2.5, 0, 0.55];
-
   return (
     <group>
       {/* ---- estructura de la habitación ---- */}
@@ -106,7 +96,7 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
         <planeGeometry args={[W, D]} />
       </mesh>
       {/* pared del fondo (z = +D/2) */}
-      <mesh position={[0, H / 2, D / 2]} material={mat("#d9c7ad", 0.95)}>
+      <mesh position={[0, H / 2, D / 2]} rotation={[0, Math.PI, 0]} material={mat("#d9c7ad", 0.95)}>
         <planeGeometry args={[W, H]} />
       </mesh>
       <mesh position={[0, 0.45, D / 2 - 0.01]} material={mat("#b99a76", 0.9)}>
@@ -120,7 +110,7 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
       </mesh>
 
       {/* ---- ventana con la hora del día ---- */}
-      <group position={[0.45, 1.98, D / 2 - 0.02]}>
+      <group position={[0.45, 1.98, D / 2 - 0.02]} rotation={[0, Math.PI, 0]}>
         <mesh material={new THREE.MeshBasicMaterial({ map: winTex, toneMapped: false })}>
           <planeGeometry args={[1.1, 1.05]} />
         </mesh>
@@ -133,64 +123,47 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
         ))}
       </group>
 
-      {/* ---- cuadro y estantería sencilla en la pared ---- */}
-      <mesh position={[-1.55, 2.02, D / 2 - 0.03]} material={mat("#7a5a3a", 0.7)}><boxGeometry args={[0.75, 0.55, 0.04]} /></mesh>
-      <mesh position={[-1.55, 2.02, D / 2 - 0.055]} material={mat("#cfe0e6", 0.8)}><boxGeometry args={[0.61, 0.41, 0.01]} /></mesh>
-      <mesh position={[-1.55, 2.02, D / 2 - 0.06]} material={mat("#5e86a8", 0.8)}><boxGeometry args={[0.35, 0.2, 0.01]} /></mesh>
+      {/* ---- cuadro en la pared del fondo (KayKit, colgado con anclaje "centro") ---- */}
+      <Mueble archivo={`${K}pictureframe_large_A.gltf`} posicion={[1.85, 2.02, D / 2 - 0.1]} yaw={Math.PI} escala={0.72} anclaje="centro" sombra={false} />
+      {/* estante pequeño de pared a la derecha del cuadro */}
+      <Mueble archivo={`${K}shelf_A_small.gltf`} posicion={[1.85, 1.32, D / 2 - 0.1]} yaw={Math.PI} escala={0.8} anclaje="centro" sombra={false} />
 
-      {/* ---- sofá (mirando hacia -z, al fondo del salón) ---- */}
-      <group position={[SOFA.x, 0, SOFA.z]} rotation={[0, SOFA.yaw, 0]}>
-        <mesh position={[0, 0.2, 0]} material={mat(sofaCol, 0.9)}><boxGeometry args={[2.3, 0.36, 0.85]} /></mesh>
-        <mesh position={[0, 0.61, 0.36]} material={mat(sofaCol, 0.9)}><boxGeometry args={[2.3, 0.82, 0.26]} /></mesh>
-        {[-1.05, 1.05].map((x) => (
-          <mesh key={x} position={[x, 0.56, 0]} material={mat(sofaCol, 0.9)}><boxGeometry args={[0.2, 0.36, 0.85]} /></mesh>
-        ))}
-        {[-0.56, 0.56].map((x) => (
-          <mesh key={x} position={[x, 0.44, -0.02]} material={mat(sofaLight, 0.95)}><boxGeometry args={[1.0, 0.16, 0.78]} /></mesh>
-        ))}
-        {/* cojines decorativos */}
-        <mesh position={[-0.95, 0.72, 0.2]} rotation={[0.25, 0.3, 0.1]} material={mat("#d9a441", 0.9)}><boxGeometry args={[0.38, 0.38, 0.12]} /></mesh>
-        <mesh position={[0.98, 0.72, 0.2]} rotation={[0.25, -0.3, -0.1]} material={mat("#b3574a", 0.9)}><boxGeometry args={[0.38, 0.38, 0.12]} /></mesh>
-        {[-1.0, 1.0].map((x) => <mesh key={x} position={[x, 0.025, -0.35]} material={mat("#3a2c22", 0.8)}><boxGeometry args={[0.1, 0.05, 0.1]} /></mesh>)}
-      </group>
+      {/* ---- sofá (KayKit couch_pillows con cojines), girado hacia la tele ---- */}
+      <Mueble archivo={`${K}couch_pillows.gltf`} posicion={[SOFA.x, 0, SOFA.z]} yaw={SOFA.yawMueble} escala={SOFA.escala} />
 
-      {/* ---- alfombra y mesa de centro ---- */}
-      <mesh position={[-0.05, 0.012, 0.3]} rotation={[-Math.PI / 2, 0, 0]} material={new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95 })}>
-        <planeGeometry args={[3.4, 2.2]} />
-      </mesh>
-      <group position={[-0.05, 0, 0.35]}>
-        <mesh position={[0, 0.4, 0]} material={mat(wood, 0.65)}><boxGeometry args={[1.15, 0.07, 0.58]} /></mesh>
-        {[-0.48, 0.48].map((x) => [-0.22, 0.22].map((z) => (
-          <mesh key={`${x}-${z}`} position={[x, 0.2, z]} material={mat("#6a4528", 0.75)}><boxGeometry args={[0.07, 0.4, 0.07]} /></mesh>
-        )))}
-        {/* bol de palomitas y dos vasos */}
-        <mesh position={[-0.25, 0.5, 0.02]} material={mat("#d94f3d", 0.8)}><cylinderGeometry args={[0.12, 0.09, 0.16, 18]} /></mesh>
-        <mesh position={[-0.25, 0.59, 0.02]} material={mat("#ffe49a", 0.9)}><sphereGeometry args={[0.09, 14, 10]} /></mesh>
-        {[0.15, 0.34].map((x, i) => (
-          <mesh key={i} position={[x, 0.47, -0.05]} material={mat("#cfe0e6", 0.5)}><cylinderGeometry args={[0.045, 0.04, 0.13, 14]} /></mesh>
+
+      {/* ---- mesa baja (KayKit table_low) delante del sofá, con palomitas y vasos ---- */}
+      <group position={[-1.7, 0, 0.82]} rotation={[0, SOFA.yawMueble, 0]}>
+        <Mueble archivo={`${K}table_low.gltf`} escala={0.55} />
+        {/* bol de palomitas y dos vasos sobre la mesa (tablero a 0,5 × 0,55 = 0,275 m) */}
+        <mesh position={[-0.3, 0.275 + 0.07, 0.05]} material={mat("#d94f3d", 0.8)}><cylinderGeometry args={[0.12, 0.09, 0.16, 18]} /></mesh>
+        <mesh position={[-0.3, 0.275 + 0.16, 0.05]} material={mat("#ffe49a", 0.9)}><sphereGeometry args={[0.09, 14, 10]} /></mesh>
+        {[0.18, 0.4].map((x, i) => (
+          <mesh key={i} position={[x, 0.275 + 0.065, -0.08]} material={mat("#cfe0e6", 0.5)}><cylinderGeometry args={[0.045, 0.04, 0.13, 14]} /></mesh>
         ))}
       </group>
 
-      {/* ---- televisión (a la izquierda, orientada hacia el sofá y la cámara) ---- */}
-      <group position={tvPos} rotation={[0, tvAngle, 0]}>
-        <mesh position={[0, 0.25, 0]} material={mat("#4a3527", 0.7)}><boxGeometry args={[1.3, 0.5, 0.42]} /></mesh>
-        <mesh position={[0, 0.2, 0.215]} material={mat("#6a4c36", 0.7)}><boxGeometry args={[1.12, 0.34, 0.02]} /></mesh>
-        <mesh position={[0, 1.38, 0]} material={mat("#16181e", 0.45)}><boxGeometry args={[1.52, 0.9, 0.08]} /></mesh>
+      {/* ---- televisión (KayKit cabinet_medium + pantalla con el partido de tu hermano) ---- */}
+      <group position={TV_POS} rotation={[0, TV_YAW, 0]}>
+        <Mueble archivo={`${K}cabinet_medium.gltf`} escala={0.8} />
+        <mesh position={[0, 1.3, 0.02]} material={mat("#16181e", 0.45)}><boxGeometry args={[1.42, 0.84, 0.08]} /></mesh>
         {tvTex && (
-          <mesh position={[0, 1.38, 0.045]} material={new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false })}>
-            <planeGeometry args={[1.4, 0.79]} />
+          <mesh position={[0, 1.3, 0.065]} material={new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false })}>
+            <planeGeometry args={[1.32, 0.74]} />
           </mesh>
         )}
-        <mesh position={[0, 0.86, 0]} material={mat("#22252c", 0.6)}><boxGeometry args={[0.3, 0.08, 0.18]} /></mesh>
-        <mesh position={[0, 0.79, 0]} material={mat("#22252c", 0.6)}><boxGeometry args={[0.5, 0.05, 0.3]} /></mesh>
       </group>
 
-      {/* ---- lámpara de pie ---- */}
-      <group position={[2.55, 0, 0.55]}>
-        <mesh position={[0, 0.03, 0]} material={mat("#3e3a35", 0.6, 0.4)}><cylinderGeometry args={[0.2, 0.22, 0.06, 20]} /></mesh>
-        <mesh position={[0, 0.8, 0]} material={mat("#5a4a36", 0.5, 0.4)}><cylinderGeometry args={[0.03, 0.03, 1.55, 12]} /></mesh>
-        <mesh position={[0, 1.65, 0]} material={emat(noche ? "#ffe0a0" : "#fff0cf")}><cylinderGeometry args={[0.2, 0.28, 0.34, 20, 1, true]} /></mesh>
+      {/* ---- lámpara de pie (KayKit) con bombilla encendida de noche ---- */}
+      <group position={[2.55, 0, 0.35]}>
+        <Mueble archivo={`${K}lamp_standing.gltf`} escala={0.62} />
+        {noche && <mesh position={[0, 1.42, 0]} material={emat("#ffe0a0")}><sphereGeometry args={[0.09, 12, 10]} /></mesh>}
       </group>
+
+      {/* ---- planta en maceta (KayKit) junto a la pared del fondo ---- */}
+      <Mueble archivo={`${K}cactus_medium_A.gltf`} posicion={[2.45, 0, 2.05]} yaw={-0.6} escala={0.8} />
+      {/* libros apilados en el suelo junto al sofá */}
+      <Mueble archivo={`${K}book_set.gltf`} posicion={[0.85, 0, 1.95]} yaw={0.5} escala={0.7} />
 
       {/* ---- luces según la hora ---- */}
       {noche ? (
@@ -198,7 +171,7 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
           <hemisphereLight args={["#8b9bd0", "#4a4458", 1.0]} />
           <directionalLight position={[0.8, 2.6, -3.2]} intensity={1.75} color="#e6ebff" />
           <pointLight position={[-1.55, 1.45, 0.05]} intensity={3.2} distance={7} color="#c4f0e2" />
-          <pointLight position={[2.4, 1.5, 0.5]} intensity={4.0} distance={8} color="#ffbe78" />
+          <pointLight position={[2.45, 1.42, 0.35]} intensity={4.0} distance={8} color="#ffbe78" />
           <directionalLight position={[2.6, 2.0, 2.3]} intensity={0.5} color="#8fa6e8" />
         </>
       ) : (
@@ -206,9 +179,24 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
           <hemisphereLight args={["#fff1de", "#8a7060", 1.15]} />
           <directionalLight position={[0.8, 2.6, -3.2]} intensity={1.9} color="#fff0dc" />
           <directionalLight position={[2.6, 2.0, 2.3]} intensity={1.4} color="#ffb478" />
-          <pointLight position={[2.4, 1.5, 0.5]} intensity={1.0} distance={5} color="#ffd296" />
+          <pointLight position={[2.45, 1.5, 0.35]} intensity={1.0} distance={5} color="#ffd296" />
         </>
       )}
     </group>
   );
+};
+
+const maderaCanvas = () => {
+  const [c, g] = cv(256, 256);
+  const r = rng(5);
+  g.fillStyle = "#9a6f48"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? "#a67a52" : "#8f6540";
+    g.fillRect(0, i * 32, 256, 30);
+    g.fillStyle = "rgba(60,38,20,0.35)"; g.fillRect(0, i * 32 + 30, 256, 2);
+  }
+  g.globalAlpha = 0.12; g.strokeStyle = "#5a3c22";
+  for (let i = 0; i < 50; i++) { const y = r() * 256; g.beginPath(); g.moveTo(r() * 256, y); g.lineTo(r() * 256, y + (r() - 0.5) * 6); g.stroke(); }
+  g.globalAlpha = 1;
+  return c;
 };

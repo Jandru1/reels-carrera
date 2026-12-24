@@ -15,7 +15,7 @@ import { GradaPueblo } from "../escenarios/GradaPueblo";
 import { CasaFamiliar } from "../escenarios/CasaFamiliar";
 import { Vestuario } from "../escenarios/Vestuario";
 import { EstadioGrande } from "../escenarios/EstadioGrande";
-import { PersonajeAnimado, PersonajeSentado, PiesPose } from "../escenarios/personajes";
+import { LuzPersonaje, PersonajeAnimado, PersonajeSentado, PiesPose, SOL_ESCENARIO } from "../escenarios/personajes";
 import { Expr, MunecoConfig } from "../variantes/muneco";
 import encuadresJson from "../../../assets/escenarios/encuadres.json";
 import tu from "../../../assets/reparto/tu.json";
@@ -70,7 +70,7 @@ export type MotorPlano = {
   duracion: number;
   escenario?: { nombre: string; hora?: "atardecer" | "noche"; publico?: boolean };
   camara?: string;
-  camara_parametros?: { distancia?: number; zoom?: number; barrido?: number };
+  camara_parametros?: { distancia?: number; zoom?: number; barrido?: number; altura?: number; aleja?: number; balanceo?: number };
   /** nombre del encuadre con nombre: "<Escenario>.<slot>" (sin coordenadas en el guion) */
   encuadre?: string;
   personajes?: MotorPersonaje[];
@@ -281,15 +281,23 @@ const redChute = (enc: EncuadreDef, frame: number) => {
   return 0.34 * (1 - Math.exp(-t2 / 0.035)) * Math.exp(-t2 / 0.2) * Math.cos((2 * Math.PI * t2) / 0.19);
 };
 
+const rotY = (v: THREE.Vector3, a: number) => {
+  const c = Math.cos(a), s = Math.sin(a);
+  return new THREE.Vector3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c);
+};
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
 const Camara: React.FC<{
-  shot: MotorPlano; u: number; enc: EncuadreDef; personajes: Resuelto[];
-}> = ({ shot, u, enc, personajes }) => {
+  /** u = avance suavizado (smoothstep) 0..1; t = avance lineal 0..1 (para movimientos "secos" y látigo) */
+  shot: MotorPlano; u: number; t: number; enc: EncuadreDef; personajes: Resuelto[];
+}> = ({ shot, u, t, enc, personajes }) => {
   const { camera } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
   const pos = new THREE.Vector3(...enc.posicion);
   const aim = new THREE.Vector3(...enc.objetivo);
   const p = shot.camara_parametros ?? {};
   let fov = enc.fov;
+  let balanceo = 0; // giro (roll) de la cámara en radianes
 
   if (shot.camara === "travelling lateral") {
     const dir = aim.clone().sub(pos).normalize();
@@ -320,14 +328,79 @@ const Camara: React.FC<{
       pos.set(cur[0] + offX, enc.posicion[1], cur[2] + offZ);
       aim.set(cur[0], cur[1] + 1.0, cur[2]);
     }
+  } else if (shot.camara === "descenso_esquina") {
+    // empieza alta y girada hacia una esquina, y desciende describiendo un arco hasta el encuadre final
+    const k = 1 - u;
+    const barrido = p.barrido ?? 0.55;
+    const altura = p.altura ?? 1.15;
+    const aleja = p.aleja ?? 0.14;
+    const rel = pos.clone().sub(aim);
+    const r = Math.hypot(rel.x, rel.z);
+    const a = Math.atan2(rel.x, rel.z) + barrido * k;
+    const rr = r * (1 + aleja * k);
+    pos.set(aim.x + rr * Math.sin(a), pos.y + altura * k, aim.z + rr * Math.cos(a));
+  } else if (shot.camara === "paneo") {
+    // la cámara se queda y la mirada barre en horizontal de un lado a otro
+    const barrido = p.barrido ?? 0.22;
+    const rel = aim.clone().sub(pos);
+    const r = rotY(rel, (u - 0.5) * barrido);
+    aim.copy(pos).add(r);
+  } else if (shot.camara === "zoom_vertiginoso") {
+    // efecto vértigo: la cámara retrocede mientras el campo de visión se cierra (el sujeto mantiene tamaño)
+    const aleja = p.aleja ?? 0.5;
+    const k = 1 + aleja * u;
+    pos.sub(aim).multiplyScalar(k).add(aim);
+    fov = (2 * Math.atan(Math.tan((enc.fov * Math.PI) / 360) / k) * 180) / Math.PI;
+  } else if (shot.camara === "latigo") {
+    // látigo: giro rapidísimo a mitad del plano con un ligero balanceo de cámara
+    const barrido = p.barrido ?? 0.85;
+    const e = smoothstep(clamp01((t - 0.15) / 0.5));
+    const rel = aim.clone().sub(pos);
+    aim.copy(pos).add(rotY(rel, -barrido * (1 - e)));
+    balanceo = (p.balanceo ?? 0.07) * Math.sin(Math.PI * e);
+  } else if (shot.camara === "sobre_hombra") {
+    // por encima del hombro del primer personaje, mirando al segundo (o al objetivo del encuadre)
+    const first = personajes[0];
+    if (first) {
+      const base = posEnPlano(first, u);
+      const fwd = new THREE.Vector2(-Math.sin(first.yaw), -Math.cos(first.yaw));
+      const right = new THREE.Vector2(-fwd.y, fwd.x);
+      const atras = 1.35 + 0.1 * u, lado = (p.barrido ?? 0.42) * (1 - 0.2 * (u - 0.5));
+      pos.set(base[0] - fwd.x * atras + right.x * lado, base[1] + 1.56, base[2] - fwd.y * atras + right.y * lado);
+      const second = personajes[1];
+      if (second) {
+        const b2 = posEnPlano(second, u);
+        aim.set(b2[0], b2[1] + 1.32, b2[2]);
+      }
+      fov = enc.fov * 0.92;
+    }
+  } else if (shot.camara === "zoom_seco") {
+    // zoom seco: acercamiento brusco al principio y luego quieto
+    const z = Math.max(1.05, p.zoom ?? 1.5);
+    const e = smoothstep(clamp01(t / 0.22));
+    const f = 1 / (1 + (z - 1) * e);
+    pos.sub(aim).multiplyScalar(f).add(aim);
+    balanceo = 0.018 * Math.exp(-Math.pow((t - 0.18) / 0.06, 2)); // pequeña sacudida del golpe
+  } else {
+    // "fijo": deriva casi imperceptible para que el plano nunca quede congelado
+    const dir = aim.clone().sub(pos).normalize();
+    const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+    pos.add(right.multiplyScalar(0.05 * (u - 0.5)));
+    pos.y += 0.012 * (u - 0.5);
+    pos.sub(aim).multiplyScalar(1 - 0.02 * u).add(aim);
   }
-  // "fijo": sin cambios
 
   cam.fov = fov;
   cam.near = 0.05;
   cam.far = 700;
   cam.position.copy(pos);
-  cam.up.set(0, 1, 0);
+  if (balanceo !== 0) {
+    const dir = aim.clone().sub(pos).normalize();
+    const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+    cam.up.set(0, 1, 0).multiplyScalar(Math.cos(balanceo)).add(right.multiplyScalar(Math.sin(balanceo))).normalize();
+  } else {
+    cam.up.set(0, 1, 0);
+  }
   cam.lookAt(aim);
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld(true);
@@ -425,7 +498,8 @@ const Escena3D: React.FC<{
   const cf = useCurrentFrame();
   const frame = frameOverride ?? cf;
   const frameClamp = Math.max(0, Math.min(frames - 1, frame));
-  const u = frames > 1 ? smoothstep(frameClamp / (frames - 1)) : 1;
+  const tLin = frames > 1 ? frameClamp / (frames - 1) : 1;
+  const u = smoothstep(tLin);
   // fotograma de la acción del plano: con resumen inicial, el plano empieza en offset (los primeros
   // fotogramas son el pre-roll que se ve detrás del texto)
   const fa = frameClamp - offset;
@@ -464,7 +538,7 @@ const Escena3D: React.FC<{
       {escNom === "CasaFamiliar" && <CasaFamiliar hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
       {escNom === "Vestuario" && <Vestuario hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} />}
       {escNom === "EstadioGrande" && <EstadioGrande hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
-      <Camara shot={shot} u={u} enc={enc} personajes={personajes} />
+      <Camara shot={shot} u={u} t={tLin} enc={enc} personajes={personajes} />
       {personajes.map((p, i) => {
         const cfg = REPARTO[p.nombre];
         if (!cfg) throw new Error(`Personaje desconocido en el motor: ${p.nombre}`);
@@ -478,15 +552,22 @@ const Escena3D: React.FC<{
               (POSE.muestras[p.nombre] ||= {})[f] = pies;
             }
           : undefined;
+        const luz = <LuzPersonaje position={pos} yaw={p.yaw} camara={enc.posicion} haciaSol={SOL_ESCENARIO[escNom] ?? [0.6, 0.8]} />;
         if (SENTADO.has(p.animacion)) {
           return (
-            <PersonajeSentado key={i} cfg={cfg} clip={p.animacion as any} expr={p.expresion}
-              position={pos} yaw={p.yaw} seatTop={p.asiento ?? 0.42} frame={fPersonaje} />
+            <React.Fragment key={i}>
+              {luz}
+              <PersonajeSentado cfg={cfg} clip={p.animacion as any} expr={p.expresion}
+                position={pos} yaw={p.yaw} seatTop={p.asiento ?? 0.42} frame={fPersonaje} />
+            </React.Fragment>
           );
         }
         return (
-          <PersonajeAnimado key={i} cfg={cfg} clip={p.animacion} expr={p.expresion}
-            position={pos} yaw={p.yaw} frame={fPersonaje} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
+          <React.Fragment key={i}>
+            {luz}
+            <PersonajeAnimado cfg={cfg} clip={p.animacion} expr={p.expresion}
+              position={pos} yaw={p.yaw} frame={fPersonaje} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
+          </React.Fragment>
         );
       })}
       <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={fa} frames={frames} u={u} />

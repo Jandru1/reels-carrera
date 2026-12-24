@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { cv, EscenarioProps, emat, mat, rng, tex, ventanaCanvas } from "./comun";
+import { Mueble } from "./muebles";
 
 export const VESTUARIO = { bancoZ: 1.05, bancoTop: 0.42 };
 
@@ -21,10 +22,6 @@ const sueloCanvas = () => {
   return c;
 };
 
-const taquilla = (i: number) => {
-  const doors = ["#ece6d8", "#2f56a0", "#ece6d8", "#9c2f38", "#2f56a0", "#ece6d8"];
-  return doors[i % doors.length];
-};
 
 export const Vestuario: React.FC<EscenarioProps & { mostrarBalon?: boolean }> = ({ hora = "atardecer", mostrarBalon = true }) => {
   const noche = hora === "noche";
@@ -42,7 +39,7 @@ export const Vestuario: React.FC<EscenarioProps & { mostrarBalon?: boolean }> = 
       <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]} material={mat("#d8d6cf", 0.95)}>
         <planeGeometry args={[W, D]} />
       </mesh>
-      <mesh position={[0, H / 2, D / 2]} material={mat("#e6e3da", 0.95)}><planeGeometry args={[W, H]} /></mesh>
+      <mesh position={[0, H / 2, D / 2]} rotation={[0, Math.PI, 0]} material={mat("#e6e3da", 0.95)}><planeGeometry args={[W, H]} /></mesh>
       <mesh position={[-W / 2, H / 2, 0]} rotation={[0, Math.PI / 2, 0]} material={mat("#dedbd2", 0.95)}><planeGeometry args={[D, H]} /></mesh>
       <mesh position={[W / 2, H / 2, 0]} rotation={[0, -Math.PI / 2, 0]} material={mat("#dbd8cf", 0.95)}><planeGeometry args={[D, H]} /></mesh>
       {/* zócalo azulado en las paredes */}
@@ -58,40 +55,12 @@ export const Vestuario: React.FC<EscenarioProps & { mostrarBalon?: boolean }> = 
         ))}
       </group>
 
-      {/* ---- fila de taquillas (pared del fondo) ---- */}
-      {Array.from({ length: 6 }, (_, i) => {
-        const x = -2.45 + i * 0.61;
-        const open = i === 2;
-        const doorCol = taquilla(i);
-        return (
-          <group key={i} position={[x, 0, 1.95]}>
-            <mesh position={[0, 1.1, 0]} material={mat("#8c7054", 0.8)}><boxGeometry args={[0.58, 1.95, 0.42]} /></mesh>
-            {!open && (
-              <mesh position={[0, 1.1, -0.22]} material={mat(doorCol, 0.6)}><boxGeometry args={[0.52, 1.82, 0.035]} /></mesh>
-            )}
-            {open && (
-              <>
-                {/* interior oscuro y puerta abierta */}
-                <mesh position={[0, 1.1, -0.19]} material={mat("#2c2a2b", 0.95)}><boxGeometry args={[0.5, 1.78, 0.03]} /></mesh>
-                <group position={[0.26, 1.1, -0.22]} rotation={[0, -1.15, 0]}>
-                  <mesh position={[-0.26, 0, 0]} material={mat(doorCol, 0.6)}><boxGeometry args={[0.52, 1.82, 0.035]} /></mesh>
-                </group>
-                {/* camiseta colgada dentro */}
-                <mesh position={[0, 1.42, -0.3]} material={mat("#f2efe7", 0.85)}><boxGeometry args={[0.36, 0.46, 0.06]} /></mesh>
-                <mesh position={[0, 1.6, -0.3]} material={mat("#9c2f38", 0.85)}><boxGeometry args={[0.37, 0.08, 0.07]} /></mesh>
-              </>
-            )}
-            {/* rejillas, tirador y placa */}
-            {[1.62, 1.72, 1.82].map((y, k) => (
-              <mesh key={k} position={[0, y, -0.245]} material={mat("#2b2d33", 0.7)}><boxGeometry args={[0.3, 0.03, 0.01]} /></mesh>
-            ))}
-            <mesh position={[0.17, 1.15, -0.25]} material={mat(metal, 0.35, 0.7)}><boxGeometry args={[0.035, 0.16, 0.03]} /></mesh>
-            <mesh position={[0, 1.98, -0.24]} material={mat("#f2efe7", 0.7)}><boxGeometry args={[0.22, 0.07, 0.02]} /></mesh>
-          </group>
-        );
-      })}
+      {/* ---- fila de taquillas (Kenney bookcaseClosed, CC0, 0,80 × 1,70 × 0,50 m) ---- */}
+      {[-2.4, -1.6, -0.8, 0, 0.8].map((x) => (
+        <Mueble key={x} archivo="muebles/kenney/bookcaseClosed.glb" posicion={[x, 0, 1.93]} escala={2.0} />
+      ))}
       {/* banco de tacos sobre las taquillas */}
-      <mesh position={[-0.95, 2.2, 1.92]} material={mat(woodDark, 0.75)}><boxGeometry args={[3.5, 0.05, 0.44]} /></mesh>
+      <mesh position={[-0.95, 1.72, 1.92]} material={mat(woodDark, 0.75)}><boxGeometry args={[3.5, 0.05, 0.44]} /></mesh>
 
       {/* ---- perchas con camisetas (pared derecha del fondo) ---- */}
       <mesh position={[2.15, 2.02, D / 2 - 0.06]} material={mat(metal, 0.4, 0.7)}><boxGeometry args={[0.95, 0.04, 0.04]} /></mesh>
@@ -118,17 +87,10 @@ export const Vestuario: React.FC<EscenarioProps & { mostrarBalon?: boolean }> = 
       {/* toalla colgada */}
       <mesh position={[1.4, 1.6, D / 2 - 0.05]} material={mat("#e7e4da", 0.95)}><boxGeometry args={[0.36, 0.62, 0.05]} /></mesh>
 
-      {/* ---- bancos de madera ---- */}
-      <group position={[0, 0, VESTUARIO.bancoZ]}>
-        <mesh position={[0, VESTUARIO.bancoTop - 0.03, 0]} material={mat(wood, 0.7)}><boxGeometry args={[4.4, 0.06, 0.4]} /></mesh>
-        <mesh position={[0, VESTUARIO.bancoTop - 0.06, 0]} material={mat(woodDark, 0.8)}><boxGeometry args={[4.4, 0.04, 0.32]} /></mesh>
-        {[-1.9, -0.65, 0.65, 1.9].map((x) => (
-          <group key={x}>
-            <mesh position={[x, 0.19, 0]} material={mat(metal, 0.45, 0.5)}><boxGeometry args={[0.05, 0.38, 0.34]} /></mesh>
-            <mesh position={[x, 0.02, 0]} material={mat(metal, 0.45, 0.5)}><boxGeometry args={[0.12, 0.04, 0.38]} /></mesh>
-          </group>
-        ))}
-      </group>
+      {/* ---- banco corrido (5 × Kenney benchCushionLow, CC0; asiento a 0,42 m) ---- */}
+      {[-1.764, -0.882, 0, 0.882, 1.764].map((x) => (
+        <Mueble key={x} archivo="muebles/kenney/benchCushionLow.glb" posicion={[x, 0, VESTUARIO.bancoZ]} escala={2.1} />
+      ))}
       {/* toallas dobladas y botas sobre el banco */}
       <mesh position={[-1.75, VESTUARIO.bancoTop + 0.04, VESTUARIO.bancoZ]} material={mat("#2f56a0", 0.95)}><boxGeometry args={[0.42, 0.08, 0.3]} /></mesh>
       <mesh position={[-1.75, VESTUARIO.bancoTop + 0.11, VESTUARIO.bancoZ]} material={mat("#f1eee6", 0.95)}><boxGeometry args={[0.4, 0.06, 0.28]} /></mesh>
@@ -154,18 +116,18 @@ export const Vestuario: React.FC<EscenarioProps & { mostrarBalon?: boolean }> = 
       {/* ---- luces ---- */}
       {noche ? (
         <>
-          <hemisphereLight args={["#d8e2ff", "#4a5068", 1.05]} />
-          <pointLight position={[0, 2.5, 0.3]} intensity={9} distance={10} decay={1.6} color="#eaf1ff" />
-          <pointLight position={[0, 2.4, 1.6]} intensity={5} distance={8} decay={1.6} color="#f2f6ff" />
-          <directionalLight position={[1.4, 2.4, -3.4]} intensity={1.9} color="#eef2ff" />
-          <directionalLight position={[-2.8, 2.2, -0.3]} intensity={0.7} color="#8fa6e8" />
+          <hemisphereLight args={["#d8e2ff", "#4a5068", 0.55]} />
+          <pointLight position={[0, 2.5, 0.3]} intensity={4.5} distance={10} decay={1.6} color="#eaf1ff" />
+          <pointLight position={[0, 2.4, 1.6]} intensity={2.5} distance={8} decay={1.6} color="#f2f6ff" />
+          <directionalLight position={[1.4, 2.4, -3.4]} intensity={1.2} color="#eef2ff" />
+          <directionalLight position={[-2.8, 2.2, -0.3]} intensity={0.5} color="#8fa6e8" />
         </>
       ) : (
         <>
-          <hemisphereLight args={["#fff4e6", "#7d7268", 1.1]} />
-          <pointLight position={[0, 2.5, 0.3]} intensity={7} distance={10} decay={1.6} color="#fff3dd" />
-          <directionalLight position={[1.4, 2.4, -3.4]} intensity={1.9} color="#fff2e2" />
-          <directionalLight position={[-2.8, 2.2, -0.3]} intensity={1.3} color="#ffb478" />
+          <hemisphereLight args={["#fff4e6", "#7d7268", 0.6]} />
+          <pointLight position={[0, 2.5, 0.3]} intensity={3.4} distance={10} decay={1.6} color="#fff3dd" />
+          <directionalLight position={[1.4, 2.4, -3.4]} intensity={1.15} color="#fff2e2" />
+          <directionalLight position={[-2.8, 2.2, -0.3]} intensity={0.75} color="#ffb478" />
         </>
       )}
     </group>

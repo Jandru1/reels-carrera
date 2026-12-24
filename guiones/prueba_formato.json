@@ -19,9 +19,11 @@
         "publico": false
       },
       "encuadre": "GradaPueblo.ojeadores_plano_medio",
-      "camara": "acercamiento",
+      "camara": "descenso_esquina",
       "camara_parametros": {
-        "zoom": 1.35
+        "barrido": 0.5,
+        "altura": 1.1,
+        "aleja": 0.12
       },
       "personajes": [
         {
@@ -49,7 +51,7 @@
         "publico": false
       },
       "encuadre": "GradaPueblo.ojeadores_primer_plano",
-      "camara": "fijo",
+      "camara": "zoom_seco",
       "personajes": [
         {
           "nombre": "ojeador2",
@@ -60,7 +62,10 @@
       "balon": null,
       "narrador": "Ninguno viene por tu hermano.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.45
+      }
     },
     {
       "duracion": 1.9,
@@ -91,7 +96,7 @@
         "publico": false
       },
       "encuadre": "CampoPueblo.porteria",
-      "camara": "fijo",
+      "camara": "zoom_vertiginoso",
       "personajes": [
         {
           "nombre": "tu",
@@ -114,7 +119,10 @@
           "volumen": 0.8
         }
       ],
-      "vineta": null
+      "vineta": null,
+      "camara_parametros": {
+        "aleja": 0.45
+      }
     },
     {
       "duracion": 1.8,
@@ -124,7 +132,7 @@
         "publico": false
       },
       "encuadre": "GradaPueblo.ojeadores_plano_medio",
-      "camara": "fijo",
+      "camara": "paneo",
       "personajes": [
         {
           "nombre": "ojeador1",
@@ -147,7 +155,10 @@
         }
       ],
       "vineta": null,
-      "motivo_sin_voz": "Los ojeadores aplauden el disparo: se oye el aplauso y la música sin narración."
+      "motivo_sin_voz": "Los ojeadores aplauden el disparo: se oye el aplauso y la música sin narración.",
+      "camara_parametros": {
+        "barrido": 0.22
+      }
     },
     {
       "duracion": 2.1,
@@ -209,7 +220,7 @@
         "publico": false
       },
       "encuadre": "GradaPueblo.tu_final",
-      "camara": "fijo",
+      "camara": "acercamiento",
       "personajes": [
         {
           "nombre": "tu",
@@ -221,7 +232,10 @@
       "narrador": "¿Y si es tu turno?",
       "sfx": [],
       "vineta": null,
-      "palabra_clave": "turno"
+      "palabra_clave": "turno",
+      "camara_parametros": {
+        "zoom": 1.3
+      }
     }
   ],
   "decision": {

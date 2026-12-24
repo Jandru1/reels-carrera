@@ -29,7 +29,8 @@ FPS = 30
 
 ESCENARIOS = ["CampoPueblo", "GradaPueblo", "CasaFamiliar", "Vestuario", "EstadioGrande"]
 HORAS = ["atardecer", "noche"]
-CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro alrededor"]
+CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro alrededor",
+           "descenso_esquina", "paneo", "zoom_vertiginoso", "latigo", "sobre_hombra", "zoom_seco"]
 ENCUADRES_PATH = os.path.join(ROOT, "assets", "escenarios", "encuadres.json")
 ENCUADRES = json.load(open(ENCUADRES_PATH, encoding="utf-8")) if os.path.exists(ENCUADRES_PATH) else {}
 MODOS_BALON = ["pie", "chute"]
@@ -281,7 +282,7 @@ def validar(guion, personajes_ok, anims_ok):
                     err(f"{pref} 'camara_parametros' debe ser un objeto")
                 else:
                     for k in cp:
-                        if k not in ("distancia", "zoom", "barrido"):
+                        if k not in ("distancia", "zoom", "barrido", "altura", "aleja", "balanceo"):
                             err(f"{pref} parámetro de cámara desconocido '{k}'")
                         elif not es_num(cp[k]) or (k == "zoom" and cp[k] <= 1):
                             err(f"{pref} camara_parametros.{k} debe ser un número válido (zoom > 1)")
@@ -847,7 +848,8 @@ def main():
         raise SystemExit("ERROR: el render ha fallado.")
 
     print("Verificando render...")
-    v = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "verificar_render.py"), out_path],
+    v = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "verificar_render.py"), out_path,
+                        "--props", props_path],
                        cwd=ROOT, capture_output=True, text=True)
     print(v.stdout.strip())
     if v.returncode != 0:

@@ -121,3 +121,6 @@ Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 * Planos finales: el protagonista de frente a cámara, salvo que el guion pida otra cosa.
 * Si el narrador dice algo ("los ojeadores aplauden"), el plano lo muestra.
 * Detalle al pedir diseños: cuanto más detallado, mejor sale.
+* Personajes sentados (sofá, banco): mueble y personaje miran en la misma dirección, la pelvis sobre el cojín (asiento ≈0,38-0,42 m), la espalda cerca del respaldo y los pies en el suelo; comprobarlo en un plano medio.
+* Sonidos: efectos reales de bibliotecas CC0 (BigSoundBank), no generados por código; créditos en `assets/audio/CREDITOS.md`.
+* Al tocar la luz de los personajes, comparar un recorte de la cara antes/después: la cara aprobada no se cambia.

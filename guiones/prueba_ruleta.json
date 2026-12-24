@@ -35,7 +35,7 @@
         "publico": false
       },
       "encuadre": "CampoPueblo.porteria",
-      "camara": "fijo",
+      "camara": "zoom_seco",
       "personajes": [
         {
           "nombre": "tu",
@@ -53,7 +53,10 @@
           "volumen": 0.55
         }
       ],
-      "vineta": null
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.55
+      }
     },
     {
       "duracion": 1.6,
@@ -63,7 +66,7 @@
         "publico": false
       },
       "encuadre": "CampoPueblo.porteria",
-      "camara": "fijo",
+      "camara": "zoom_vertiginoso",
       "personajes": [
         {
           "nombre": "tu",
@@ -82,7 +85,10 @@
           "volumen": 0.8
         }
       ],
-      "vineta": null
+      "vineta": null,
+      "camara_parametros": {
+        "aleja": 0.45
+      }
     },
     {
       "duracion": 2.0,
@@ -92,7 +98,7 @@
         "publico": false
       },
       "encuadre": "CampoPueblo.porteria",
-      "camara": "fijo",
+      "camara": "descenso_esquina",
       "personajes": [
         {
           "nombre": "tu",
@@ -105,7 +111,12 @@
       "narrador": "",
       "motivo_sin_voz": "Celebración del gol: se ve la animación de celebrar de la biblioteca con música y sin narración.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "camara_parametros": {
+        "barrido": 0.22,
+        "altura": 1.0,
+        "aleja": 0.12
+      }
     },
     {
       "duracion": 2.2,
@@ -115,9 +126,10 @@
         "publico": false
       },
       "encuadre": "GradaPueblo.ojeadores_plano_medio",
-      "camara": "acercamiento",
+      "camara": "latigo",
       "camara_parametros": {
-        "zoom": 1.25
+        "barrido": 0.55,
+        "balanceo": 0.06
       },
       "personajes": [
         {

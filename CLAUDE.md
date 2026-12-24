@@ -86,11 +86,11 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 5 con las 5 correcciones de la revisión hechas (24-12-2026), **pendiente de re-revisión del usuario; NO aprobada**. Después: fase 6 (Telegram).
-- Correcciones: ojeadores sentados de frente sobre el escalón como en 685171b (sin `mira_a`); boca de `celebracion` sin contorno marrón y hoja `out/hoja_expresiones.png` con las 11 expresiones; tele de casa con render real del estadio (`public/motor/tele_estadio.png`, composición `TeleEstadio`) y marcador; plano final `GradaPueblo.tu_final` de frente a cámara; palabra clave solo manual y máx. 3 por episodio (`MAX_PALABRAS_CLAVE`). Detalle en `HISTORIAL_TECNICO.md` y `guiones/FORMATO.md`.
-- Prueba: `guiones/prueba_formato.json` (EP. 0, 8 planos, decisión A/B, 21,8 s) → `out/prueba_formato.mp4` + previews; `guiones/prueba_ruleta.json` (EP. 1, chute → ruleta → gol → celebración → ojeadores, 11,0 s) → `out/prueba_ruleta.mp4` + previews. `verificar_render.py` OK y hojas revisadas a ojo.
+- **Fase**: 5 con las mejoras de ideas_thuann (sonido CC0, muebles CC0, luz de personaje, lenguaje de cámara, verificación ampliada) y padres sentados en el sofá (24-12-2026), **pendiente de revisión del usuario; NO aprobada**. Después: fase 6 (Telegram).
+- Cambios: sofá y tele de `CasaFamiliar` realineados (padres en el cojín, espalda al respaldo, pies al suelo, mirando a la tele); muebles CC0 KayKit (casa) y Kenney (vestuario) con `src/videos/escenarios/muebles.tsx`; luz de personaje (`LuzPersonaje`: contraluz cálido + frío y brillo suave, cara sin cambios); 6 cámaras nuevas (`descenso_esquina`, `paneo`, `zoom_vertiginoso`, `latigo`, `sobre_hombra`, `zoom_seco`; `fijo` con deriva) en `MotorGuion.tsx`, `motor_guion.py` y `guiones/FORMATO.md`; 7 efectos reales CC0 (BigSoundBank) → `assets/audio/CREDITOS.md`; `verificar_render.py` ampliado (luminancia 100-130, saturación, movimiento, pops, congelados, blancos/negros, EBU R128, silencios, hojas con nº de fotograma). Detalle en `HISTORIAL_TECNICO.md`.
+- Prueba: `guiones/prueba_formato.json` (EP. 0, 8 planos, 21,8 s) → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` (EP. 1, ruleta, 11,0 s) → `out/prueba_ruleta.mp4`; previews en `previews/`, `verificar_render.py` OK (aviso de luminancia en `ojeadores_primer_plano`), hojas en `out/verificacion/`.
 - Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
-- **Aprobado**: fase 5 (antes de estas correcciones), fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`.
+- **Aprobado**: fase 5 (antes de estas correcciones), fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`; ojeadores y escena de la tele (última revisión).
 - Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 

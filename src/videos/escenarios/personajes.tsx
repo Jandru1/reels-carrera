@@ -41,6 +41,74 @@ const Ready: React.FC<{ onReady: () => void }> = ({ onReady }) => {
   return null;
 };
 
+// ---- Luz de personaje (idea 6): borde cálido por el lado del sol, borde frío por el lado opuesto y
+// un pequeño resplandor interior en la cabeza. No cambia la cara ni la geometría del muñeco. ----
+// Dirección horizontal (x, z) hacia la luz principal de cada escenario (la del sol / ventana cálida).
+export const SOL_ESCENARIO: Record<string, [number, number]> = {
+  CampoPueblo: [0.14, 0.99],
+  GradaPueblo: [0.14, 0.99],
+  CasaFamiliar: [0.75, 0.66],
+  Vestuario: [-0.99, -0.11],
+  EstadioGrande: [0.06, -1.0],
+};
+
+export const LuzPersonaje: React.FC<{
+  position: [number, number, number];
+  /** yaw del personaje (para saber hacia dónde está su cara) */
+  yaw?: number;
+  /** dirección horizontal (x, z) hacia el sol en el mundo */
+  haciaSol?: [number, number];
+  /** posición de la cámara del plano: el borde va por detrás del personaje para no ensuciar la cara */
+  camara?: [number, number, number];
+  escala?: number;
+  /** 0 = sin luz, 1 = normal */
+  fuerza?: number;
+}> = ({ position, yaw = 0, haciaSol = [0.6, 0.8], camara, escala = 1, fuerza = 1 }) => {
+  const rim = useRef<THREE.SpotLight>(null);
+  const kicker = useRef<THREE.SpotLight>(null);
+  const tgtRim = useMemo(() => new THREE.Object3D(), []);
+  const tgtKicker = useMemo(() => new THREE.Object3D(), []);
+  useEffect(() => {
+    if (rim.current) rim.current.target = tgtRim;
+    if (kicker.current) kicker.current.target = tgtKicker;
+  }, [tgtRim, tgtKicker]);
+  const l = Math.hypot(haciaSol[0], haciaSol[1]) || 1;
+  const sx = haciaSol[0] / l, sz = haciaSol[1] / l;
+  const e = escala;
+  const cy = 1.22 * e; // pecho / cuello
+  // eje personaje → cámara en horizontal
+  let cx = camara ? camara[0] - position[0] : 0;
+  let cz = camara ? camara[2] - position[2] : 1;
+  const cl = Math.hypot(cx, cz) || 1;
+  cx /= cl; cz /= cl;
+  // lado del sol respecto a ese eje (producto cruzado en el plano xz)
+  const lado = cx * sz - cz * sx >= 0 ? 1 : -1;
+  // detrás del personaje (opuesto a la cámara), girado 66° hacia el lado del sol (cálido) o al contrario (frío)
+  const gira = (ang: number) => {
+    const bx = -cx, bz = -cz, c = Math.cos(ang), s = Math.sin(ang);
+    return [bx * c + bz * s, -bx * s + bz * c] as const;
+  };
+  const [rx, rz] = gira(1.15 * lado);
+  const [kx, kz] = gira(-1.15 * lado);
+  // resplandor interior suave: una luz muy débil delante de la cara
+  const fwd = [-Math.sin(yaw), -Math.cos(yaw)] as const;
+  return (
+    <group position={position}>
+      <primitive object={tgtRim} position={[0, cy + 0.12 * e, 0]} />
+      <primitive object={tgtKicker} position={[0, cy + 0.22 * e, 0]} />
+      {/* rim cálido desde el lado del sol (detrás y arriba) */}
+      <spotLight ref={rim} position={[rx * 1.45 * e, cy + 0.62 * e, rz * 1.45 * e]} color="#ffd8a8"
+        intensity={2.6 * fuerza * e * e} distance={5 * e} angle={0.62} penumbra={0.9} decay={1.5} />
+      {/* kicker frío por el lado opuesto (también detrás) */}
+      <spotLight ref={kicker} position={[kx * 1.35 * e, cy + 0.3 * e, kz * 1.35 * e]} color="#8fb4ff"
+        intensity={1.1 * fuerza * e * e} distance={4.5 * e} angle={0.62} penumbra={0.9} decay={1.5} />
+      {/* resplandor interior: luz cálida muy tenue delante de la cara */}
+      <pointLight position={[fwd[0] * 0.42 * e, 1.48 * e, fwd[1] * 0.42 * e]} color="#ffe2bd"
+        intensity={0.03 * fuerza * e * e} distance={0.9 * e} decay={2} />
+    </group>
+  );
+};
+
 export type PiesPose = { left: THREE.Vector3; right: THREE.Vector3 };
 
 /** Posición de los pies en el espacio local del grupo del personaje (pies = tobillos) */
