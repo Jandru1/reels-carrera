@@ -1,7 +1,7 @@
 {
   "formato": "reel-carrera-guion/1",
   "titulo": "Dos ojeadores en la grada",
-  "duracion_objetivo": 19.0,
+  "duracion_objetivo": 17.2,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Dos ojeadores sentados en la grada de piedra al atardecer, mirando al campo mientras la cámara se acerca a ellos.",
@@ -118,22 +118,6 @@
     },
     {
       "duracion": 1.8,
-      "narrador": "",
-      "sfx": [
-        {
-          "nombre": "destello",
-          "en": 0.0,
-          "volumen": 0.35
-        }
-      ],
-      "vineta": {
-        "tipo": "comic",
-        "de_plano": 4,
-        "en": 0.62
-      }
-    },
-    {
-      "duracion": 1.8,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -157,8 +141,15 @@
       ],
       "balon": null,
       "narrador": "",
-      "sfx": [],
-      "vineta": null
+      "sfx": [
+        {
+          "nombre": "aplauso",
+          "en": 0.0,
+          "volumen": 0.5
+        }
+      ],
+      "vineta": null,
+      "motivo_sin_voz": "Los ojeadores aplauden el disparo: se oye el aplauso y la música sin narración."
     },
     {
       "duracion": 2.1,
@@ -203,21 +194,24 @@
       "personajes": [],
       "balon": null,
       "narrador": "",
-      "sfx": [],
+      "sfx": [
+        {
+          "nombre": "ambiente_tele",
+          "en": 0.0,
+          "volumen": 0.45
+        }
+      ],
       "vineta": null
     },
     {
       "duracion": 2.3,
       "escenario": {
-        "nombre": "CampoPueblo",
+        "nombre": "GradaPueblo",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CampoPueblo.tu_mirando_grada",
-      "camara": "acercamiento",
-      "camara_parametros": {
-        "zoom": 1.55
-      },
+      "encuadre": "GradaPueblo.tu_mirando_grada",
+      "camara": "fijo",
       "personajes": [
         {
           "nombre": "tu",

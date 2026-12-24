@@ -118,6 +118,8 @@ const SFX_AUDIO: Record<string, { file: string; vol: number }> = {
   chute: { file: "audio/sfx_chute.wav", vol: 0.55 },
   red: { file: "audio/sfx_red.wav", vol: 0.8 },
   destello: { file: "audio/sfx_destello.wav", vol: 0.35 },
+  aplauso: { file: "audio/sfx_aplauso.wav", vol: 0.5 },
+  ambiente_tele: { file: "audio/sfx_ambiente_tele.wav", vol: 0.45 },
 };
 
 const MUSICA_AUDIO: Record<string, string> = {
@@ -153,7 +155,13 @@ const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
     if (!slot) throw new Error(`Encuadre ${shot.encuadre}: no hay posición para '${c.nombre}'`);
     let yaw = slot.yaw ?? 0;
     if (c.mira_a) {
-      const obj = enc.miradas?.[c.mira_a];
+      // mirada: nombre del encuadre ("campo", "tele", "grada"), "camara" o el nombre de otro personaje del plano
+      let obj: Vec3 | undefined = enc.miradas?.[c.mira_a];
+      if (!obj && c.mira_a === "camara") obj = enc.posicion;
+      if (!obj) {
+        const otro = (shot.personajes ?? []).find((o) => o.nombre !== c.nombre && o.nombre === c.mira_a);
+        if (otro) obj = enc.personajes?.[otro.nombre]?.posicion;
+      }
       if (!obj) throw new Error(`Encuadre ${shot.encuadre}: mirada desconocida '${c.mira_a}'`);
       yaw = yawHacia(slot.posicion, obj);
     }
@@ -528,7 +536,7 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces }) => {
               if (!def) throw new Error(`Efecto desconocido en el motor: ${s.nombre}`);
               const from = Math.round((s.en ?? 0) * FPS);
               return (
-                <Sequence key={k} from={from} durationInFrames={30}>
+                <Sequence key={k} from={from} durationInFrames={90}>
                   <Audio src={staticFile(def.file)} volume={s.volumen ?? def.vol} />
                 </Sequence>
               );

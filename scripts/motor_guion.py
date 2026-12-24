@@ -40,9 +40,14 @@ EXPRESIONES = [
     "ambicion", "preocupacion", "sorpresa", "enfado", "ilusion", "chuleria",
 ]
 MUSICA = {"musica_tension": "audio/musica_tension.wav"}
-SFX = {"chute": "audio/sfx_chute.wav", "red": "audio/sfx_red.wav", "destello": "audio/sfx_destello.wav"}
+SFX = {
+    "chute": "audio/sfx_chute.wav", "red": "audio/sfx_red.wav", "destello": "audio/sfx_destello.wav",
+    "aplauso": "audio/sfx_aplauso.wav", "ambiente_tele": "audio/sfx_ambiente_tele.wav",
+}
 FORMATO = "reel-carrera-guion/1"
 MAX_CARACTERES_AVISO = 150
+MAX_SIN_VOZ = 1.5       # segundos máximos de plano sin narración (salvo motivo_sin_voz)
+MAX_VINETAS = 1         # como máximo una viñeta por episodio, solo en el momento clave
 
 
 def recursos():
@@ -194,14 +199,13 @@ def validar(guion, personajes_ok, anims_ok):
             if not isinstance(personajes, list):
                 err(f"{pref} 'personajes' debe ser una lista")
                 personajes = []
-            nombres_plano = []
+            nombres_plano = [c.get("nombre") for c in personajes if isinstance(c, dict)]
             for j, c in enumerate(personajes, 1):
                 cp2 = f"plano {n}, personaje {j}:"
                 if not isinstance(c, dict):
                     err(f"{cp2} debe ser un objeto")
                     continue
                 nombre = c.get("nombre")
-                nombres_plano.append(nombre)
                 if nombre not in personajes_ok:
                     err(f"{cp2} personaje desconocido '{nombre}' (válidos: {', '.join(sorted(personajes_ok))})")
                 for coord in ("posicion", "yaw", "hasta", "asiento"):
@@ -209,9 +213,13 @@ def validar(guion, personajes_ok, anims_ok):
                         err(f"{cp2} '{coord}' no se escribe en el guion: viene del encuadre con nombre")
                 if isinstance(enc_def, dict) and nombre not in slots:
                     err(f"{cp2} el encuadre '{enc}' no tiene sitio para '{nombre}' (sitios: {', '.join(sorted(slots)) or 'ninguno'})")
-                if "mira_a" in c and c["mira_a"] not in miradas:
-                    err(f"{cp2} mirada desconocida '{c['mira_a']}' en el encuadre '{enc}' "
-                        f"(válidas: {', '.join(sorted(miradas)) or 'ninguna'})")
+                if "mira_a" in c:
+                    mira = c["mira_a"]
+                    otros = [x for x in nombres_plano if x != nombre]
+                    validas = sorted(set(miradas) | {"camara"} | set(otros))
+                    if not isinstance(mira, str) or mira not in validas:
+                        err(f"{cp2} mirada desconocida '{mira}' en el encuadre '{enc}' "
+                            f"(válidas: {', '.join(validas) or 'ninguna'})")
                 anim = c.get("animacion")
                 if anim not in anims_ok:
                     err(f"{cp2} animación desconocida '{anim}' (debe existir en assets/mixamo/biblioteca.json)")
@@ -238,6 +246,14 @@ def validar(guion, personajes_ok, anims_ok):
             err(f"{pref} 'narrador' debe ser texto")
         else:
             total_chars += len(narrador.strip())
+        motivo = p.get("motivo_sin_voz")
+        if "motivo_sin_voz" in p and (not isinstance(motivo, str) or not motivo.strip()):
+            err(f"{pref} 'motivo_sin_voz' debe ser texto no vacío")
+        if isinstance(narrador, str) and not narrador.strip() and es_num(dur) and dur > MAX_SIN_VOZ:
+            if not isinstance(motivo, str) or not motivo.strip():
+                err(f"{pref} está {dur:.2f} s sin voz (más de {MAX_SIN_VOZ} s): escribe 'motivo_sin_voz' "
+                    f"o acorta el plano")
+        infos[-1]["motivo"] = motivo if isinstance(motivo, str) and motivo.strip() else None
 
         sfx = p.get("sfx", [])
         if not isinstance(sfx, list):
@@ -256,6 +272,10 @@ def validar(guion, personajes_ok, anims_ok):
                 err(f"{pref} sfx {k}: 'en' debe estar entre 0 y la duración del plano")
             if "volumen" in s and (not es_num(s["volumen"]) or not (0 <= s["volumen"] <= 1)):
                 err(f"{pref} sfx {k}: 'volumen' debe estar entre 0 y 1")
+
+    n_vinetas = sum(1 for p in planos if isinstance(p, dict) and isinstance(p.get("vineta"), dict))
+    if n_vinetas > MAX_VINETAS:
+        err(f"hay {n_vinetas} viñetas: como máximo {MAX_VINETAS} por episodio y solo en el momento clave")
 
     # Referencias de viñetas de cómic a planos 3D del mismo guion
     for n, p in enumerate(planos, 1):
@@ -301,6 +321,12 @@ def generar_voces(guion, slug):
     for i, p in enumerate(guion["planos"], 1):
         texto = (p.get("narrador") or "").strip()
         if not texto:
+            motivo = p.get("motivo_sin_voz")
+            if p["duracion"] > MAX_SIN_VOZ and not (isinstance(motivo, str) and motivo.strip()):
+                raise SystemExit(
+                    f"ERROR: el plano {i} dura {p['duracion']:.2f} s sin voz (más de {MAX_SIN_VOZ} s) y no "
+                    "tiene 'motivo_sin_voz'. No se ha renderizado nada."
+                )
             voces.append({"audio": "", "words": []})
             continue
         key = hashlib.sha1((texto + "|" + cfg).encode("utf-8")).hexdigest()[:12]
@@ -329,6 +355,21 @@ def generar_voces(guion, slug):
                     f"ERROR: la narración del plano {i} termina en {fin:.2f} s y el plano dura {p['duracion']:.2f} s. "
                     "Acorta el texto o alarga el plano. No se ha renderizado nada."
                 )
+        motivo = p.get("motivo_sin_voz")
+        if isinstance(motivo, str) and motivo.strip():
+            motivo = motivo.strip()
+        else:
+            motivo = None
+        hueco = 0.0
+        if palabras:
+            hueco = max(palabras[0]["start"], p["duracion"] - palabras[-1]["end"])
+        else:
+            hueco = p["duracion"]
+        if hueco > MAX_SIN_VOZ and motivo is None:
+            raise SystemExit(
+                f"ERROR: el plano {i} queda {hueco:.2f} s sin voz (más de {MAX_SIN_VOZ} s) y no tiene "
+                "'motivo_sin_voz'. Acorta el plano o justifícalo en el guion. No se ha renderizado nada."
+            )
         voces.append({"audio": f"audio/motor/{nombre}.mp3", "words": palabras})
     return voces
 

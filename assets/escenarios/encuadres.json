@@ -74,42 +74,11 @@
           1.5
         ]
       }
-    },
-    "tu_mirando_grada": {
-      "descripcion": "Plano medio de tu personaje en el campo, de frente a tres cuartos, mirando hacia la grada (la cámara queda en su línea de mirada).",
-      "posicion": [
-        10.3,
-        1.4,
-        3.0
-      ],
-      "objetivo": [
-        12.6,
-        1.12,
-        -1.0
-      ],
-      "fov": 40,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            12.6,
-            0,
-            -1.0
-          ],
-          "yaw": -0.55
-        }
-      },
-      "miradas": {
-        "grada": [
-          0,
-          1.4,
-          14.9
-        ]
-      }
     }
   },
   "GradaPueblo": {
     "ojeadores_plano_medio": {
-      "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo.",
+      "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
         0.22,
         1.8,
@@ -126,17 +95,17 @@
           "posicion": [
             -0.85,
             0,
-            15.16
+            15.01
           ],
-          "asiento": 0.42
+          "asiento": 0.48
         },
         "ojeador2": {
           "posicion": [
             0.55,
             0,
-            16.11
+            15.96
           ],
-          "asiento": 0.84
+          "asiento": 0.9
         }
       },
       "miradas": {
@@ -148,7 +117,7 @@
       }
     },
     "ojeadores_primer_plano": {
-      "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo.",
+      "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
         0.75,
         1.45,
@@ -165,17 +134,17 @@
           "posicion": [
             -0.85,
             0,
-            15.16
+            15.01
           ],
-          "asiento": 0.42
+          "asiento": 0.48
         },
         "ojeador2": {
           "posicion": [
             0.55,
             0,
-            16.11
+            15.96
           ],
-          "asiento": 0.84
+          "asiento": 0.9
         }
       },
       "miradas": {
@@ -185,11 +154,42 @@
           -1.0
         ]
       }
+    },
+    "tu_mirando_grada": {
+      "descripcion": "Plano por detrás a tres cuartos de tu personaje en el campo, girado hacia la grada de piedra; la grada ocupa el fondo con el pueblo y el atardecer detrás.",
+      "posicion": [
+        -3.5,
+        1.55,
+        3.0
+      ],
+      "objetivo": [
+        0.0,
+        1.2,
+        11.5
+      ],
+      "fov": 50,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            -2.0,
+            0,
+            8.5
+          ],
+          "yaw": 2.47
+        }
+      },
+      "miradas": {
+        "grada": [
+          3.5,
+          1.4,
+          15.2
+        ]
+      }
     }
   },
   "CasaFamiliar": {
     "sofa_mirando_tele": {
-      "descripcion": "Salón de casa: tus padres sentados en el sofá, de frente a tres cuartos, mirando hacia la televisión (fuera de cuadro a su izquierda).",
+      "descripcion": "Salón de casa: tus padres sentados en el borde delantero de los cojines del sofá, girados hacia la televisión; cadera sobre el cojín y piernas por delante del borde del sofá.",
       "posicion": [
         -2.63,
         1.48,
@@ -204,19 +204,19 @@
       "personajes": {
         "padre": {
           "posicion": [
-            -0.536,
+            -0.67,
             0,
-            1.698
+            1.464
           ],
-          "asiento": 0.44
+          "asiento": 0.52
         },
         "madre": {
           "posicion": [
-            0.436,
+            0.302,
             0,
-            1.142
+            0.908
           ],
-          "asiento": 0.44
+          "asiento": 0.52
         }
       },
       "miradas": {
@@ -262,7 +262,7 @@
           "posicion": [
             0.35,
             0,
-            1.05
+            0.99
           ],
           "asiento": 0.42
         },
@@ -270,7 +270,7 @@
           "posicion": [
             -0.55,
             0,
-            1.05
+            0.99
           ],
           "asiento": 0.42
         }
