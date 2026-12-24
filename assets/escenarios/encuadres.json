@@ -182,32 +182,32 @@
   },
   "CasaFamiliar": {
     "sofa_mirando_tele": {
-      "descripcion": "Salón de casa: tus padres sentados en los cojines del sofá (KayKit couch_pillows), de espaldas al respaldo y mirando a la televisión; cadera sobre el cojín y pies en el suelo.",
+      "descripcion": "Salón de casa: tus padres sentados en el borde delantero de los cojines del sofá (KayKit couch_pillows), de frente a la televisión; la espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo.",
       "posicion": [
-        -2.63,
-        1.48,
-        -3.09
+        -2.8,
+        1.5,
+        -3.38
       ],
       "objetivo": [
-        -0.15,
-        1.02,
-        1.18
+        -0.56,
+        0.92,
+        1.07
       ],
       "fov": 52,
       "personajes": {
         "padre": {
           "posicion": [
-            -0.07,
+            -0.456,
             0,
-            0.784
+            0.681
           ],
           "asiento": 0.4
         },
         "madre": {
           "posicion": [
-            -0.276,
+            -0.662,
             0,
-            1.557
+            1.454
           ],
           "asiento": 0.4
         }

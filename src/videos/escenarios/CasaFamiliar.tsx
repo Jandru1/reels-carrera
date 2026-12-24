@@ -24,15 +24,16 @@ export const SOFA = (() => {
   // yaw del muñeco mirando a la tele (su frente es -sin/-cos) y giro del mueble (su frente es +sin/+cos)
   const yaw = Math.atan2(-dirSofaTele[0], -dirSofaTele[1]);
   const yawMueble = Math.atan2(dirSofaTele[0], dirSofaTele[1]);
-  // plazas: en el modelo (unidades KayKit × escala) la pelvis va en x = ±0,50 y z = -0,10
-  // (0,16 m por delante del respaldo, que está en z = -0,32 m)
+  // plazas: en el modelo (unidades KayKit × escala) la pelvis va en x = ±0,50 y z = 0,45, en el borde
+  // delantero del cojín (el asiento es muy hondo: así las piernas cuelgan por delante y los pies
+  // llegan al suelo sin clavarse en el cojín)
   const plaza = (lx: number, lz: number) => ({
     x: x + (lx * Math.cos(yawMueble) + lz * Math.sin(yawMueble)) * escala,
     z: z + (-lx * Math.sin(yawMueble) + lz * Math.cos(yawMueble)) * escala,
   });
   return {
     x, z, yaw, yawMueble, escala, seatTop,
-    asientos: [plaza(0.5, -0.1), plaza(-0.5, -0.1)], // [0] a la derecha del que se sienta (madre), [1] padre
+    asientos: [plaza(0.5, 0.45), plaza(-0.5, 0.45)], // [0] a la derecha del que se sienta (madre), [1] padre
   };
 })();
 export const TV_YAW = Math.atan2(-dirSofaTele[0], -dirSofaTele[1]); // la pantalla mira hacia el sofá

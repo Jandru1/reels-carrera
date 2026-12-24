@@ -777,8 +777,17 @@ const Ruleta: React.FC<{ ruleta: MotorRuletaProp; frames: number; fondo: React.R
   });
   const ganadora = wedges.find((w) => w.texto === ruleta.resultado) ?? wedges[0];
   const TURNOS = 5;
-  // la ruleta gira en sentido horario; la aguja está arriba (0°): el centro de la ganadora debe quedar arriba
-  const objetivoRot = TURNOS * 360 + ((360 - (ganadora.mid % 360)) % 360);
+  // parada en un punto interior aleatorio de la opción ganadora (estable para el mismo guion), con margen
+  // respecto a los bordes para que la aguja no quede clavada en la línea ni siempre en el centro
+  const semilla = `${ruleta.titulo ?? ""}|${opciones.map((o) => `${o.texto}:${o.probabilidad}`).join("|")}|${ruleta.resultado}`;
+  let hash = 2166136261;
+  for (let i = 0; i < semilla.length; i++) hash = Math.imul(hash ^ semilla.charCodeAt(i), 16777619);
+  const azar = ((hash >>> 0) % 10000) / 10000;
+  const ancho = ganadora.a1 - ganadora.a0;
+  const margen = Math.max(4, ancho * 0.12);
+  const punto = ganadora.a0 + margen + azar * Math.max(0, ancho - 2 * margen);
+  // la ruleta gira en sentido horario; la aguja está arriba (0°): el punto de parada debe quedar arriba
+  const objetivoRot = TURNOS * 360 + ((360 - (punto % 360)) % 360);
   const spinEnd = Math.max(1, Math.round(frames * 0.72));
   const rotAt = (f: number) => {
     const p = Math.max(0, Math.min(1, f / spinEnd));
@@ -817,12 +826,12 @@ const Ruleta: React.FC<{ ruleta: MotorRuletaProp; frames: number; fondo: React.R
       <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, rgba(10,8,16,0.18) 0%, rgba(10,8,16,0.60) 72%)" }} />
       {ticks.map((f, i) => (
         <Sequence key={i} from={f} durationInFrames={3}>
-          <Audio src={staticFile("audio/sfx_tic.wav")} volume={0.42} />
+          <Audio src={staticFile("audio/sfx_tic.wav")} volume={0.21} />
         </Sequence>
       ))}
       {parada && (
         <Sequence from={spinEnd} durationInFrames={21}>
-          <Audio src={staticFile("audio/sfx_ruleta_parada.wav")} volume={0.9} />
+          <Audio src={staticFile("audio/sfx_ruleta_parada.wav")} volume={0.45} />
         </Sequence>
       )}
       <div style={{ zIndex: 2, textAlign: "center", transform: `scale(${0.88 + 0.12 * entrada})`, opacity: Math.min(1, entrada * 1.5) }}>

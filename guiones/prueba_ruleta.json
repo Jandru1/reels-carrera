@@ -126,11 +126,8 @@
         "publico": false
       },
       "encuadre": "GradaPueblo.ojeadores_plano_medio",
-      "camara": "latigo",
-      "camara_parametros": {
-        "barrido": 0.55,
-        "balanceo": 0.06
-      },
+      "camara": "fijo",
+      "camara_parametros": {},
       "personajes": [
         {
           "nombre": "ojeador1",
