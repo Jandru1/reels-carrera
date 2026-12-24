@@ -94,11 +94,11 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 5 con las mejoras de ideas_thuann y correcciones del 24-12-2026, **pendiente de revisión del usuario; NO aprobada**. Hecho (24-12-2026): campo `cierre` en el motor (pantalla final sin votación, excluyente con `decision`), etiqueta `PRUEBA` en guiones de prueba (`prueba: true`), excepción del episodio 0 en CLAUDE.md y BIBLIA.md, regla de una sola fuente, modos "episodio nuevo" y "registrar votos" en la skill director y `MANUAL.md`. **Siguiente: episodio 0 con el modo episodio nuevo**; después, fase 6 (Telegram).
+- **Fase**: 5 **aprobada por el usuario** (24-12-2026), con las mejoras de ideas_thuann y correcciones del 24-12-2026. Hecho (24-12-2026): campo `cierre` en el motor (pantalla final sin votación, excluyente con `decision`), etiqueta `PRUEBA` en guiones de prueba (`prueba: true`), excepción del episodio 0 en CLAUDE.md y BIBLIA.md, regla de una sola fuente, modos "episodio nuevo" y "registrar votos" en la skill director y `MANUAL.md`. **Siguiente: episodio 0 con el modo episodio nuevo**; después, fase 6 (Telegram).
 - Cambios (24-12-2026): padres de `CasaFamiliar.sofa_mirando_tele` sentados en el borde delantero del cojín con encuadre reencuadrado; ruleta con volumen a la mitad (tic 0,21, parada 0,45) y parada en un punto aleatorio estable dentro del sector ganador (margen 12 %); `prueba_ruleta` plano 4 con cámara `fijo`; lecciones nuevas en la skill director y en `guiones/FORMATO.md`.
 - Prueba: `guiones/prueba_formato.json` (etiqueta PRUEBA, 8 planos, 21,8 s) → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` (etiqueta PRUEBA, ruleta, 11,0 s) → `out/prueba_ruleta.mp4`; previews en `previews/`, `verificar_render.py` OK (aviso de luminancia en `prueba_ruleta` plano 1 y en `ojeadores_primer_plano` de `prueba_formato`), hojas en `out/verificacion/`.
 - Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
-- **Aprobado**: fase 5 (antes de las correcciones), fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`; ojeadores y escena de la tele.
+- **Aprobado**: fase 5 (24-12-2026, incluye las correcciones), fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`; ojeadores y escena de la tele.
 - Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST; subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
