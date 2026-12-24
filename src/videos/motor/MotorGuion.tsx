@@ -12,7 +12,8 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { CampoPueblo } from "../escenarios/CampoPueblo";
 import { GradaPueblo } from "../escenarios/GradaPueblo";
-import { CasaFamiliar } from "../escenarios/CasaFamiliar";
+import { CasaFamiliar, TelePrograma } from "../escenarios/CasaFamiliar";
+import { SalaPrensa } from "../escenarios/SalaPrensa";
 import { Vestuario } from "../escenarios/Vestuario";
 import { EstadioGrande } from "../escenarios/EstadioGrande";
 import { LuzPersonaje, PersonajeAnimado, PersonajeSentado, PiesPose, SOL_ESCENARIO } from "../escenarios/personajes";
@@ -21,6 +22,7 @@ import encuadresJson from "../../../assets/escenarios/encuadres.json";
 import tu from "../../../assets/reparto/tu.json";
 import hermanoMadrid from "../../../assets/reparto/hermano_madrid.json";
 import hermanoCalle from "../../../assets/reparto/hermano_calle.json";
+import hermanoPrensa from "../../../assets/reparto/hermano_prensa.json";
 import ojeador1 from "../../../assets/reparto/ojeador1.json";
 import ojeador2 from "../../../assets/reparto/ojeador2.json";
 import padre from "../../../assets/reparto/padre.json";
@@ -60,6 +62,8 @@ export type MotorPersonaje = {
   expresion?: Expr;
   /** nombre de una mirada del encuadre con nombre (p. ej. "tele" o "campo") */
   mira_a?: string;
+  /** objeto que sujeta con las dos manos delante del pecho (solo personajes sentados) */
+  sostiene?: "camiseta16";
 };
 
 export type MotorSfx = { nombre: string; en?: number; volumen?: number };
@@ -181,6 +185,7 @@ const REPARTO: Record<string, MunecoConfig> = {
   tu: tu as MunecoConfig,
   hermano_madrid: hermanoMadrid as MunecoConfig,
   hermano_calle: hermanoCalle as MunecoConfig,
+  hermano_prensa: hermanoPrensa as MunecoConfig,
   ojeador1: ojeador1 as MunecoConfig,
   ojeador2: ojeador2 as MunecoConfig,
   padre: padre as MunecoConfig,
@@ -205,6 +210,8 @@ type EncuadreDef = {
   personajes?: Record<string, Slot>;
   miradas?: Record<string, Vec3>;
   balon?: BalonDef;
+  /** programa que se ve en la tele de casa ("partido" por defecto, "prensa" = presentación) */
+  tele?: TelePrograma;
 };
 const ENCUADRES = encuadresJson as unknown as Record<string, Record<string, EncuadreDef>>;
 
@@ -242,7 +249,7 @@ const posEnPlano = (p: P, u: number): Vec3 => {
 const yawHacia = (desde: Vec3, hacia: Vec3) => Math.atan2(-(hacia[0] - desde[0]), -(hacia[2] - desde[2]));
 
 type Resuelto = {
-  nombre: string; animacion: string; expresion?: Expr;
+  nombre: string; animacion: string; expresion?: Expr; sostiene?: "camiseta16";
   posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number;
 };
 
@@ -264,7 +271,7 @@ const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
       yaw = yawHacia(slot.posicion, obj);
     }
     return {
-      nombre: c.nombre, animacion: c.animacion, expresion: c.expresion,
+      nombre: c.nombre, animacion: c.animacion, expresion: c.expresion, sostiene: c.sostiene,
       posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento,
     };
   });
@@ -556,7 +563,8 @@ const Escena3D: React.FC<{
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
       {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} />}
       {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} />}
-      {escNom === "CasaFamiliar" && <CasaFamiliar hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
+      {escNom === "CasaFamiliar" && <CasaFamiliar hora={shot.escenario?.hora} publico={shot.escenario?.publico} tele={enc.tele} />}
+      {escNom === "SalaPrensa" && <SalaPrensa hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
       {escNom === "Vestuario" && <Vestuario hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} />}
       {escNom === "EstadioGrande" && <EstadioGrande hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
       <Camara shot={shot} u={u} t={tLin} enc={enc} personajes={personajes} />
@@ -579,7 +587,7 @@ const Escena3D: React.FC<{
             <React.Fragment key={i}>
               {luz}
               <PersonajeSentado cfg={cfg} clip={p.animacion as any} expr={p.expresion}
-                position={pos} yaw={p.yaw} seatTop={p.asiento ?? 0.42} frame={fPersonaje} />
+                position={pos} yaw={p.yaw} seatTop={p.asiento ?? 0.42} frame={fPersonaje} sostiene={p.sostiene} />
             </React.Fragment>
           );
         }
@@ -602,6 +610,7 @@ const ESCENAS: Record<string, React.FC<{ hora?: "atardecer" | "noche"; publico?:
   CasaFamiliar,
   Vestuario,
   EstadioGrande,
+  SalaPrensa,
 };
 
 const Vineta: React.FC<{ imagen: string; frames: number }> = ({ imagen, frames }) => {

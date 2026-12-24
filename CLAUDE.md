@@ -94,12 +94,11 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 5 **aprobada por el usuario** (24-12-2026), con las mejoras de ideas_thuann y correcciones del 24-12-2026. Hecho (24-12-2026): campo `cierre` en el motor (pantalla final sin votación, excluyente con `decision`), etiqueta `PRUEBA` en guiones de prueba (`prueba: true`), excepción del episodio 0 en CLAUDE.md y BIBLIA.md, regla de una sola fuente, modos "episodio nuevo" y "registrar votos" en la skill director y `MANUAL.md`. **Siguiente: episodio 0 con el modo episodio nuevo**; después, fase 6 (Telegram).
-- Cambios (24-12-2026): padres de `CasaFamiliar.sofa_mirando_tele` sentados en el borde delantero del cojín con encuadre reencuadrado; ruleta con volumen a la mitad (tic 0,21, parada 0,45) y parada en un punto aleatorio estable dentro del sector ganador (margen 12 %); `prueba_ruleta` plano 4 con cámara `fijo`; lecciones nuevas en la skill director y en `guiones/FORMATO.md`.
-- Prueba: `guiones/prueba_formato.json` (etiqueta PRUEBA, 8 planos, 21,8 s) → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` (etiqueta PRUEBA, ruleta, 11,0 s) → `out/prueba_ruleta.mp4`; previews en `previews/`, `verificar_render.py` OK (aviso de luminancia en `prueba_ruleta` plano 1 y en `ojeadores_primer_plano` de `prueba_formato`), hojas en `out/verificacion/`.
-- Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
-- **Aprobado**: fase 5 (24-12-2026, incluye las correcciones), fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`; ojeadores y escena de la tele.
-- Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
+- **Fase**: 6 siguiente (Telegram). Episodio 0 **renderizado y pendiente de revisión del usuario**: `guiones/episodio_0.json` (12 planos + cierre, 46,2 s, 562 caracteres de voz) → `out/episodio_0.mp4`; previews `previews/episodio_0_preview.mp4` y `previews/episodio_0_sheet.jpg`; `verificar_render.py` OK (avisos de luminancia en planos 1 y 9).
+- Episodio 0: piezas nuevas (aprobadas por el usuario el 24-12-2026, hoja `out/hoja_episodio0_piezas.png`): escenario `SalaPrensa` (encuadres `plano_medio` y `primer_plano`), reparto `hermano_prensa` (dorsal 16), campo `sostiene: "camiseta16"` (camiseta blanca con el 16 levantada con las dos manos), `CasaFamiliar` con `tele: "prensa"` (encuadres `sofa_mirando_tele_prensa` y `tele_prensa`) y textura `public/motor/tele_prensa.png` (composición `TelePrensa`). Documentado en `guiones/FORMATO.md`.
+- Arreglo en `mixamoLib.ts`: el FBX trae huesos duplicados anidados; el mapa `bones` se queda con el primero visitado (el que anima Mixamo) y `aimBone` ya mueve el brazo.
+- **Aprobado**: piezas nuevas del episodio 0 (24-12-2026), fase 5 (24-12-2026), fase 4, fase 3, hojas de reparto y personajes, ojeadores y escena de la tele. Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
+- Pruebas: `guiones/prueba_formato.json` → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` → `out/prueba_ruleta.mp4`. Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST; subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

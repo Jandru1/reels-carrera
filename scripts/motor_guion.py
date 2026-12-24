@@ -27,7 +27,7 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS = 30
 
-ESCENARIOS = ["CampoPueblo", "GradaPueblo", "CasaFamiliar", "Vestuario", "EstadioGrande"]
+ESCENARIOS = ["CampoPueblo", "GradaPueblo", "CasaFamiliar", "Vestuario", "EstadioGrande", "SalaPrensa"]
 HORAS = ["atardecer", "noche"]
 CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro alrededor",
            "descenso_esquina", "paneo", "zoom_vertiginoso", "latigo", "sobre_hombra", "zoom_seco"]
@@ -39,6 +39,7 @@ SENTADO = [
     "sentado", "sentado_hablar", "sentado_hablar_2", "sentado_hablar_2_espejo",
     "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
 ]
+SOSTIENE = ["camiseta16"]
 EXPRESIONES = [
     "triste", "concentrado", "neutral", "alegre", "celebracion",
     "ambicion", "preocupacion", "sorpresa", "enfado", "ilusion", "chuleria",
@@ -381,6 +382,11 @@ def validar(guion, personajes_ok, anims_ok):
                     asiento = (slots.get(nombre) or {}).get("asiento") if isinstance(slots, dict) else None
                     if not es_num(asiento) or not (0 < asiento <= 1.5):
                         err(f"{cp2} la animación '{anim}' es de sentado y el encuadre '{enc}' no da 'asiento' para '{nombre}'")
+                if "sostiene" in c:
+                    if c["sostiene"] not in SOSTIENE:
+                        err(f"{cp2} 'sostiene' desconocido '{c['sostiene']}' (válidos: {', '.join(SOSTIENE)})")
+                    elif anim not in SENTADO:
+                        err(f"{cp2} 'sostiene' solo vale con animaciones de sentado ({', '.join(SENTADO)})")
 
             balon = p.get("balon")
             if balon is not None:

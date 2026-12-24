@@ -158,7 +158,7 @@ const beardAlphaTex = (kind: "pocos_dias" | "bigote") => {
   return t;
 };
 
-const geoDigito = (d: number, H: number) => {
+export const geoDigito = (d: number, H: number) => {
   const w = H * 0.46, t = H * 0.13, geos: THREE.BufferGeometry[] = [];
   const segs = SEG[d] ?? "";
   const add = (kind: string) => {

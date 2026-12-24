@@ -234,6 +234,62 @@
       ],
       "fov": 44,
       "personajes": {}
+    },
+    "tele_prensa": {
+      "descripcion": "Plano de la televisión del salón, de frente y cercano, emitiendo la rueda de prensa de presentación de tu hermano (canal de televisión con sus rótulos, sin escudos reales).",
+      "posicion": [
+        1.04,
+        1.38,
+        1.5
+      ],
+      "objetivo": [
+        -2.44,
+        1.3,
+        0.57
+      ],
+      "fov": 40,
+      "tele": "prensa",
+      "personajes": {}
+    },
+    "sofa_mirando_tele_prensa": {
+      "descripcion": "Salón de casa: tus padres sentados en el borde delantero de los cojines del sofá (KayKit couch_pillows), de frente a la televisión; la espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo. La tele emite la rueda de prensa de presentación de tu hermano.",
+      "posicion": [
+        -2.8,
+        1.5,
+        -3.38
+      ],
+      "objetivo": [
+        -0.56,
+        0.92,
+        1.07
+      ],
+      "fov": 52,
+      "tele": "prensa",
+      "personajes": {
+        "padre": {
+          "posicion": [
+            -0.456,
+            0,
+            0.681
+          ],
+          "asiento": 0.4
+        },
+        "madre": {
+          "posicion": [
+            -0.662,
+            0,
+            1.454
+          ],
+          "asiento": 0.4
+        }
+      },
+      "miradas": {
+        "tele": [
+          -2.45,
+          1.3,
+          0.56
+        ]
+      }
     }
   },
   "Vestuario": {
@@ -297,6 +353,70 @@
       "balon": {
         "modo": "pie",
         "desde": "hermano_madrid"
+      }
+    }
+  },
+  "SalaPrensa": {
+    "plano_medio": {
+      "descripcion": "Sala de prensa de la presentación: tu hermano (hermano_prensa, camiseta blanca con el 16) sentado tras la mesa con mantel blanco roto, micrófonos y botellas de agua, levantando su nueva camiseta con las dos manos delante del pecho. Fondo azul marino con rayas diagonales tenues.",
+      "posicion": [
+        0,
+        1.42,
+        -2.0
+      ],
+      "objetivo": [
+        0,
+        1.0,
+        0.45
+      ],
+      "fov": 36,
+      "personajes": {
+        "hermano_prensa": {
+          "posicion": [
+            0,
+            0,
+            0.55
+          ],
+          "asiento": 0.45
+        }
+      },
+      "miradas": {
+        "camara": [
+          0,
+          1.42,
+          -2.0
+        ]
+      }
+    },
+    "primer_plano": {
+      "descripcion": "Primer plano de tu hermano en la sala de prensa: cara y camiseta blanca con el 16 sostenida delante del pecho, con los micrófonos de mesa en primer término.",
+      "posicion": [
+        0.1,
+        1.36,
+        -1.05
+      ],
+      "objetivo": [
+        0,
+        1.1,
+        0.52
+      ],
+      "fov": 34,
+      "personajes": {
+        "hermano_prensa": {
+          "posicion": [
+            0,
+            0,
+            0.55
+          ],
+          "asiento": 0.45
+        }
+      },
+      "miradas": {
+        "camara": [
+          0.1,
+          1.36,
+          -1.05
+        ]
       }
     }
   }

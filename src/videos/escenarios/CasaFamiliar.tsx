@@ -38,11 +38,16 @@ export const SOFA = (() => {
 })();
 export const TV_YAW = Math.atan2(-dirSofaTele[0], -dirSofaTele[1]); // la pantalla mira hacia el sofá
 
-// Retransmisión de la tele: render real del estadio grande con tu hermano jugando
-// (public/motor/tele_estadio.png, composición TeleEstadio) más un marcador sencillo encima.
-const teleCanvas = (img: HTMLImageElement) => {
+// Retransmisión de la tele. Dos programas posibles (`tele` en el encuadre):
+//  - "partido": render real del estadio grande con tu hermano jugando (public/motor/tele_estadio.png,
+//    composición TeleEstadio) más un marcador sencillo encima (2 - 0, 67', EN DIRECTO, LIGA · JORNADA 12).
+//  - "prensa": la rueda de prensa de presentación de tu hermano (public/motor/tele_prensa.png, composición
+//    TelePrensa), que ya trae sus propios rótulos.
+export type TelePrograma = "partido" | "prensa";
+const teleCanvas = (img: HTMLImageElement, tipo: TelePrograma) => {
   const [c, g] = cv(1024, 576);
   g.drawImage(img, 0, 0, 1024, 576);
+  if (tipo === "prensa") return c;
   // marcador arriba a la izquierda: escudo blanco (local), escudo dorado (visitante) y 2 - 0
   g.fillStyle = "rgba(10,14,24,0.88)"; g.fillRect(28, 20, 300, 62);
   g.fillStyle = "#f7f5ef"; g.fillRect(46, 34, 34, 34);
@@ -62,28 +67,30 @@ const teleCanvas = (img: HTMLImageElement) => {
 
 const K = "muebles/kaykit/";
 
-export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) => {
+export const CasaFamiliar: React.FC<EscenarioProps & { tele?: TelePrograma }> = ({ hora = "atardecer", tele = "partido" }) => {
   const noche = hora === "noche";
   const floorTex = useMemo(() => tex(maderaCanvas(), 4, 4), []);
-  // textura de la tele: se carga el render del estadio antes de dibujar (error claro si falta)
+  // textura de la tele: se carga el render del programa antes de dibujar (error claro si falta)
+  const archivo = tele === "prensa" ? "motor/tele_prensa.png" : "motor/tele_estadio.png";
   const [tvTex, setTvTex] = useState<THREE.Texture | null>(null);
-  const [tvHandle] = useState(() => delayRender("CasaFamiliar: tele (tele_estadio.png)"));
+  const [tvHandle] = useState(() => delayRender(`CasaFamiliar: tele (${archivo})`));
   useEffect(() => {
     let alive = true;
+    setTvTex(null);
     const img = new Image();
     img.onload = () => {
       if (!alive) return;
-      const t = tex(teleCanvas(img));
+      const t = tex(teleCanvas(img, tele));
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1, 1);
       setTvTex(t);
       continueRender(tvHandle);
     };
     img.onerror = () => {
-      if (alive) cancelRender(new Error("CasaFamiliar: no se pudo cargar public/motor/tele_estadio.png"));
+      if (alive) cancelRender(new Error(`CasaFamiliar: no se pudo cargar public/${archivo}`));
     };
-    img.src = staticFile("motor/tele_estadio.png");
+    img.src = staticFile(archivo);
     return () => { alive = false; };
-  }, [tvHandle]);
+  }, [archivo, tele, tvHandle]);
   const winTex = useMemo(() => tex(ventanaCanvas(hora)), [hora]);
   const W = 6, D = 5, H = 2.8;
 

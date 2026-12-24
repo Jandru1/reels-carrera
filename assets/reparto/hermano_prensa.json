@@ -1,0 +1,37 @@
+{
+  "nombre": "hermano_prensa",
+  "piel": "#f8d5b0",
+  "iris": "#4f74c4",
+  "pelo": {
+    "estilo": "despeinado",
+    "color": "#4b3324",
+    "color2": "#33231a",
+    "ceja": "#33231a"
+  },
+  "altura": 1.06,
+  "complexion": 1.05,
+  "hombros": 1.16,
+  "barba": "ninguna",
+  "ropa": {
+    "torso": "camiseta",
+    "manga": "corta",
+    "colorTorso": "#f7f5ef",
+    "colorTorso2": "#d4af37",
+    "pantalon": "corto",
+    "colorPantalon": "#f7f5ef",
+    "colorPantalon2": "#d4af37",
+    "medias": "#f7f5ef",
+    "medias2": "#d4af37",
+    "calzado": "botas",
+    "colorCalzado": "#f0ece2",
+    "colorSuela": "#d4af37",
+    "dorsal": 16,
+    "colorDorsal": "#14213d"
+  },
+  "rasgos": {
+    "cejas": {
+      "grosor": 1.1,
+      "altura": 0.004
+    }
+  }
+}

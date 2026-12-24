@@ -73,9 +73,10 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `nombre` | texto | sí | Uno de `assets/reparto/*.json`: `tu`, `hermano_madrid`, `hermano_calle`, `ojeador1`, `ojeador2`, `madre`, `padre`, `entrenador`, `portero`, `rival`. Debe tener sitio en el encuadre elegido |
+| `nombre` | texto | sí | Uno de `assets/reparto/*.json`: `tu`, `hermano_madrid`, `hermano_prensa` (tu hermano en la rueda de prensa, con el 16), `hermano_calle`, `ojeador1`, `ojeador2`, `madre`, `padre`, `entrenador`, `portero`, `rival`. Debe tener sitio en el encuadre elegido |
 | `animacion` | texto | sí | Clip de `assets/mixamo/biblioteca.json` (sin notas) |
 | `expresion` | texto | no | `alegre`, `neutral`, `concentrado`, `preocupacion`, `sorpresa`, `enfado`, `triste`, `celebracion`, `ambicion`, `ilusion`, `chuleria` |
+| `sostiene` | texto | no | Solo con animaciones de sentado: `camiseta16` = sujeta con las dos manos la camiseta blanca del 16 delante del pecho (pose de brazos por código sobre el clip). Se levanta en los primeros 0,6 s del plano |
 | `mira_a` | texto | no | Hacia dónde se orienta el personaje **con el cuerpo entero** (sin girar la cabeza aparte): `"campo"`, `"tele"`, `"grada"`, `"porteria"` (puntos definidos en `miradas` del encuadre), `"camara"` (mira a la cámara) o el `nombre` de otro personaje del mismo plano (p. ej. `"ojeador1"`). Si falta, usa la orientación del sitio (`yaw`) |
 
 No se admiten `posicion`, `yaw`, `hasta` ni `asiento` en el guion: los dan el sitio del encuadre y la
@@ -162,6 +163,10 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 | `GradaPueblo.ojeadores_primer_plano` | `ojeador1`, `ojeador2` | `campo` | — |
 | `CasaFamiliar.sofa_mirando_tele` | `padre`, `madre` | `tele` | — |
 | `CasaFamiliar.tele` | — | — | — |
+| `CasaFamiliar.sofa_mirando_tele_prensa` | `padre`, `madre` (la tele emite la rueda de prensa) | `tele` | — |
+| `CasaFamiliar.tele_prensa` | — (primer plano de la tele con la rueda de prensa) | — | — |
+| `SalaPrensa.plano_medio` | `hermano_prensa` (sentado; `sostiene`: `camiseta16`) | `camara` | — |
+| `SalaPrensa.primer_plano` | `hermano_prensa` (sentado; `sostiene`: `camiseta16`) | `camara` | — |
 | `Vestuario.banco` | `tu`, `entrenador` | — | — |
 | `EstadioGrande.centro_campo` | `hermano_madrid` | — | `pie` desde `hermano_madrid` |
 
@@ -179,7 +184,7 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 
 ## Valores válidos (se comprueban antes de renderizar)
 
-- **Escenarios**: `CampoPueblo`, `GradaPueblo`, `CasaFamiliar`, `Vestuario`, `EstadioGrande`.
+- **Escenarios**: `CampoPueblo`, `GradaPueblo`, `CasaFamiliar`, `Vestuario`, `EstadioGrande`, `SalaPrensa` (rueda de prensa de presentación: mesa con micrófonos, pared azul y rótulo de canal en la tele de casa).
   `hora`: `atardecer` o `noche`. `publico`: `true` o `false` (en interiores no tiene efecto).
 - **Cámaras**: `fijo`, `travelling lateral`, `acercamiento`, `seguimiento`, `giro alrededor`.
   `seguimiento` sigue al primer personaje del plano manteniéndolo siempre encuadrado.

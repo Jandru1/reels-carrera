@@ -69,6 +69,9 @@ export class MixamoActor {
     refSkeleton.traverse((o) => {
       if ((o as THREE.Bone).isBone) {
         const k = clean(o.name);
+        // el FBX trae nodos duplicados anidados con el mismo nombre: quedarse con el primero
+        // visitado (el hueso real de la cadena, que es el que anima el AnimationMixer)
+        if (this.bones.has(k)) return;
         const bone = o as THREE.Bone;
         this.bones.set(k, bone);
         this.restPos.set(k, bone.getWorldPosition(new THREE.Vector3()));
@@ -165,6 +168,31 @@ export class MixamoActor {
     this.boneRigPos(name, out);
     this.container.updateMatrix();
     return out.applyMatrix4(this.container.matrix);
+  }
+
+  /** Posición de un hueso en el espacio del mundo (matrices al día tras apply / aimBone) */
+  boneWorldPos(name: string, out = new THREE.Vector3()) {
+    const b = this.bones.get(name);
+    if (!b) return out.set(0, 0, 0);
+    b.updateWorldMatrix(true, false);
+    return b.getWorldPosition(out);
+  }
+
+  /** Orienta un hueso (en el mundo) para que el vector hueso → hueso hijo apunte en `dir` (espacio mundo).
+   *  Se usa para poses sencillas por código (p. ej. sujetar la camiseta con las dos manos) sobre
+   *  una animación Mixamo de base. El siguiente apply() vuelve a fijar la pose del clip. */
+  aimBone(boneName: string, childName: string, dir: THREE.Vector3) {
+    const bone = this.bones.get(boneName);
+    const child = this.bones.get(childName);
+    if (!bone || !child || !bone.parent) return;
+    const cur = this.boneWorldPos(childName, new THREE.Vector3()).sub(this.boneWorldPos(boneName, new THREE.Vector3()));
+    if (cur.lengthSq() < 1e-8) return;
+    cur.normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(cur, dir.clone().normalize());
+    const wq = bone.getWorldQuaternion(new THREE.Quaternion());
+    const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.copy(pq.invert().multiply(q.multiply(wq)));
+    bone.updateMatrixWorld(true);
   }
 
   /** Aplica la animación en el frame f (frame absoluto del vídeo) con configuración por clip */
