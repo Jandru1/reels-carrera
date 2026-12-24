@@ -53,6 +53,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 11. **No uses gemini-flash-lite para verificar: mira tú mismo la hoja de fotogramas con un modelo que vea imágenes.**
 12. Un error nunca genera vídeo: si un FBX o asset no carga, el render se aborta con error claro (nada de texto de error sobre fondo negro).
 13. Al pedir o crear cualquier diseño (personajes, escenarios, planos, viñetas), describe con mucho detalle cada elemento: proporciones, colores, ropa, expresión, iluminación, encuadre y posición de cada personaje. Cuanto más detalle, mejor resultado.
+14. Para opiniones, revisiones o cambios del usuario, usa SIEMPRE la skill director.
 
 ## Repositorio
 

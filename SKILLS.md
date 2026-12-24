@@ -15,6 +15,7 @@ Lista de skills de terceros instaladas en `~/.claude/skills/` y usadas en este p
 | **gemini-api-cli** | https://github.com/google-gemini/gemini-api-cli | CLI para Gemini API: análisis de vídeo/imagen, generación de imágenes, TTS, Deep Research. Usada para revisar todos los renders y generar imágenes de referencia. |
 | **motion-art-direction** | https://github.com/iart-ai/motion-skills (subcarpeta `skills/motion-art-direction`) | Dirección de motion: tono, pacing, jerarquía de movimiento, coherencia entre planos. Usada para definir el estilo visual de los Reels. |
 | **remotion-video** | https://github.com/vercel-labs/skills (subcarpeta `skills/remotion-video`) | Remotion programático: composiciones React, render CLI, sync audio, plantillas. Motor de montaje de todos los vídeos del proyecto. |
+| **director** | Este repositorio (`.claude/skills/director/SKILL.md`) | Revisar vídeos, proponer cambios y ejecutarlos tras el OK del usuario. |
 
 ---
 
