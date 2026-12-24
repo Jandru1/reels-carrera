@@ -80,16 +80,16 @@
     "ojeadores_plano_medio": {
       "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
-        0.345,
-        2.1,
-        5.315
+        0.22,
+        1.8,
+        8.8
       ],
       "objetivo": [
         -0.03,
         1.2,
         15.8
       ],
-      "fov": 46,
+      "fov": 42,
       "personajes": {
         "ojeador1": {
           "posicion": [
@@ -112,7 +112,7 @@
         "campo": [
           12,
           1.0,
-          12.0
+          -1.0
         ]
       }
     },
@@ -120,13 +120,13 @@
       "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
         0.75,
-        1.55,
-        12.1
+        1.45,
+        13.0
       ],
       "objetivo": [
-        0.62,
-        1.25,
-        15.96
+        0.5,
+        1.27,
+        15.8
       ],
       "fov": 36,
       "personajes": {
@@ -151,23 +151,23 @@
         "campo": [
           12,
           1.0,
-          12.0
+          -1.0
         ]
       }
     },
-    "tu_mirando_grada": {
-      "descripcion": "Plano por detrás a tres cuartos de tu personaje en el campo, girado hacia la grada de piedra; la grada ocupa el fondo con el pueblo y el atardecer detrás.",
+    "tu_final": {
+      "descripcion": "Plano final de tu personaje de frente a cámara, bien iluminado por la luz cálida del atardecer; detrás quedan la grada de piedra, el pueblo y el sol. La cámara está en el campo mirando hacia el pueblo.",
       "posicion": [
-        -3.5,
-        1.55,
-        3.0
+        -2.0,
+        1.5,
+        4.2
       ],
       "objetivo": [
-        0.0,
-        1.2,
-        11.5
+        -2.0,
+        1.05,
+        8.5
       ],
-      "fov": 50,
+      "fov": 42,
       "personajes": {
         "tu": {
           "posicion": [
@@ -175,15 +175,8 @@
             0,
             8.5
           ],
-          "yaw": 2.47
+          "yaw": 0
         }
-      },
-      "miradas": {
-        "grada": [
-          3.5,
-          1.4,
-          15.2
-        ]
       }
     }
   },

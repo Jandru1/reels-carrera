@@ -123,14 +123,12 @@
         {
           "nombre": "ojeador1",
           "animacion": "sentado_aplaudir",
-          "expresion": "ilusion",
-          "mira_a": "campo"
+          "expresion": "ilusion"
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado_aplaudir",
-          "expresion": "ilusion",
-          "mira_a": "campo"
+          "expresion": "ilusion"
         }
       ],
       "balon": null,

@@ -522,57 +522,18 @@ const Vineta: React.FC<{ imagen: string; frames: number }> = ({ imagen, frames }
 
 type PalabraGlobal = { word: string; start: number; end: number; sentence: string; clave: boolean };
 
-const STOPWORDS = new Set([
-  "el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "al", "a", "en", "y", "e", "o", "u",
-  "que", "por", "para", "con", "sin", "se", "su", "sus", "tu", "tus", "mi", "mis", "es", "son", "fue", "ha",
-  "han", "lo", "le", "les", "me", "te", "nos", "no", "si", "mas", "pero", "como", "ya", "muy", "esto", "esta",
-  "ese", "eso", "esa", "hay", "van", "va", "todo", "toda", "tambien", "aqui", "alli", "ahora",
-]);
-
-// palabras con más carga que llevan acento propio: en "Vienen a verte a ti" la clave es "ti"
-const ENFATICAS = new Set(["ti", "tú", "mí", "sí", "yo", "él", "ella", "contigo", "nosotros", "vosotros"]);
-
 const normalizar = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
 
-const esEnfatica = (s: string) =>
-  ENFATICAS.has(s.toLowerCase().normalize("NFC").replace(/[^a-záéíóúüñ]/g, ""));
-
-/** Marca la palabra clave de cada frase: la indicada en el guion (palabra_clave/palabras_clave) o,
- *  si no la hay, la de más carga (pronombres enfáticos como "ti"/"tú"/"mí"; si no, la más larga que no
- *  sea palabra vacía; a igual puntuación, la última). */
+/** Marca la palabra clave SOLO donde la indica el guion (palabra_clave / palabras_clave).
+ *  Sin elección automática: las palabras que el guion no marca no se destacan. */
 const marcarClaves = (palabras: VozPalabra[], marcas: string[], prefijo: string): PalabraGlobal[] => {
-  const normMarcas = marcas.map(normalizar).filter(Boolean);
-  const grupos = new Map<number, VozPalabra[]>();
-  palabras.forEach((w) => {
-    const g = grupos.get(w.sentence) ?? [];
-    g.push(w);
-    grupos.set(w.sentence, g);
-  });
-  const claves = new Set<number>();
-  for (const [, g] of grupos) {
-    let idx = -1;
-    for (const m of normMarcas) {
-      idx = g.findIndex((w) => normalizar(w.word) === m);
-      if (idx >= 0) break;
-    }
-    if (idx < 0) {
-      let mejor = -1, mejorScore = -1;
-      g.forEach((w, i) => {
-        const n = normalizar(w.word);
-        if (!n) return;
-        let score = -1;
-        if (esEnfatica(w.word)) score = 1000 + n.length;
-        else if (!STOPWORDS.has(n) && n.length >= 3) score = n.length;
-        if (score < 0) return;
-        if (score >= mejorScore) { mejorScore = score; mejor = i; }
-      });
-      if (mejor < 0) g.forEach((w, i) => { const n = normalizar(w.word); if (n.length >= mejorScore) { mejorScore = n.length; mejor = i; } });
-      idx = mejor;
-    }
-    if (idx >= 0) claves.add(palabras.indexOf(g[idx]));
-  }
-  return palabras.map((w, k) => ({ ...w, sentence: `${prefijo}-${w.sentence}`, clave: claves.has(k) }));
+  const normMarcas = new Set(marcas.map(normalizar).filter(Boolean));
+  return palabras.map((w) => ({
+    ...w,
+    sentence: `${prefijo}-${w.sentence}`,
+    clave: normMarcas.has(normalizar(w.word)),
+  }));
 };
 
 const Subtitulos: React.FC<{ words: PalabraGlobal[]; oculto: boolean }> = ({ words, oculto }) => {

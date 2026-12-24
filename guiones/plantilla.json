@@ -28,14 +28,12 @@
         {
           "nombre": "ojeador1",
           "animacion": "sentado_hablar_2",
-          "expresion": "concentrado",
-          "mira_a": "campo"
+          "expresion": "concentrado"
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado",
-          "expresion": "preocupacion",
-          "mira_a": "campo"
+          "expresion": "preocupacion"
         }
       ],
       "balon": null,

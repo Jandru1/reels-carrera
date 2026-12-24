@@ -417,7 +417,6 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
 
   // boca
   const mz = (x: number, y: number, d = 0) => hz(x, y) + d;
-  const MOUTH = "#7a3d36";
   const lip = mixHex(PIEL, "#b4605a", 0.42);
   const lipD = mixHex(PIEL, "#7f4440", 0.5);
   const seam = (pts: Array<[number, number]>, r = 0.0021) =>
@@ -474,17 +473,13 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     b.add(head, ellipsoid(0.024, 0.007, 0.010), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
     seam([[-0.042, 0.097], [-0.014, 0.085], [0.008, 0.083], [0.028, 0.085]], 0.0022);
   } else {
-    // celebración: boca abierta gritando
+    // celebración: boca abierta gritando con labios suaves, sin contorno marrón (mismo estilo que alegre)
     b.add(head, ellipsoid(0.058, 0.034, 0.024), "#4a1f20", [0.004, 0.078, mz(0.004, 0.078, -0.006)]);
     b.add(head, ellipsoid(0.030, 0.013, 0.012), "#c9585c", [0.004, 0.058, mz(0.004, 0.058, 0.003)]);
     b.add(head, ellipsoid(0.045, 0.0085, 0.012), "#fffdf6", [0.004, 0.103, mz(0.004, 0.103, 0.005)]);
     b.add(head, ellipsoid(0.031, 0.006, 0.010), "#fffdf6", [0.004, 0.048, mz(0.004, 0.048, 0.004)]);
-    b.add(head, tubeAlong([
-      [-0.066, 0.107, mz(-0.066, 0.107, 0.002)], [-0.036, 0.118, mz(-0.036, 0.118, 0.005)], [0.004, 0.122, mz(0.004, 0.122, 0.005)], [0.042, 0.118, mz(0.042, 0.118, 0.005)], [0.070, 0.107, mz(0.070, 0.107, 0.002)],
-    ], 0.006, 22), MOUTH);
-    b.add(head, tubeAlong([
-      [-0.049, 0.037, mz(-0.049, 0.037, 0.002)], [-0.022, 0.031, mz(-0.022, 0.031, 0.004)], [0.004, 0.029, mz(0.004, 0.029, 0.004)], [0.030, 0.031, mz(0.030, 0.031, 0.004)], [0.055, 0.037, mz(0.055, 0.037, 0.002)],
-    ], 0.0055, 22), MOUTH);
+    b.add(head, ellipsoid(0.052, 0.0075, 0.012), lip, [0.004, 0.116, mz(0.004, 0.116, 0.002)]);
+    b.add(head, ellipsoid(0.044, 0.0065, 0.010), lip, [0.004, 0.041, mz(0.004, 0.041, 0.002)]);
   }
 
   // ---- barba / bigote: sombra suave y uniforme (geometría ceñida a la cara + textura de opacidad) ----

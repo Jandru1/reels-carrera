@@ -51,6 +51,7 @@ FORMATO = "reel-carrera-guion/1"
 MAX_CARACTERES_AVISO = 150
 MAX_SIN_VOZ = 1.5       # segundos máximos de plano sin narración (salvo motivo_sin_voz)
 MAX_VINETAS = 1         # como máximo una viñeta por episodio, solo en el momento clave
+MAX_PALABRAS_CLAVE = 3  # como máximo tres palabras clave por episodio (solo las marcadas en el guion)
 INTRO_MIN, INTRO_MAX, INTRO_ESTIMADA = 1.0, 1.5, 1.4   # resumen inicial: 1-1,5 s sobre el primer plano
 INTRO_SPEED = 1.2      # el resumen inicial es corto: voz algo más rápida (y atempo si no cabe)
 RULETA_DUR_DEF, RULETA_DUR_MIN, RULETA_DUR_MAX = 3.0, 2.0, 4.0
@@ -461,6 +462,18 @@ def validar(guion, personajes_ok, anims_ok):
     n_vinetas = sum(1 for p in planos if isinstance(p, dict) and isinstance(p.get("vineta"), dict))
     if n_vinetas > MAX_VINETAS:
         err(f"hay {n_vinetas} viñetas: como máximo {MAX_VINETAS} por episodio y solo en el momento clave")
+
+    n_claves = 0
+    for p in planos:
+        if not isinstance(p, dict):
+            continue
+        if isinstance(p.get("palabra_clave"), str) and p["palabra_clave"].strip():
+            n_claves += 1
+        if isinstance(p.get("palabras_clave"), list):
+            n_claves += sum(1 for x in p["palabras_clave"] if isinstance(x, str) and x.strip())
+    if n_claves > MAX_PALABRAS_CLAVE:
+        err(f"hay {n_claves} palabras clave: como máximo {MAX_PALABRAS_CLAVE} por episodio "
+            "(solo se destacan las marcadas con 'palabra_clave'; no hay elección automática)")
 
     # Referencias de viñetas de cómic a planos 3D del mismo guion
     for n, p in enumerate(planos, 1):

@@ -1,6 +1,7 @@
 // Escenario: casa familiar (salón sencillo con sofá, mesa y televisión para ver jugar a tu hermano).
 // Parámetros: hora ("atardecer" | "noche": luz de la ventana y lámpara) y publico (sin efecto: es un interior).
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { cancelRender, continueRender, delayRender, staticFile } from "remotion";
 import * as THREE from "three";
 import { cv, EscenarioProps, emat, mat, rng, tex, ventanaCanvas } from "./comun";
 
@@ -43,103 +44,25 @@ const alfombraCanvas = () => {
   return c;
 };
 
-const teleCanvas = () => {
-  const [c, g] = cv(512, 288);
-  // --- retransmisión: césped con franjas, línea de área y grada desenfocada ---
-  g.fillStyle = "#2f7a3c"; g.fillRect(0, 0, 512, 288);
-  for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? "#3a8f49" : "#2c7238"; g.fillRect(i * 51.2, 70, 51.2, 218); }
-  // grada y focos al fondo (bandas y puntos desenfocados)
-  const gr = g.createLinearGradient(0, 0, 0, 80);
-  gr.addColorStop(0, "#1b2338"); gr.addColorStop(1, "#33405e");
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 78);
-  const r = rng(11);
-  for (let i = 0; i < 150; i++) {
-    g.fillStyle = ["#f4f1e8", "#c23b3b", "#d4af37", "#6e84a8", "#e8d9c0", "#253a5c"][Math.floor(r() * 6)];
-    g.globalAlpha = 0.55 + r() * 0.35;
-    g.beginPath(); g.arc(r() * 512, 8 + r() * 62, 3 + r() * 3, 0, Math.PI * 2); g.fill();
-  }
-  g.globalAlpha = 1;
-  // focos
-  for (const fx of [60, 452]) {
-    const fg = g.createRadialGradient(fx, 12, 0, fx, 12, 70);
-    fg.addColorStop(0, "rgba(255,250,225,0.95)"); fg.addColorStop(1, "rgba(255,250,225,0)");
-    g.fillStyle = fg; g.fillRect(fx - 70, 0, 140, 90);
-  }
-  // líneas del campo
-  g.strokeStyle = "rgba(248,248,242,0.9)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(0, 92); g.lineTo(512, 78); g.stroke();
-  g.beginPath(); g.ellipse(255, 190, 84, 36, 0, 0, Math.PI * 2); g.stroke();
-  g.strokeRect(-10, 120, 118, 168); g.strokeRect(404, 112, 118, 176);
-
-  // --- tu hermano jugando (muñeco V4 de cerca): camiseta blanca con dorado y 9 ---
-  const piel = "#f8d5b0", blanco = "#f7f5ef", oro = "#d4af37", pelo = "#4b3324", tinta = "#2a1f26";
-  const pie = (x: number, y: number, rot: number, largo = 72) => {
-    g.save(); g.translate(x, y); g.rotate(rot);
-    // pierna: muslo blanco (pantalón), medias blancas con banda dorada y bota clara
-    g.fillStyle = blanco; g.fillRect(-14, 0, 28, 26); // pantalón
-    g.fillStyle = oro; g.fillRect(-14, 22, 28, 5);
-    g.fillStyle = piel; g.fillRect(-10, 26, 20, 12); // rodilla
-    g.fillStyle = blanco; g.fillRect(-10, 34, 20, largo - 34); // media
-    g.fillStyle = oro; g.fillRect(-10, 40, 20, 5);
-    g.fillStyle = "#f0ece2"; g.beginPath(); g.ellipse(2, largo, 16, 9, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = tinta; g.lineWidth = 2.5; g.stroke();
-    g.restore();
-  };
-  // pierna de apoyo (izquierda en pantalla) y pierna que golpea (derecha)
-  pie(250, 176, 0.12, 78);
-  pie(318, 168, -0.62, 74);
-  // pantalón blanco con franja dorada
-  g.fillStyle = blanco; g.beginPath();
-  g.moveTo(242, 140); g.lineTo(330, 134); g.lineTo(340, 176); g.lineTo(292, 180); g.lineTo(282, 162); g.lineTo(262, 182); g.lineTo(236, 174);
-  g.closePath(); g.fill();
-  g.fillStyle = oro; g.fillRect(306, 140, 7, 38);
-  g.strokeStyle = tinta; g.lineWidth = 3; g.stroke();
-  // brazo de apoyo hacia atrás (manga corta blanca + piel)
-  g.save(); g.translate(252, 106); g.rotate(0.85);
-  g.fillStyle = blanco; g.fillRect(-10, 0, 20, 26);
-  g.fillStyle = piel; g.fillRect(-8, 26, 16, 36);
-  g.beginPath(); g.arc(0, 66, 10, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = tinta; g.lineWidth = 2.5; g.stroke();
-  g.restore();
-  // brazo adelantado (señalando/golpeando)
-  g.save(); g.translate(336, 104); g.rotate(-1.15);
-  g.fillStyle = blanco; g.fillRect(-10, 0, 20, 24);
-  g.fillStyle = piel; g.fillRect(-8, 24, 16, 34);
-  g.beginPath(); g.arc(0, 62, 10, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = tinta; g.lineWidth = 2.5; g.stroke();
-  g.restore();
-  // torso: camiseta blanca con costura dorada y dorsal 9
-  g.fillStyle = blanco; g.beginPath();
-  g.moveTo(238, 100); g.quadraticCurveTo(292, 82, 346, 98);
-  g.lineTo(342, 144); g.quadraticCurveTo(292, 152, 240, 144);
-  g.closePath(); g.fill();
-  g.fillStyle = oro; g.fillRect(238, 96, 12, 48); g.fillRect(334, 96, 12, 48);
-  g.fillStyle = oro; g.font = "900 34px Arial, Helvetica, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("9", 292, 121);
-  g.strokeStyle = tinta; g.lineWidth = 3; g.stroke();
-  // cuello y cabeza (pelo oscuro despeinado)
-  g.fillStyle = piel; g.fillRect(278, 86, 28, 18);
-  g.beginPath(); g.arc(298, 62, 28, 0, Math.PI * 2); g.fill();
-  g.fillStyle = pelo; g.beginPath();
-  g.arc(298, 52, 29, Math.PI * 1.02, Math.PI * 1.98); g.lineTo(322, 58); g.lineTo(312, 44); g.lineTo(296, 40); g.lineTo(284, 48); g.lineTo(274, 58);
-  g.closePath(); g.fill();
-  g.fillStyle = tinta; g.beginPath(); g.arc(289, 64, 3.2, 0, Math.PI * 2); g.arc(307, 64, 3.2, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = tinta; g.lineWidth = 2.2; g.beginPath(); g.arc(298, 73, 7, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-  g.strokeStyle = tinta; g.lineWidth = 2.5; g.beginPath(); g.arc(298, 62, 28, 0, Math.PI * 2); g.stroke();
-  // balón junto al pie que golpea
-  g.fillStyle = "#f3f0e6"; g.beginPath(); g.arc(356, 240, 17, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = tinta; g.lineWidth = 2.5; g.stroke();
-  g.fillStyle = "#232838";
-  for (const [bx, by] of [[350, 234], [362, 240], [352, 248]] as const) { g.beginPath(); g.arc(bx, by, 4, 0, Math.PI * 2); g.fill(); }
-  // --- grafismos de retransmisión (sin escudos ni nombres de marca) ---
-  g.fillStyle = "rgba(10,14,24,0.88)"; g.fillRect(14, 10, 150, 32);
-  g.fillStyle = "#f7f5ef"; g.fillRect(24, 18, 16, 16); g.fillStyle = oro; g.fillRect(128, 18, 16, 16);
-  g.fillStyle = "#fff"; g.font = "bold 21px Arial, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText("1 - 0", 60, 35);
-  g.fillStyle = "rgba(10,14,24,0.82)"; g.fillRect(392, 10, 106, 26);
-  g.fillStyle = "#ff4d4d"; g.beginPath(); g.arc(408, 23, 6, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#fff"; g.font = "bold 14px Arial, sans-serif"; g.fillText("EN DIRECTO", 420, 28);
-  g.fillStyle = "rgba(10,14,24,0.72)"; g.fillRect(0, 262, 512, 26);
-  g.fillStyle = "#ffd24a"; g.font = "bold 14px Arial, sans-serif"; g.fillText("LIGA · JORNADA 12", 16, 280);
+// Retransmisión de la tele: render real del estadio grande con tu hermano jugando
+// (public/motor/tele_estadio.png, composición TeleEstadio) más un marcador sencillo encima.
+const teleCanvas = (img: HTMLImageElement) => {
+  const [c, g] = cv(1024, 576);
+  g.drawImage(img, 0, 0, 1024, 576);
+  // marcador arriba a la izquierda: escudo blanco (local), escudo dorado (visitante) y 2 - 0
+  g.fillStyle = "rgba(10,14,24,0.88)"; g.fillRect(28, 20, 300, 62);
+  g.fillStyle = "#f7f5ef"; g.fillRect(46, 34, 34, 34);
+  g.fillStyle = "#d4af37"; g.fillRect(276, 34, 34, 34);
+  g.fillStyle = "#fff"; g.font = "bold 42px Arial, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+  g.fillText("2 - 0", 104, 53);
+  g.fillStyle = "#ffd24a"; g.font = "bold 24px Arial, sans-serif"; g.fillText("67'", 190, 54);
+  // EN DIRECTO arriba a la derecha
+  g.fillStyle = "rgba(10,14,24,0.82)"; g.fillRect(786, 20, 210, 52);
+  g.fillStyle = "#ff4d4d"; g.beginPath(); g.arc(814, 46, 11, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#fff"; g.font = "bold 28px Arial, sans-serif"; g.fillText("EN DIRECTO", 836, 47);
+  // banda inferior
+  g.fillStyle = "rgba(10,14,24,0.72)"; g.fillRect(0, 524, 1024, 52);
+  g.fillStyle = "#ffd24a"; g.font = "bold 28px Arial, sans-serif"; g.textAlign = "left"; g.fillText("LIGA · JORNADA 12", 32, 551);
   return c;
 };
 
@@ -147,7 +70,25 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
   const noche = hora === "noche";
   const floorTex = useMemo(() => tex(maderaCanvas(), 4, 4), []);
   const rugTex = useMemo(() => tex(alfombraCanvas()), []);
-  const tvTex = useMemo(() => tex(teleCanvas()), []);
+  // textura de la tele: se carga el render del estadio antes de dibujar (error claro si falta)
+  const [tvTex, setTvTex] = useState<THREE.Texture | null>(null);
+  const [tvHandle] = useState(() => delayRender("CasaFamiliar: tele (tele_estadio.png)"));
+  useEffect(() => {
+    let alive = true;
+    const img = new Image();
+    img.onload = () => {
+      if (!alive) return;
+      const t = tex(teleCanvas(img));
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1, 1);
+      setTvTex(t);
+      continueRender(tvHandle);
+    };
+    img.onerror = () => {
+      if (alive) cancelRender(new Error("CasaFamiliar: no se pudo cargar public/motor/tele_estadio.png"));
+    };
+    img.src = staticFile("motor/tele_estadio.png");
+    return () => { alive = false; };
+  }, [tvHandle]);
   const winTex = useMemo(() => tex(ventanaCanvas(hora)), [hora]);
   const W = 6, D = 5, H = 2.8;
 
@@ -235,9 +176,11 @@ export const CasaFamiliar: React.FC<EscenarioProps> = ({ hora = "atardecer" }) =
         <mesh position={[0, 0.25, 0]} material={mat("#4a3527", 0.7)}><boxGeometry args={[1.3, 0.5, 0.42]} /></mesh>
         <mesh position={[0, 0.2, 0.215]} material={mat("#6a4c36", 0.7)}><boxGeometry args={[1.12, 0.34, 0.02]} /></mesh>
         <mesh position={[0, 1.38, 0]} material={mat("#16181e", 0.45)}><boxGeometry args={[1.52, 0.9, 0.08]} /></mesh>
-        <mesh position={[0, 1.38, 0.045]} material={new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false })}>
-          <planeGeometry args={[1.4, 0.79]} />
-        </mesh>
+        {tvTex && (
+          <mesh position={[0, 1.38, 0.045]} material={new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false })}>
+            <planeGeometry args={[1.4, 0.79]} />
+          </mesh>
+        )}
         <mesh position={[0, 0.86, 0]} material={mat("#22252c", 0.6)}><boxGeometry args={[0.3, 0.08, 0.18]} /></mesh>
         <mesh position={[0, 0.79, 0]} material={mat("#22252c", 0.6)}><boxGeometry args={[0.5, 0.05, 0.3]} /></mesh>
       </group>

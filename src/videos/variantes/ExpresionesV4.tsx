@@ -1,5 +1,5 @@
-// Hoja de aprobación de las expresiones faciales del muñeco V4 (imagen fija 1080x1920).
-// buildV4("triste" | "concentrado" | "alegre" | "celebracion"): 2x2 bustos grandes de frente + fila inferior en tres cuartos.
+// Hoja de aprobación de TODAS las expresiones faciales del muñeco V4 (imagen fija 1080x1920).
+// buildV4(expresión): bustos grandes de frente de las 11 emociones del protagonista ("tú").
 // Todo es geometría three.js por código (sin imágenes de IA); cada celda tiene su propio ThreeCanvas.
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
@@ -14,18 +14,20 @@ const TARGET_Y = 1.455; // centro del busto (de la barbilla al pelo)
 const DIST = 0.385 / Math.tan((FOV * Math.PI) / 360); // ~2,74 m: alto visible ~0,77 m
 
 const INFO: Record<Expr, { name: string; desc: string }> = {
-  triste: { name: "TRISTE", desc: "cejas con el interior alzado y el exterior caído · mirada baja · lágrima en el pico del ojo · boca con las comisuras caídas y puchero" },
-  concentrado: { name: "CONCENTRADO", desc: "cejas fruncidas hacia dentro y muy bajas · arrugas entre las cejas · ojos entrecerrados · boca apretada y firme" },
-  alegre: { name: "ALEGRE", desc: "ojos muy abiertos con brillos · cejas arqueadas (una más alta) · sonrisa abierta con dientes" },
-  celebracion: { name: "CELEBRACIÓN", desc: "ojos cerrados en arco (pestañas ∩) · cejas muy alzadas · boca muy abierta rugiendo: dientes arriba y abajo, lengua" },
+  alegre: { name: "ALEGRE", desc: "ojos muy abiertos con brillos · cejas arqueadas (una más alta) · sonrisa abierta con dientes y labios suaves" },
+  celebracion: { name: "CELEBRACIÓN", desc: "ojos cerrados en arco (pestañas ∩) · cejas muy alzadas · boca muy abierta rugiendo: dientes arriba y abajo, lengua y labios suaves sin contorno" },
   neutral: { name: "NEUTRAL", desc: "cejas relajadas · ojos abiertos · boca cerrada con sonrisa leve y labios suaves" },
   ambicion: { name: "AMBICIÓN", desc: "cejas bajas y decididas · ojos entrecerrados · media sonrisa cerrada con la comisura alzada" },
+  ilusion: { name: "ILUSIÓN", desc: "cejas arqueadas · ojos brillantes · sonrisa amplia cerrada" },
+  concentrado: { name: "CONCENTRADO", desc: "cejas fruncidas hacia dentro y muy bajas · arrugas entre las cejas · ojos entrecerrados · boca apretada y firme" },
+  triste: { name: "TRISTE", desc: "cejas con el interior alzado y el exterior caído · mirada baja · lágrima en el pico del ojo · comisuras caídas y puchero" },
   preocupacion: { name: "PREOCUPACIÓN", desc: "cejas con el interior alzado · ojos muy abiertos · boca pequeña tensa y entreabierta" },
   sorpresa: { name: "SORPRESA", desc: "cejas muy altas y arqueadas · ojos muy abiertos · boca redonda en O" },
   enfado: { name: "ENFADO", desc: "cejas muy fruncidas hacia dentro · ojos entrecerrados · labios apretados con comisuras muy caídas" },
-  ilusion: { name: "ILUSIÓN", desc: "cejas arqueadas · ojos brillantes · sonrisa amplia cerrada" },
   chuleria: { name: "CHULERÍA", desc: "una ceja alzada · ojos relajados · sonrisa de medio lado" },
 };
+
+const ORDEN: Expr[] = ["alegre", "celebracion", "neutral", "ambicion", "ilusion", "concentrado", "triste", "preocupacion", "sorpresa", "enfado", "chuleria"];
 
 const Cam: React.FC = () => {
   const { camera } = useThree();
@@ -39,14 +41,13 @@ const Cam: React.FC = () => {
   return null;
 };
 
-const Bust: React.FC<{ expr: Expr; yaw: number; w: number; h: number }> = ({ expr, yaw, w, h }) => {
+const Bust: React.FC<{ expr: Expr; w: number; h: number }> = ({ expr, w, h }) => {
   const root = useMemo(() => {
     const rig = buildV4(expr);
-    rig.root.rotation.y = yaw;
     rig.root.position.y = -TARGET_Y;
     rig.root.updateMatrixWorld(true);
     return rig.root;
-  }, [expr, yaw]);
+  }, [expr]);
   return (
     <ThreeCanvas
       width={w} height={h} dpr={2}
@@ -58,53 +59,47 @@ const Bust: React.FC<{ expr: Expr; yaw: number; w: number; h: number }> = ({ exp
       <directionalLight position={[-3.2, 7.5, 9]} intensity={2.3} color="#fff3e0" />
       <directionalLight position={[6.5, 1.5, 8]} intensity={0.85} color="#d9e4ff" />
       <directionalLight position={[3, 6, -9]} intensity={1.7} color="#ffffff" />
-      <directionalLight position={[-5, 3, -7]} intensity={0.9} color="#ffe9d2" />
+      <directionalLight position={[4.5, 3, -7]} intensity={0.9} color="#ffe9d2" />
       <primitive object={root} />
     </ThreeCanvas>
   );
 };
 
-const BIG_W = 540, BIG_H = 470;
-const ROWS_Y = [136, 716];
-const SMALL_W = 270, SMALL_H = 352, SMALL_Y = 1340;
+const CELL_W = 360, CELL_H = 415, BUST_H = 300, GRID_Y = 104;
 
-export const ExpresionesV4: React.FC = () => (
-  <AbsoluteFill style={{ background: "linear-gradient(180deg, #f6f3ee 0%, #efeae2 55%, #e6e0d6 100%)", fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 70% 26% at 50% 22%, rgba(255,255,255,0.75), rgba(255,255,255,0) 70%)" }} />
-    <div style={{ position: "absolute", top: 34, width: W, textAlign: "center", fontSize: 35, fontWeight: 800, letterSpacing: 0.4, color: "#241726" }}>EL PROTAGONISTA V4 · EXPRESIONES FACIALES</div>
-    <div style={{ position: "absolute", top: 84, width: W, textAlign: "center", fontSize: 18, fontWeight: 500, color: "rgba(36,23,38,0.62)" }}>
-      buildV4(expresión) · triste · concentrado · alegre · celebración (ojos cerrados rugiendo) · 100 % geometría por código
-    </div>
+export const ExpresionesV4: React.FC = () => {
+  const filas: Expr[][] = [ORDEN.slice(0, 3), ORDEN.slice(3, 6), ORDEN.slice(6, 9), ORDEN.slice(9)];
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, #f6f3ee 0%, #efeae2 55%, #e6e0d6 100%)", fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 70% 22% at 50% 14%, rgba(255,255,255,0.75), rgba(255,255,255,0) 70%)" }} />
+      <div style={{ position: "absolute", top: 26, width: W, textAlign: "center", fontSize: 34, fontWeight: 800, letterSpacing: 0.4, color: "#241726" }}>EL PROTAGONISTA V4 · TODAS LAS EXPRESIONES</div>
+      <div style={{ position: "absolute", top: 70, width: W, textAlign: "center", fontSize: 16.5, fontWeight: 500, color: "rgba(36,23,38,0.62)" }}>
+        11 emociones de «tú» · buildV4(expresión) · de frente · 100 % geometría por código, sin imágenes de IA
+      </div>
 
-    {(["triste", "concentrado", "alegre", "celebracion"] as Expr[]).map((e, i) => {
-      const col = i % 2, row = Math.floor(i / 2);
-      const x = col * BIG_W, y = ROWS_Y[row];
-      const info = INFO[e];
-      return (
-        <React.Fragment key={e}>
-          <div style={{ position: "absolute", left: x + 10, top: y, width: BIG_W - 20, height: BIG_H, borderRadius: 22, background: "linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.18))", boxShadow: "inset 0 0 0 1px rgba(36,23,38,0.08)" }} />
-          <div style={{ position: "absolute", left: x, top: y }}>
-            <Bust expr={e} yaw={0} w={BIG_W} h={BIG_H} />
-          </div>
-          <div style={{ position: "absolute", left: x, width: BIG_W, top: y + BIG_H + 4, display: "flex", justifyContent: "center" }}>
-            <div style={{ padding: "5px 14px 5px 15px", borderRadius: 8, background: "#241726", color: "#f7f2e8", fontSize: 23, fontWeight: 800, letterSpacing: 2.5 }}>{info.name}</div>
-          </div>
-          <div style={{ position: "absolute", left: x + 30, width: BIG_W - 60, top: y + BIG_H + 46, textAlign: "center", fontSize: 15.5, lineHeight: "20px", fontWeight: 500, color: "rgba(36,23,38,0.68)" }}>{info.desc}</div>
-        </React.Fragment>
-      );
-    })}
+      {filas.map((fila, r) => {
+        const x0 = (W - fila.length * CELL_W) / 2;
+        return fila.map((e, i) => {
+          const x = x0 + i * CELL_W, y = GRID_Y + r * CELL_H;
+          const info = INFO[e];
+          return (
+            <React.Fragment key={e}>
+              <div style={{ position: "absolute", left: x + 8, top: y, width: CELL_W - 16, height: CELL_H - 14, borderRadius: 20, background: "linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.2))", boxShadow: "inset 0 0 0 1px rgba(36,23,38,0.08)" }} />
+              <div style={{ position: "absolute", left: x, top: y }}>
+                <Bust expr={e} w={CELL_W} h={BUST_H} />
+              </div>
+              <div style={{ position: "absolute", left: x + 8, width: CELL_W - 16, top: y + BUST_H - 8, display: "flex", justifyContent: "center" }}>
+                <div style={{ padding: "4px 12px 4px 13px", borderRadius: 7, background: "#241726", color: "#f7f2e8", fontSize: 18, fontWeight: 800, letterSpacing: 2 }}>{info.name}</div>
+              </div>
+              <div style={{ position: "absolute", left: x + 22, width: CELL_W - 44, top: y + BUST_H + 28, textAlign: "center", fontSize: 12.5, lineHeight: "16px", fontWeight: 500, color: "rgba(36,23,38,0.7)" }}>{info.desc}</div>
+            </React.Fragment>
+          );
+        });
+      })}
 
-    <div style={{ position: "absolute", left: 56, width: W - 112, top: 1310, height: 1, background: "rgba(36,23,38,0.13)" }} />
-    {(["triste", "concentrado", "alegre", "celebracion"] as Expr[]).map((e, i) => (
-      <React.Fragment key={e}>
-        <div style={{ position: "absolute", left: i * SMALL_W, top: SMALL_Y - 14 }}>
-          <Bust expr={e} yaw={0.62} w={SMALL_W} h={SMALL_H} />
-        </div>
-        <div style={{ position: "absolute", left: i * SMALL_W, width: SMALL_W, top: SMALL_Y + SMALL_H + 2, textAlign: "center", fontSize: 15, fontWeight: 700, letterSpacing: 1.6, color: "rgba(36,23,38,0.6)", whiteSpace: "nowrap" }}>{INFO[e].name} · 3/4</div>
-      </React.Fragment>
-    ))}
-    <div style={{ position: "absolute", top: 1810, width: W, textAlign: "center", fontSize: 16.5, fontWeight: 500, color: "rgba(36,23,38,0.55)" }}>
-      Ojos, párpados, cejas, brillos, nariz y boca generados por código · el resto del muñeco no cambia · sin imágenes de IA
-    </div>
-  </AbsoluteFill>
-);
+      <div style={{ position: "absolute", top: 1790, width: W, textAlign: "center", fontSize: 15.5, lineHeight: "21px", fontWeight: 500, color: "rgba(36,23,38,0.58)" }}>
+        Ojos, párpados, cejas, brillos, nariz y boca generados por código · labios suaves sin contorno marrón
+      </div>
+    </AbsoluteFill>
+  );
+};

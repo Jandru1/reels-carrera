@@ -27,14 +27,12 @@
         {
           "nombre": "ojeador1",
           "animacion": "sentado_hablar_2",
-          "expresion": "concentrado",
-          "mira_a": "campo"
+          "expresion": "concentrado"
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado",
-          "expresion": "preocupacion",
-          "mira_a": "campo"
+          "expresion": "preocupacion"
         }
       ],
       "balon": null,
@@ -56,8 +54,7 @@
         {
           "nombre": "ojeador2",
           "animacion": "sentado_hablar_2",
-          "expresion": "preocupacion",
-          "mira_a": "campo"
+          "expresion": "preocupacion"
         }
       ],
       "balon": null,
@@ -132,14 +129,12 @@
         {
           "nombre": "ojeador1",
           "animacion": "sentado_aplaudir",
-          "expresion": "ilusion",
-          "mira_a": "campo"
+          "expresion": "ilusion"
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado_aplaudir",
-          "expresion": "ilusion",
-          "mira_a": "campo"
+          "expresion": "ilusion"
         }
       ],
       "balon": null,
@@ -213,14 +208,13 @@
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "GradaPueblo.tu_mirando_grada",
+      "encuadre": "GradaPueblo.tu_final",
       "camara": "fijo",
       "personajes": [
         {
           "nombre": "tu",
           "animacion": "quieto_ofensivo",
-          "expresion": "ambicion",
-          "mira_a": "grada"
+          "expresion": "ambicion"
         }
       ],
       "balon": null,

@@ -22,6 +22,7 @@ import { CatalogoRevisado, CATALOGO_REVISADO_META } from './videos/CatalogoRevis
 import { CatalogoSentado, CATALOGO_SENTADO_META } from './videos/CatalogoSentado';
 import { HojaEscenarios } from './videos/escenarios/HojaEscenarios';
 import { MotorGuion, MOTOR_DEFAULT_PROPS, MotorGuionCuadro, duracionTotalFrames, MotorGuionProps } from './videos/motor/MotorGuion';
+import { TeleEstadio, TELE_W, TELE_H } from './videos/escenarios/TeleEstadio';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -190,6 +191,8 @@ export const Root = () => {
         width={1080}
         height={1920}
       />
+
+      <Composition id="TeleEstadio" component={TeleEstadio} durationInFrames={1} fps={30} width={TELE_W} height={TELE_H} />
     </>
   );
 };
