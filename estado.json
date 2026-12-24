@@ -1,0 +1,15 @@
+{
+  "serie": "Modo Carrera",
+  "version": 1,
+  "episodio_actual": 0,
+  "atributos": {
+    "confianza": 45,
+    "nivel": 50,
+    "relacion_hermano": 35,
+    "fama": 10
+  },
+  "regla_empate": "mas_arriesgada",
+  "plazo_votacion_horas": 24,
+  "ultima_actualizacion": "2026-12-24",
+  "historial": []
+}

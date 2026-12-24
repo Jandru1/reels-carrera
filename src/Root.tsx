@@ -21,7 +21,7 @@ import { CatalogoAnimaciones, CATALOGO_META } from './videos/CatalogoAnimaciones
 import { CatalogoRevisado, CATALOGO_REVISADO_META } from './videos/CatalogoRevisado';
 import { CatalogoSentado, CATALOGO_SENTADO_META } from './videos/CatalogoSentado';
 import { HojaEscenarios } from './videos/escenarios/HojaEscenarios';
-import { MotorGuion, MOTOR_DEFAULT_PROPS, MotorGuionCuadro } from './videos/motor/MotorGuion';
+import { MotorGuion, MOTOR_DEFAULT_PROPS, MotorGuionCuadro, duracionTotalFrames, MotorGuionProps } from './videos/motor/MotorGuion';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -165,7 +165,7 @@ export const Root = () => {
         height={1920}
         defaultProps={MOTOR_DEFAULT_PROPS}
         calculateMetadata={({ props }) => ({
-          durationInFrames: Math.max(1, Math.round(props.guion.planos.reduce((a, p) => a + p.duracion, 0) * 30)),
+          durationInFrames: duracionTotalFrames(props as MotorGuionProps),
           fps: 30,
           width: 1080,
           height: 1920,

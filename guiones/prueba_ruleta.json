@@ -1,0 +1,85 @@
+{
+  "formato": "reel-carrera-guion/1",
+  "titulo": "Prueba de ruleta y resumen",
+  "episodio": 1,
+  "duracion_objetivo": 9.1,
+  "voz": "config/voz.json",
+  "gancho": {
+    "que_se_ve": "Ruleta que gira y se para en Gol; después, el plano de los ojeadores con acercamiento.",
+    "que_se_dice": "Vienen a verte a ti."
+  },
+  "musica": "musica_tension",
+  "resultado_anterior": "Ganó la A.",
+  "ruleta": {
+    "titulo": "¿Marca tu disparo?",
+    "opciones": [
+      {
+        "texto": "Gol",
+        "probabilidad": 70
+      },
+      {
+        "texto": "Fallo",
+        "probabilidad": 30
+      }
+    ],
+    "resultado": "Gol",
+    "duracion": 3.0,
+    "narrador": "Vienen a verte a ti."
+  },
+  "planos": [
+    {
+      "duracion": 1.9,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.carrera_lateral",
+      "camara": "seguimiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "correr_2_alta_calidad",
+          "expresion": "ambicion"
+        }
+      ],
+      "balon": "pie",
+      "narrador": "Vienen a verte a ti.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 2.9,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.35
+      },
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_hablar_2",
+          "expresion": "concentrado",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado",
+          "expresion": "preocupacion",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "Hoy hay dos ojeadores en la grada.",
+      "sfx": [],
+      "vineta": null,
+      "palabra_clave": "ojeadores"
+    }
+  ],
+  "decision": null
+}

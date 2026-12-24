@@ -85,13 +85,14 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 4 (última ronda de correcciones hecha, **pendiente de revisar, NO aprobado**).
-- **Fase 3 aprobada** (reparto y escenarios). Pendientes menores: público del estadio menos «mosaico» (siluetas o desenfoque), camisetas colgadas en el vestuario y pelo de tu madre como melena desde todos los ángulos.
-- Ronda final fase 4: asientos a la superficie real (grada 0,48/0,90 m, sofá 0,52 m, banco 0,42 m) con cadera sobre el asiento y piernas por delante sin atravesar muebles (revisado en primer plano grada y sofá); `mira_a` resuelve `campo`/`tele`/`grada`/`camara`/otro personaje y `GradaPueblo.tu_mirando_grada` muestra a tus espaldas girado hacia la grada con la grada al fondo; música `musica_tension` rehecha (base rítmica 90 BPM: percusión suave + bajo + pad, bucle exacto de 8 s, audible todo el vídeo y con ducking; medido con `volumedetect`); ritmo: ningún plano sin voz >1,5 s salvo `motivo_sin_voz` (validado también con tiempos reales de voz) y SFX nuevos `aplauso` y `ambiente_tele`; máximo 1 viñeta por episodio (validado y documentado; quitada del guion de prueba). Los `.wav` de `public/audio/` se regeneran con `scripts/gen_audio_prueba_sonido.py` (ignorados por git).
-- Prueba: `guiones/prueba_formato.json` (8 planos, 17,2 s, 148 caracteres, sin viñeta, motivo en el plano de aplauso) → `out/prueba_formato.mp4`, `previews/prueba_formato_preview.mp4` (0,81 MB) y `previews/prueba_formato_sheet.jpg` (1,54 MB); `verificar_render.py` OK; hoja y fotogramas clave revisados a ojo (los 5 puntos, correctos). **Pendiente de aprobar.**
-- **Aprobado**: fase 3 (reparto y escenarios), `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`.
+- **Fase**: 5 (decisión final y estado de la carrera implementados; **pendiente de revisar, NO aprobado**).
+- **Fase 4 aprobada** por el usuario. Pendientes menores: los ojeadores se sientan sobre cubos azules en vez de sobre la grada de piedra; los personajes con `mira_a` siguen mirando demasiado a cámara.
+- Fase 5: `resultado_anterior` (resumen inicial de 1-1,5 s con voz), etiqueta `MODO CARRERA · EP. N` (`episodio`), `ruleta` determinista (resultado fijado por el guion), pantalla A/B final (3-4 s, tarjetas apiladas con miniatura 3D, A verde / B rojo, «Comenta A o B»), subtítulos con palabra clave más grande en serif cursiva animada (`palabra_clave`/`palabras_clave` o automática). Detalle en `guiones/FORMATO.md`.
+- Estado: `estado.json` (episodio, atributos confianza/nivel/relación con tu hermano/fama, regla de empate = opción más arriesgada, plazo 24 h, historial) y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N` (aplica efectos y desempata).
+- Prueba: `guiones/prueba_formato.json` (EP. 0, «Ganó la A.», 8 planos, decisión A/B, 22,1 s) → `out/prueba_formato.mp4` + previews; `guiones/prueba_ruleta.json` (EP. 1, ruleta 70 % Gol / 30 % Fallo, 8,7 s) → `out/prueba_ruleta.mp4` + previews. `verificar_render.py` OK, hoja y fotogramas revisados a ojo. **Pendiente de aprobar.**
+- **Aprobado**: fase 4, fase 3, `out/hoja_reparto.png`, `out/hoja_personajes.png`, `out/sim_cast.png`.
 - Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
-- **Siguiente**: revisión de `out/prueba_formato.mp4`; fase 5 (decisión A/B en pantalla).
+- **Siguiente**: revisión de la fase 5; fase 6 (control por Telegram).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Detalle técnico en HISTORIAL_TECNICO.md. Push normal falla 401 en el POST (git no reenvía el token expirable de gh); subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

@@ -1,29 +1,73 @@
 {
   "formato": "reel-carrera-guion/1",
   "titulo": "Título del episodio",
-  "duracion_objetivo": 3.0,
+  "episodio": 0,
+  "duracion_objetivo": 6.5,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Qué se ve en pantalla durante los 2 primeros segundos",
     "que_se_dice": "Qué dice el narrador en esos 2 primeros segundos"
   },
   "musica": "musica_tension",
+  "resultado_anterior": null,
+  "ruleta": null,
   "planos": [
     {
       "duracion": 3.0,
-      "escenario": { "nombre": "GradaPueblo", "hora": "atardecer", "publico": false },
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
       "encuadre": "GradaPueblo.ojeadores_plano_medio",
       "camara": "acercamiento",
-      "camara_parametros": { "zoom": 1.5 },
+      "camara_parametros": {
+        "zoom": 1.5
+      },
       "personajes": [
-        { "nombre": "ojeador1", "animacion": "sentado_hablar_2", "expresion": "concentrado", "mira_a": "campo" },
-        { "nombre": "ojeador2", "animacion": "sentado", "expresion": "preocupacion", "mira_a": "campo" }
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_hablar_2",
+          "expresion": "concentrado",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado",
+          "expresion": "preocupacion",
+          "mira_a": "campo"
+        }
       ],
       "balon": null,
       "narrador": "Texto que locuta el narrador durante este plano.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "palabra_clave": "narrador"
     }
   ],
-  "decision": null
+  "decision": {
+    "A": "Texto corto de la opción A",
+    "B": "Texto corto de la opción B",
+    "duracion": 3.5,
+    "riesgo": {
+      "A": 2,
+      "B": 1
+    },
+    "efectos": {
+      "A": {
+        "confianza": 5
+      },
+      "B": {
+        "confianza": -2
+      }
+    },
+    "miniatura_A": {
+      "de_plano": 1,
+      "en": 1.5
+    },
+    "miniatura_B": {
+      "de_plano": 1,
+      "en": 2.0
+    }
+  }
 }

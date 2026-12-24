@@ -1,13 +1,15 @@
 {
   "formato": "reel-carrera-guion/1",
   "titulo": "Dos ojeadores en la grada",
-  "duracion_objetivo": 17.2,
+  "episodio": 0,
+  "duracion_objetivo": 22.1,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Dos ojeadores sentados en la grada de piedra al atardecer, mirando al campo mientras la cámara se acerca a ellos.",
     "que_se_dice": "Hoy hay dos ojeadores en la grada."
   },
   "musica": "musica_tension",
+  "resultado_anterior": "Ganó la A.",
   "planos": [
     {
       "duracion": 2.9,
@@ -38,7 +40,8 @@
       "balon": null,
       "narrador": "Hoy hay dos ojeadores en la grada.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "palabra_clave": "ojeadores"
     },
     {
       "duracion": 2.5,
@@ -223,8 +226,37 @@
       "balon": null,
       "narrador": "¿Y si es tu turno?",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "palabra_clave": "turno"
     }
   ],
-  "decision": null
+  "decision": {
+    "A": "Fichas por el Madrid",
+    "B": "Te quedas en tu pueblo",
+    "duracion": 3.5,
+    "riesgo": {
+      "A": 2,
+      "B": 1
+    },
+    "efectos": {
+      "A": {
+        "confianza": 6,
+        "nivel": 3,
+        "fama": 5,
+        "relacion_hermano": -2
+      },
+      "B": {
+        "confianza": -3,
+        "nivel": 1
+      }
+    },
+    "miniatura_A": {
+      "de_plano": 4,
+      "en": 0.9
+    },
+    "miniatura_B": {
+      "de_plano": 6,
+      "en": 1.0
+    }
+  }
 }

@@ -1,4 +1,4 @@
-# Formato de guion (fase 4)
+# Formato de guion (fases 4-5)
 
 Un guion es un JSON que el motor (`scripts/motor_guion.py`) convierte en vídeo sin intervención.
 Plantilla con valores reales: `guiones/plantilla.json`. Ejemplo completo: `guiones/prueba_formato.json`.
@@ -15,10 +15,17 @@ python3 scripts/motor_guion.py guiones/prueba_formato.json out/prueba_formato.mp
 
 El motor **valida primero** el guion contra los recursos reales (encuadres, escenarios, reparto,
 biblioteca de animaciones, cámaras, música y efectos). Si algo no existe, imprime los errores y **no genera nada**.
-Si es válido: genera la voz de cada plano con `scripts/generar_voz.py` (caché por texto en
-`assets/audio/`), genera cada viñeta de cómic desde el propio 3D (ver abajo), renderiza la composición
-`MotorGuion` (1080x1920, 30 fps), pasa `scripts/verificar_render.py` y crea
-`previews/<nombre>_preview.mp4` (540x960, <5 MB) y `previews/<nombre>_sheet.jpg` (1 fotograma cada 0,5 s, ≤2 MB).
+Si es válido: genera la voz del resumen inicial, de la ruleta (si la lleva) y de cada plano con
+`scripts/generar_voz.py` (caché por texto en `assets/audio/`), genera cada viñeta de cómic y las
+miniaturas A/B de la decisión desde el propio 3D (ver abajo), renderiza la composición `MotorGuion`
+(1080x1920, 30 fps), pasa `scripts/verificar_render.py` y crea `previews/<nombre>_preview.mp4`
+(540x960, <5 MB) y `previews/<nombre>_sheet.jpg` (1 fotograma cada 0,5 s, ≤2 MB).
+
+Orden del vídeo: **resumen inicial** (si hay `resultado_anterior`) → **ruleta** (si hay `ruleta`) →
+**planos** → **pantalla A/B** (si hay `decision`). La etiqueta de serie (`MODO CARRERA · EP. N`) está
+siempre visible en la esquina superior izquierda.
+
+El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver «Estado de la carrera»).
 
 ## Campos
 
@@ -28,12 +35,15 @@ Si es válido: genera la voz de cada plano con `scripts/generar_voz.py` (caché 
 |---|---|---|---|
 | `formato` | texto | no | `"reel-carrera-guion/1"` |
 | `titulo` | texto | sí | Título interno del episodio |
-| `duracion_objetivo` | número (s) | sí | Duración total prevista; el motor avisa si la suma de planos se aleja más de 0,5 s |
+| `episodio` | entero ≥ 0 | no (defecto 0) | Número de episodio de la etiqueta de serie: `MODO CARRERA · EP. N` (esquina superior, discreta, todo el vídeo) |
+| `duracion_objetivo` | número (s) | sí | Duración total prevista (resumen inicial + ruleta + planos + pantalla A/B); el motor avisa si se aleja más de 0,5 s |
 | `voz` | ruta | sí | Por defecto `"config/voz.json"` (única voz disponible) |
 | `gancho` | objeto | sí | `que_se_ve` y `que_se_dice`: lo que se ve y se oye en los 2 primeros segundos |
 | `musica` | texto | sí | Solo `"musica_tension"` (`public/audio/musica_tension.wav`, 8 s en bucle exacto, con percusión suave + bajo + pad y ducking bajo la voz; suena durante todo el vídeo) |
+| `resultado_anterior` | texto o `null` | no | Resumen inicial: si existe, el vídeo empieza con ese texto grande en pantalla durante 1-1,5 s, locutado por el narrador. La voz debe caber en 1,5 s (texto muy corto, p. ej. `"Ganó la A."`); si no cabe, el motor da error |
+| `ruleta` | objeto o `null` | no | Ruleta animada determinista que se muestra al principio (después del resumen inicial). Ver «Ruleta» |
 | `planos` | lista | sí | Uno o más planos (ver abajo) |
-| `decision` | objeto o `null` | no | `{ "A": "texto", "B": "texto" }`. En esta fase solo se guarda; no se renderiza |
+| `decision` | objeto o `null` | no | Pantalla A/B final de 3-4 s con dos tarjetas apiladas y miniaturas 3D. Ver «Pantalla A/B y estado de la carrera» |
 
 ### Cada plano
 
@@ -47,6 +57,8 @@ Si es válido: genera la voz de cada plano con `scripts/generar_voz.py` (caché 
 | `personajes` | lista | sí en planos 3D (puede ser vacía) | Personajes del reparto colocados en los sitios del encuadre (ver abajo) |
 | `balon` | texto o `null` | no | `"pie"` (balón pegado al pie del personaje que corre, siguiendo la animación) o `"chute"` (sale disparado en el fotograma de contacto y vuela a portería). Solo si el encuadre define esa interacción. Sin interacción → sin balón en escena (nunca hay dos balones) |
 | `narrador` | texto | no | Lo que locuta el narrador en este plano; los subtítulos palabra a palabra se sincronizan con la voz |
+| `palabra_clave` | texto | no | Palabra del `narrador` que se destaca en el subtítulo (serif cursiva, más grande y con animación de entrada). Si falta, el motor elige la más importante de cada frase (la más larga que no sea palabra vacía) |
+| `palabras_clave` | lista de textos | no | Varias palabras clave (una o más por plano; cada frase usa la primera que aparezca en ella; las frases sin coincidencia eligen la suya automáticamente). Todas deben aparecer en `narrador` |
 | `sfx` | lista | no | `[{ "nombre": "chute" | "red" | "destello" | "aplauso" | "ambiente_tele", "en": 0.0, "volumen": 0.55 }]`; `en` = segundos desde el inicio del plano. Añade efectos donde haya acción (aplauso de los ojeadores, ambiente de la tele...) |
 | `motivo_sin_voz` | texto | solo si el plano supera 1,5 s sin voz | Justifica un plano sin narración de más de 1,5 s (p. ej. una reacción o un aplauso). Sin este motivo, la validación rechaza el plano; también se comprueba con la duración real de la voz (silencios al principio/final del plano) |
 | `vineta` | objeto o `null` | no | **Como máximo 1 viñeta por episodio, solo en el momento clave** (la validación rechaza 2 o más). Si no es `null`, el plano es una viñeta de cómic estática generada desde el 3D: `{ "tipo": "comic", "de_plano": N, "en": s }`. `de_plano` = plano 3D del mismo guion y `en` = segundo de ese plano que se convierte en viñeta. El motor renderiza ese fotograma, le aplica el estilo cómic del proyecto (`scripts/vineta_comic.py`) y no acepta rutas ni imágenes externas |
@@ -62,6 +74,36 @@ Si es válido: genera la voz de cada plano con `scripts/generar_voz.py` (caché 
 
 No se admiten `posicion`, `yaw`, `hasta` ni `asiento` en el guion: los dan el sitio del encuadre y la
 animación (los clips de sentado exigen que el sitio tenga `asiento`).
+
+### Ruleta
+
+Para decisiones con probabilidad (p. ej. «70 % de marcar»). Se muestra al principio, justo después
+del resumen inicial, antes de los planos.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `titulo` | texto | no | Pregunta sobre la ruleta (p. ej. `"¿Marca tu disparo?"`) |
+| `opciones` | lista de 2-4 | sí | `[{ "texto": "Gol", "probabilidad": 70 }, { "texto": "Fallo", "probabilidad": 30 }]`; las probabilidades suman 100 |
+| `resultado` | texto | sí | Texto exacto de la opción ganadora. **Lo marca el guion, no el azar en el render**: el motor calcula el giro para que la aguja se pare en esa opción |
+| `duracion` | número (s) | no | 2-4 s (por defecto 3,0): ~70 % del tiempo gira con desaceleración y el resto muestra el resultado |
+| `narrador` | texto | no | Locución opcional durante la ruleta (debe caber en `duracion`) |
+
+### Pantalla A/B (decisión final)
+
+`decision` es `null` o un objeto:
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `A`, `B` | texto | sí | Textos cortos de las dos opciones (se muestran en las tarjetas; idea: ≤ 25 caracteres) |
+| `duracion` | número (s) | no | 3-4 s (por defecto 3,5) |
+| `miniatura_A`, `miniatura_B` | objeto | no | `{ "de_plano": N, "en": s }`: fotograma 3D del plano N del propio guion que se usa como miniatura. Por defecto: A = primer plano 3D al 50 %, B = último plano 3D al 50 % |
+| `riesgo` | objeto | no | `{ "A": 2, "B": 1 }`: nivel de riesgo de cada opción para la regla de empate (`scripts/registrar_voto.py`) |
+| `efectos` | objeto | no | `{ "A": { "confianza": 6, ... }, "B": { ... } }`: cambios de atributos al ganar esa opción (se aplican en `estado.json` al registrar la votación) |
+
+La pantalla final tiene fondo oscuro animado, título «¿QUÉ ELIGES?», dos tarjetas apiladas (A con
+letra en círculo verde, B en círculo rojo) cada una con su miniatura 3D generada por el motor
+(`public/motor/miniatura_<salida>_A.png` y `_B.png`), su texto corto, animación de entrada y el
+texto «Comenta A o B» con «Vota en comentarios · 24 h». No hay voz del narrador en esta pantalla.
 
 ## Encuadres con nombre (`assets/escenarios/encuadres.json`)
 
@@ -114,8 +156,33 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 
 ## Notas de montaje
 
-- Subtítulos arriba sobre una franja redonda oscura semitransparente y texto con borde oscuro, legibles sobre cualquier fondo; palabra activa en blanco y el resto de la frase en gris/tenue.
+- Subtítulos arriba sobre una franja redonda oscura semitransparente y texto con borde oscuro, legibles sobre cualquier fondo; palabra activa en blanco y el resto de la frase en gris/tenue. La **palabra clave** de cada frase se muestra más grande, en serif cursiva dorada (`public/fonts/InstrumentSerif-Italic.ttf`, licencia OFL) y con una pequeña animación de entrada (escala y giro) al aparecer la frase; se elige con `palabra_clave`/`palabras_clave` o automáticamente (la palabra más larga que no sea vacía; a igual longitud, la última).
+- **Resumen inicial**: fondo degradado con luces suaves en movimiento, rótulo «RESULTADO ANTERIOR», texto grande en mayúsculas y barra de progreso; dura lo que marque la voz (entre 1,0 y 1,5 s).
+- **Ruleta**: rueda SVG con sectores de colores, porcentajes, aguja arriba y resultado en pastilla bajo la rueda; el giro (5 vueltas con desaceleración y pequeña oscilación) termina siempre en la opción de `ruleta.resultado`.
+- **Etiqueta de serie**: pastilla discreta `MODO CARRERA · EP. N` en la esquina superior izquierda, visible en todo el vídeo.
 - La música suena de principio a fin del vídeo (duración total, bucle continuo): baja a 0.16 mientras habla el narrador y sube a 0.38 con rampa de 0.25 s al terminar.
 - Los efectos (`aplauso`, `ambiente_tele`, etc.) se reproducen hasta 3 s desde su inicio dentro del plano.
 - Los audios de voz se guardan por hash del texto en `assets/audio/motor_*.mp3` (caché; no se vuelve a gastar cuota).
-- Cada render deja la viñeta en `public/motor/vineta_<salida>_<plano>.png` y el fotograma 3D original en `out/motor_vinetas/`.
+- Cada render deja la viñeta en `public/motor/vineta_<salida>_<plano>.png`, las miniaturas de la decisión en `public/motor/miniatura_<salida>_A.png` y `_B.png`, y los fotogramas 3D originales en `out/motor_vinetas/`.
+
+## Estado de la carrera (`estado.json` + `scripts/registrar_voto.py`)
+
+`estado.json` (raíz del proyecto) guarda el estado de la serie: `episodio_actual`, `atributos`
+(`confianza`, `nivel`, `relacion_hermano`, `fama`, valores 0-100), `regla_empate`
+(`"mas_arriesgada"`), `plazo_votacion_horas` (24) y `historial` (una entrada por votación con
+opciones, riesgos, votos, ganadora, empate, cómo se desempató, resultado, cambios de atributos y
+atributos resultantes).
+
+Para registrar una votación:
+
+```bash
+python3 scripts/registrar_voto.py guiones/prueba_formato.json --votos-a 120 --votos-b 95
+```
+
+- Lee la decisión A/B y los `riesgo`/`efectos` del guion.
+- Si hay empate, gana la opción más arriesgada (`riesgo` mayor). Si el riesgo también empata, se usa
+  `--empate A|B` (o A por defecto) y se anota en el historial.
+- Aplica los `efectos` de la opción ganadora a los atributos (limitados a 0-100), añade la entrada al
+  `historial` y avanza `episodio_actual`.
+- Opciones: `--episodio N`, `--empate A|B`, `--estado RUTA`, `--fecha AAAA-MM-DD`, `--sin-guardar`.
+- Imprime el resultado y sugiere el `resultado_anterior` para el siguiente guion (`"Ganó la A."`).

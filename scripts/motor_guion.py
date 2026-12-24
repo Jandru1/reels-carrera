@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Motor de guiones (fase 4): un guion JSON -> vídeo completo sin intervención.
+"""Motor de guiones (fases 4-5): un guion JSON -> vídeo completo sin intervención.
 
 Uso:
   python3 scripts/motor_guion.py guiones/prueba_formato.json out/prueba_formato.mp4
@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS = 30
@@ -48,6 +49,16 @@ FORMATO = "reel-carrera-guion/1"
 MAX_CARACTERES_AVISO = 150
 MAX_SIN_VOZ = 1.5       # segundos máximos de plano sin narración (salvo motivo_sin_voz)
 MAX_VINETAS = 1         # como máximo una viñeta por episodio, solo en el momento clave
+INTRO_MIN, INTRO_MAX, INTRO_ESTIMADA = 1.0, 1.5, 1.4   # resumen inicial: 1-1,5 s
+RULETA_DUR_DEF, RULETA_DUR_MIN, RULETA_DUR_MAX = 3.0, 2.0, 4.0
+DECISION_DUR_DEF, DECISION_DUR_MIN, DECISION_DUR_MAX = 3.5, 3.0, 4.0
+
+
+def normalizar(texto):
+    """Minúsculas sin acentos ni signos (para comparar palabras clave)."""
+    s = unicodedata.normalize("NFD", texto.lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return "".join(c for c in s if c.isalnum())
 
 
 def recursos():
@@ -106,11 +117,83 @@ def validar(guion, personajes_ok, anims_ok):
     elif not os.path.exists(os.path.join(ROOT, "public", MUSICA[musica])):
         err(f"no existe el archivo de música public/{MUSICA[musica]}")
 
+    episodio = guion.get("episodio", 0)
+    if not isinstance(episodio, int) or isinstance(episodio, bool) or episodio < 0:
+        err("'episodio' debe ser un entero >= 0 (etiqueta de serie: MODO CARRERA · EP. N)")
+
+    res_ant = guion.get("resultado_anterior")
+    if res_ant is not None and (not isinstance(res_ant, str) or not res_ant.strip()):
+        err("'resultado_anterior' debe ser texto no vacío o null")
+
     decision = guion.get("decision")
     if decision is not None:
         if not isinstance(decision, dict) or not isinstance(decision.get("A"), str) or not isinstance(decision.get("B"), str) \
                 or not decision["A"].strip() or not decision["B"].strip():
             err("'decision' debe ser null o { \"A\": \"texto\", \"B\": \"texto\" } no vacíos")
+        else:
+            if "duracion" in decision and (not es_num(decision["duracion"])
+                                           or not (DECISION_DUR_MIN <= decision["duracion"] <= DECISION_DUR_MAX)):
+                err(f"'decision.duracion' debe estar entre {DECISION_DUR_MIN} y {DECISION_DUR_MAX} s (pantalla A/B)")
+            if "riesgo" in decision:
+                r = decision["riesgo"]
+                if not isinstance(r, dict):
+                    err("'decision.riesgo' debe ser { \"A\": número, \"B\": número }")
+                else:
+                    for o, v in r.items():
+                        if o not in ("A", "B"):
+                            err(f"'decision.riesgo': opción desconocida '{o}' (A o B)")
+                        elif not es_num(v) or v < 0:
+                            err(f"'decision.riesgo.{o}' debe ser un número >= 0")
+            if "efectos" in decision:
+                e = decision["efectos"]
+                if not isinstance(e, dict):
+                    err("'decision.efectos' debe ser { \"A\": {atributo: número}, \"B\": {...} }")
+                else:
+                    for o, ef in e.items():
+                        if o not in ("A", "B") or not isinstance(ef, dict):
+                            err(f"'decision.efectos.{o}' debe ser un objeto de atributos (A o B)")
+                        else:
+                            for k, v in ef.items():
+                                if not es_num(v):
+                                    err(f"'decision.efectos.{o}.{k}' debe ser un número")
+            for letra in ("A", "B"):
+                m = decision.get(f"miniatura_{letra}")
+                if m is not None:
+                    if not isinstance(m, dict) or not isinstance(m.get("de_plano"), int) or isinstance(m.get("de_plano"), bool) \
+                            or not es_num(m.get("en")) or m["en"] < 0:
+                        err(f"'decision.miniatura_{letra}' debe ser {{ \"de_plano\": N, \"en\": s }}")
+
+    ruleta = guion.get("ruleta")
+    if ruleta is not None:
+        if not isinstance(ruleta, dict):
+            err("'ruleta' debe ser null o un objeto")
+        else:
+            op = ruleta.get("opciones")
+            textos_op = []
+            if not isinstance(op, list) or not (2 <= len(op) <= 4):
+                err("'ruleta.opciones' debe ser una lista de 2 a 4 opciones")
+            else:
+                total_p = 0.0
+                for k, o in enumerate(op, 1):
+                    if not isinstance(o, dict) or not isinstance(o.get("texto"), str) or not o["texto"].strip():
+                        err(f"ruleta.opciones {k}: falta 'texto' (texto no vacío)")
+                        continue
+                    if not es_num(o.get("probabilidad")) or o["probabilidad"] <= 0:
+                        err(f"ruleta.opciones {k}: 'probabilidad' debe ser un número > 0")
+                        continue
+                    total_p += o["probabilidad"]
+                    textos_op.append(o["texto"])
+                if abs(total_p - 100) > 0.01:
+                    err(f"ruleta: las probabilidades suman {total_p:g}, deben sumar 100")
+            if not isinstance(ruleta.get("resultado"), str) or ruleta["resultado"] not in textos_op:
+                err("'ruleta.resultado' debe ser el texto exacto de una de las opciones (el resultado lo marca el guion, no el azar)")
+            if "titulo" in ruleta and (not isinstance(ruleta["titulo"], str) or not ruleta["titulo"].strip()):
+                err("'ruleta.titulo' debe ser texto no vacío")
+            if "duracion" in ruleta and (not es_num(ruleta["duracion"])
+                                         or not (RULETA_DUR_MIN <= ruleta["duracion"] <= RULETA_DUR_MAX)):
+                err(f"'ruleta.duracion' debe estar entre {RULETA_DUR_MIN} y {RULETA_DUR_MAX} s")
+            if "narrador" in ruleta and not isinstance(ruleta["narrador"], str):
+                err("'ruleta.narrador' debe ser texto")
 
     planos = guion.get("planos")
     if not isinstance(planos, list) or not planos:
@@ -120,6 +203,10 @@ def validar(guion, personajes_ok, anims_ok):
     total_chars = 0
     total_dur = 0.0
     infos = []
+    if isinstance(res_ant, str):
+        total_chars += len(res_ant.strip())
+    if isinstance(ruleta, dict) and isinstance(ruleta.get("narrador"), str):
+        total_chars += len(ruleta["narrador"].strip())
     for n, p in enumerate(planos, 1):
         pref = f"plano {n}:"
         if not isinstance(p, dict):
@@ -246,6 +333,26 @@ def validar(guion, personajes_ok, anims_ok):
             err(f"{pref} 'narrador' debe ser texto")
         else:
             total_chars += len(narrador.strip())
+        marcas = []
+        for campo in ("palabra_clave", "palabras_clave"):
+            if campo not in p:
+                continue
+            v = p[campo]
+            if campo == "palabra_clave":
+                if not isinstance(v, str) or not v.strip():
+                    err(f"{pref} 'palabra_clave' debe ser texto no vacío")
+                else:
+                    marcas.append(v.strip())
+            else:
+                if not isinstance(v, list) or not v or not all(isinstance(x, str) and x.strip() for x in v):
+                    err(f"{pref} 'palabras_clave' debe ser una lista no vacía de textos")
+                else:
+                    marcas.extend(x.strip() for x in v)
+        if marcas and isinstance(narrador, str):
+            palabras_narr = {normalizar(x) for x in narrador.split()}
+            for m in marcas:
+                if normalizar(m) not in palabras_narr:
+                    err(f"{pref} la palabra clave '{m}' no aparece en 'narrador'")
         motivo = p.get("motivo_sin_voz")
         if "motivo_sin_voz" in p and (not isinstance(motivo, str) or not motivo.strip()):
             err(f"{pref} 'motivo_sin_voz' debe ser texto no vacío")
@@ -295,9 +402,35 @@ def validar(guion, personajes_ok, anims_ok):
         if es_num(vin.get("en")) and es_num(info.get("dur")) and vin["en"] >= info["dur"]:
             err(f"plano {n}: vineta.en ({vin['en']} s) debe ser menor que la duración del plano {ref} ({info['dur']} s)")
 
+    # Miniaturas de la decisión A/B: referencias a planos 3D del mismo guion
+    if isinstance(decision, dict):
+        planos_3d = [n for n in range(1, len(planos) + 1)
+                     if isinstance(planos[n - 1], dict) and not isinstance(planos[n - 1].get("vineta"), dict)]
+        if not planos_3d:
+            err("la decisión A/B necesita al menos un plano 3D para generar las miniaturas")
+        for letra in ("A", "B"):
+            m = decision.get(f"miniatura_{letra}")
+            if not isinstance(m, dict):
+                continue
+            ref = m.get("de_plano")
+            info = infos[ref - 1] if isinstance(ref, int) and not isinstance(ref, bool) and 1 <= ref <= len(planos) else None
+            if info is None:
+                err(f"decision.miniatura_{letra}: de_plano debe ser un número de plano (1, 2, ...)")
+            elif info.get("vineta") is not None:
+                err(f"decision.miniatura_{letra}: el plano {ref} no es un plano 3D")
+            elif es_num(m.get("en")) and es_num(info.get("dur")) and m["en"] >= info["dur"]:
+                err(f"decision.miniatura_{letra}: 'en' ({m['en']} s) debe ser menor que la duración del plano {ref} ({info['dur']} s)")
+
+    extra_dur = 0.0
+    if isinstance(res_ant, str) and res_ant.strip():
+        extra_dur += INTRO_ESTIMADA
+    if isinstance(ruleta, dict):
+        extra_dur += ruleta["duracion"] if es_num(ruleta.get("duracion")) else RULETA_DUR_DEF
+    if isinstance(decision, dict):
+        extra_dur += decision["duracion"] if es_num(decision.get("duracion")) else DECISION_DUR_DEF
     objetivo = guion.get("duracion_objetivo")
-    if es_num(objetivo) and abs(total_dur - objetivo) > 0.5:
-        avi(f"la suma de planos es {total_dur:.2f} s y duracion_objetivo es {objetivo:.2f} s")
+    if es_num(objetivo) and abs(total_dur + extra_dur - objetivo) > 0.5:
+        avi(f"la suma de planos + intro/ruleta/decisión es {total_dur + extra_dur:.2f} s y duracion_objetivo es {objetivo:.2f} s")
     if total_chars > MAX_CARACTERES_AVISO:
         avi(f"narración con {total_chars} caracteres (más de {MAX_CARACTERES_AVISO}: cuida el gasto de ElevenLabs)")
     return errores, avisos
@@ -313,10 +446,68 @@ def con_frases(palabras):
     return out
 
 
-def generar_voces(guion, slug):
+def _voz(texto, ctx):
+    """Devuelve {"audio", "words"} para un texto, con caché por hash en assets/audio/motor_*.mp3."""
     cfg = open(os.path.join(ROOT, "config", "voz.json"), encoding="utf-8").read()
     os.makedirs(os.path.join(ROOT, "public", "audio", "motor"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "assets", "audio"), exist_ok=True)
+    key = hashlib.sha1((texto + "|" + cfg).encode("utf-8")).hexdigest()[:12]
+    nombre = f"motor_{key}"
+    mp3 = os.path.join(ROOT, "assets", "audio", nombre + ".mp3")
+    wjson = os.path.join(ROOT, "assets", "audio", nombre + "_words.json")
+    if not (os.path.exists(mp3) and os.path.exists(wjson)):
+        print(f"Voz {ctx}: generando con ElevenLabs ({len(texto)} caracteres)...")
+        r = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "scripts", "generar_voz.py"), texto, nombre],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        if r.returncode != 0:
+            detalle = (r.stderr or r.stdout).strip()[-400:]
+            raise SystemExit(f"ERROR: fallo al generar la voz ({ctx}): {detalle}\nNo se ha renderizado nada.")
+    else:
+        print(f"Voz {ctx}: caché ({nombre})")
+    dest = os.path.join(ROOT, "public", "audio", "motor", nombre + ".mp3")
+    shutil.copyfile(mp3, dest)
+    data = json.load(open(wjson, encoding="utf-8"))
+    palabras = con_frases(data.get("words", []))
+    return {"audio": f"audio/motor/{nombre}.mp3", "words": palabras}
+
+
+def generar_voces(guion, slug):
+    """Genera la voz del resumen inicial, de la ruleta (si la lleva) y de cada plano."""
+    intro = None
+    res_ant = guion.get("resultado_anterior")
+    if isinstance(res_ant, str) and res_ant.strip():
+        texto = res_ant.strip()
+        v = _voz(texto, "resumen inicial")
+        fin = v["words"][-1]["end"] if v["words"] else 0.0
+        if fin > INTRO_MAX:
+            raise SystemExit(
+                f"ERROR: 'resultado_anterior' dura {fin:.2f} s de voz y el resumen inicial admite como máximo "
+                f"{INTRO_MAX} s. Acorta el texto (p. ej. \"Ganó la A.\"). No se ha renderizado nada."
+            )
+        dur = round(min(INTRO_MAX, max(INTRO_MIN, fin + 0.18)), 2)
+        if dur < fin:
+            dur = min(INTRO_MAX, fin + 0.02)
+        intro = {"texto": texto, "duracion": dur, "audio": v["audio"], "words": v["words"]}
+
+    ruleta = None
+    rul = guion.get("ruleta")
+    if isinstance(rul, dict):
+        dur = float(rul.get("duracion", RULETA_DUR_DEF))
+        ruleta = {**rul, "duracion": dur, "audio": "", "words": []}
+        texto = (rul.get("narrador") or "").strip()
+        if texto:
+            v = _voz(texto, "ruleta")
+            fin = v["words"][-1]["end"] if v["words"] else 0.0
+            if fin > dur + 0.05:
+                raise SystemExit(
+                    f"ERROR: la narración de la ruleta termina en {fin:.2f} s y la ruleta dura {dur:.2f} s. "
+                    "Acorta el texto o alarga 'ruleta.duracion'. No se ha renderizado nada."
+                )
+            ruleta["audio"] = v["audio"]
+            ruleta["words"] = v["words"]
+
     voces = []
     for i, p in enumerate(guion["planos"], 1):
         texto = (p.get("narrador") or "").strip()
@@ -329,25 +520,8 @@ def generar_voces(guion, slug):
                 )
             voces.append({"audio": "", "words": []})
             continue
-        key = hashlib.sha1((texto + "|" + cfg).encode("utf-8")).hexdigest()[:12]
-        nombre = f"motor_{key}"
-        mp3 = os.path.join(ROOT, "assets", "audio", nombre + ".mp3")
-        wjson = os.path.join(ROOT, "assets", "audio", nombre + "_words.json")
-        if not (os.path.exists(mp3) and os.path.exists(wjson)):
-            print(f"Voz plano {i}: generando con ElevenLabs ({len(texto)} caracteres)...")
-            r = subprocess.run(
-                [sys.executable, os.path.join(ROOT, "scripts", "generar_voz.py"), texto, nombre],
-                cwd=ROOT, capture_output=True, text=True,
-            )
-            if r.returncode != 0:
-                detalle = (r.stderr or r.stdout).strip()[-400:]
-                raise SystemExit(f"ERROR: fallo al generar la voz del plano {i}: {detalle}\nNo se ha renderizado nada.")
-        else:
-            print(f"Voz plano {i}: caché ({nombre})")
-        dest = os.path.join(ROOT, "public", "audio", "motor", nombre + ".mp3")
-        shutil.copyfile(mp3, dest)
-        data = json.load(open(wjson, encoding="utf-8"))
-        palabras = con_frases(data.get("words", []))
+        v = _voz(texto, f"plano {i}")
+        palabras = v["words"]
         if palabras:
             fin = palabras[-1]["end"]
             if fin > p["duracion"] + 0.05:
@@ -370,8 +544,8 @@ def generar_voces(guion, slug):
                 f"ERROR: el plano {i} queda {hueco:.2f} s sin voz (más de {MAX_SIN_VOZ} s) y no tiene "
                 "'motivo_sin_voz'. Acorta el plano o justifícalo en el guion. No se ha renderizado nada."
             )
-        voces.append({"audio": f"audio/motor/{nombre}.mp3", "words": palabras})
-    return voces
+        voces.append({"audio": v["audio"], "words": palabras})
+    return {"intro": intro, "ruleta": ruleta, "planos": voces}
 
 
 def crear_previews(video):
@@ -398,7 +572,7 @@ def crear_previews(video):
             "ffmpeg", "-v", "error", "-y", "-i", video,
             "-vf", f"fps=2,scale=540:960,tile=4x{filas}", "-frames:v", "1", "-q:v", str(q), sheet,
         ], check=True)
-        if os.path.getsize(sheet) <= 2 * 1024 * 1024:
+        if os.path.getsize(sheet) <= 2_000_000:
             break
     return prev, sheet
 
@@ -413,6 +587,50 @@ def _python_vineta():
     return sys.executable
 
 
+def render_cuadro(guion, plano, t, dest_png, tag, slug):
+    """Renderiza un fotograma 3D del guion con MotorGuionCuadro (para viñetas y miniaturas)."""
+    cuadro_dir = os.path.join(ROOT, "assets", "audio", "motor")
+    os.makedirs(cuadro_dir, exist_ok=True)
+    src_path = os.path.join(cuadro_dir, f"cuadro_{slug}_{tag}.json")
+    json.dump({"guion": guion, "plano": plano, "tiempo": t}, open(src_path, "w", encoding="utf-8"), ensure_ascii=False)
+    os.makedirs(os.path.dirname(dest_png), exist_ok=True)
+    r = subprocess.run([
+        "npx", "remotion", "still", "MotorGuionCuadro", dest_png,
+        f"--props={src_path}", "--frame=0", "--image-format=png",
+    ], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.exists(dest_png):
+        print("\n".join((r.stderr or r.stdout).strip().splitlines()[-20:]))
+        raise SystemExit(f"ERROR: no se pudo generar el fotograma 3D ({tag}).")
+
+
+def generar_miniaturas(guion, slug):
+    """Miniaturas de la pantalla A/B: fotogramas 3D de planos del propio guion (o del indicado en
+    decision.miniatura_A/B). Se guardan en public/motor/miniatura_<slug>_<A|B>.png."""
+    dec = guion.get("decision")
+    if not isinstance(dec, dict):
+        return guion
+    planos_3d = [(i, p) for i, p in enumerate(guion["planos"], 1) if not isinstance(p.get("vineta"), dict)]
+    if not planos_3d:
+        raise SystemExit("ERROR: la decisión A/B necesita al menos un plano 3D para las miniaturas.")
+    tmp_dir = os.path.join(ROOT, "out", "motor_vinetas")
+    for letra, defecto in (("A", planos_3d[0]), ("B", planos_3d[-1])):
+        ref = dec.get(f"miniatura_{letra}")
+        if isinstance(ref, dict):
+            plano_n, t = ref["de_plano"], float(ref.get("en", 0))
+        else:
+            plano_n, p = defecto
+            t = round(p["duracion"] * 0.5, 2)
+        png_tmp = os.path.join(tmp_dir, f"{slug}_miniatura_{letra}.png")
+        print(f"Generando miniatura {letra} de la decisión desde el plano 3D {plano_n} (t={t:.2f} s)...")
+        render_cuadro(guion, plano_n, t, png_tmp, f"min_{letra}", slug)
+        dst_rel = f"motor/miniatura_{slug}_{letra}.png"
+        dst_abs = os.path.join(ROOT, "public", dst_rel)
+        os.makedirs(os.path.dirname(dst_abs), exist_ok=True)
+        shutil.copyfile(png_tmp, dst_abs)
+        dec[f"imagen_{letra}"] = dst_rel
+    return guion
+
+
 def generar_vinetas(guion, slug):
     """Cada viñeta de cómic se genera desde el fotograma 3D del propio guion (MotorGuionCuadro),
     nunca reutilizando imágenes antiguas. Devuelve la lista actualizada de planos."""
@@ -422,21 +640,10 @@ def generar_vinetas(guion, slug):
             continue
         ref = vin["de_plano"]
         t = float(vin.get("en", 0))
-        cuadro_dir = os.path.join(ROOT, "assets", "audio", "motor")
-        os.makedirs(cuadro_dir, exist_ok=True)
-        src_path = os.path.join(cuadro_dir, f"cuadro_{slug}_{i}.json")
-        json.dump({"guion": guion, "plano": ref, "tiempo": t}, open(src_path, "w", encoding="utf-8"), ensure_ascii=False)
         tmp_dir = os.path.join(ROOT, "out", "motor_vinetas")
-        os.makedirs(tmp_dir, exist_ok=True)
         png_tmp = os.path.join(tmp_dir, f"{slug}_p{i}_src.png")
         print(f"Generando viñeta del plano {i} desde el plano 3D {ref} (t={t:.2f} s)...")
-        r = subprocess.run([
-            "npx", "remotion", "still", "MotorGuionCuadro", png_tmp,
-            f"--props={src_path}", "--frame=0", "--image-format=png",
-        ], cwd=ROOT, capture_output=True, text=True)
-        if r.returncode != 0 or not os.path.exists(png_tmp):
-            print("\n".join((r.stderr or r.stdout).strip().splitlines()[-20:]))
-            raise SystemExit(f"ERROR: no se pudo generar el fotograma 3D de la viñeta del plano {i}.")
+        render_cuadro(guion, ref, t, png_tmp, str(i), slug)
         dst_rel = f"motor/vineta_{slug}_{i}.png"
         dst_abs = os.path.join(ROOT, "public", dst_rel)
         os.makedirs(os.path.dirname(dst_abs), exist_ok=True)
@@ -488,10 +695,12 @@ def main():
 
     voces = generar_voces(guion, slug)
     guion = generar_vinetas(guion, slug)
+    guion = generar_miniaturas(guion, slug)
     props_dir = os.path.join(ROOT, "assets", "audio", "motor")
     os.makedirs(props_dir, exist_ok=True)
     props_path = os.path.join(props_dir, f"props_{slug}.json")
-    json.dump({"guion": guion, "voces": voces}, open(props_path, "w", encoding="utf-8"), ensure_ascii=False)
+    props = {"guion": guion, "voces": voces["planos"], "intro": voces["intro"], "ruleta": voces["ruleta"]}
+    json.dump(props, open(props_path, "w", encoding="utf-8"), ensure_ascii=False)
 
     print("Renderizando con Remotion (MotorGuion)...")
     r = subprocess.run([
