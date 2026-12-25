@@ -34,23 +34,28 @@ const MECHONES: Record<"crop" | "despeinado", Mechon[]> = {
 };
 
 // relleno de la base: [altura, profundidad, grosor]
-const RELLENO = { crop: [0.2, 0.02, 0.055], despeinado: [0.2, 0.08, 0.07] } as const;
+const RELLENO = { crop: [0.2, 0.04, 0.012], despeinado: [0.19, 0.1, 0.028] } as const;
 
 /** Mechón: tubo aplastado contra el cráneo que acaba en punta. */
-const mechon = ({ p, ancho, grosor }: Mechon, centro: THREE.Vector3) => {
+const mechon = ({ p, ancho, grosor }: Mechon, centro: THREE.Vector3, sup: (d: THREE.Vector3) => number) => {
   const curve = new THREE.CatmullRomCurve3(p.map(([x, y, z]) => new THREE.Vector3(x, centro.y + y, centro.z + z)));
   const N = 32, M = 20;
+  // lleva el punto de la curva a la superficie del pelo; solo la punta se separa un poco
+  const pegado = (t: number) => {
+    const d = curve.getPointAt(t).sub(centro).normalize();
+    return centro.clone().addScaledVector(d, sup(d) + 0.002 + 0.006 * t * t);
+  };
   const pos: number[] = [], idx: number[] = [];
   for (let i = 0; i <= N; i++) {
     const t = i / N;
-    const c = curve.getPointAt(t), tg = curve.getTangentAt(t);
+    const c = pegado(t), tg = pegado(Math.min(1, t + 0.02)).sub(pegado(Math.max(0, t - 0.02))).normalize();
     const out = c.clone().sub(centro);
     out.addScaledVector(tg, -out.dot(tg)).normalize();
     const lado = new THREE.Vector3().crossVectors(tg, out).normalize();
     const k = t < 0.3 ? 0.6 + 0.4 * Math.sin((t / 0.3) * (Math.PI / 2)) : Math.max(0.07, 1 - Math.pow((t - 0.3) / 0.7, 1.7));
     for (let j = 0; j < M; j++) {
       const a = (j / M) * Math.PI * 2;
-      const v = c.clone().addScaledVector(lado, Math.cos(a) * ancho * k).addScaledVector(out, Math.sin(a) * grosor * k);
+      const v = c.clone().addScaledVector(lado, Math.cos(a) * ancho * 0.75 * k).addScaledVector(out, Math.sin(a) * grosor * 0.36 * k);
       pos.push(v.x, v.y, v.z);
     }
   }
@@ -59,7 +64,7 @@ const mechon = ({ p, ancho, grosor }: Mechon, centro: THREE.Vector3) => {
     idx.push(a, b, b + M, a, b + M, a + M);
   }
   for (const [t, base, giro] of [[0, 0, 1], [1, N * M, 0]]) {
-    const c = curve.getPointAt(t), n = pos.length / 3;
+    const c = pegado(t), n = pos.length / 3;
     pos.push(c.x, c.y, c.z);
     for (let j = 0; j < M; j++) {
       const a = base + j, b = base + ((j + 1) % M);
@@ -94,7 +99,7 @@ export const pelo = (estilo: "crop" | "despeinado", color: string, RX: number, R
   const g = mergeVertices(sph, 1e-5);
   const pos = g.getAttribute("position") as THREE.BufferAttribute;
   const fuera = new Uint8Array(pos.count);
-  const EX = RX + 0.011, EY = RY + 0.014, EZ = RZ + 0.012;
+  const EX = RX + 0.007, EY = RY + 0.009, EZ = RZ + 0.008;
   for (let i = 0; i < pos.count; i++) {
     const phi = Math.atan2(pos.getX(i), pos.getZ(i));
     let y = pos.getY(i) * EY;
@@ -118,7 +123,13 @@ export const pelo = (estilo: "crop" | "despeinado", color: string, RX: number, R
   g.computeVertexNormals();
   add(g);
   const centro = new THREE.Vector3(0, CY, CZ);
-  MECHONES[estilo].forEach((m) => add(mechon(m, centro)));
+  // distancia del centro a la base del pelo en una dirección (elipsoide + relleno)
+  const sup = (d: THREE.Vector3) => {
+    const r = 1 / Math.sqrt((d.x / EX) ** 2 + (d.y / EY) ** 2 + (d.z / EZ) ** 2);
+    const [vy, vz, v] = RELLENO[estilo];
+    return r + v * Math.exp(-((d.x * r) ** 2 + (d.y * r - vy) ** 2 + (d.z * r - vz) ** 2) / (0.13 * 0.13));
+  };
+  MECHONES[estilo].forEach((m) => add(mechon(m, centro, sup)));
   return grupo;
 };
 
