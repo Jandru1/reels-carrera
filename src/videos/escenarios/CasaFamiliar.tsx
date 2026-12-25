@@ -114,7 +114,7 @@ export const CasaFamiliar: React.FC<EscenarioProps & { tele?: TelePrograma }> = 
       <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} material={new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.8 })}>
         <planeGeometry args={[W, D]} />
       </mesh>
-      <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]} material={mat("#e9e3d8", 0.95)}>
+      <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]} material={emat(noche ? "#5d5650" : "#c9bba3")}>
         <planeGeometry args={[W, D]} />
       </mesh>
       {/* pared del fondo (z = +D/2) */}

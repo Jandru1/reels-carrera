@@ -162,6 +162,7 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 | `CampoPueblo.tu_balon` | `tu` (solo, conduciendo el balón de izquierda a derecha en tres cuartos; `diaPartido`, cámara `seguimiento`) | — | `pie` desde `tu` |
 | `CampoPueblo.carrera_lateral` | `tu` (corre en línea recta), `companero1` (a su derecha), `rival` (le persigue por detrás a la izquierda); cámara `seguimiento` | — | `pie` desde `tu` |
 | `CampoPueblo.porteria` | `tu` | `porteria` | `ambos`: `chute` desde `tu` (contacto 0.467 s, vuelo 1.1 s, objetivo dentro de la portería) o `pie` (balón quieto a sus pies) |
+| `GradaPueblo.hueco_familia` | ninguno (grada de frente con vecinos y, en el centro, un hueco con dos cojines rojos vacíos; usar con `publico: true` y cámara `acercamiento`) | — | — |
 | `GradaPueblo.tu_final` | `tu` (de frente a cámara, con la grada y el pueblo detrás) | — | — |
 | `GradaPueblo.tu_primer_plano` | `tu` (solo, de frente a cámara; pensado para `acercamiento`: empieza a 3 m de su cara y con `zoom` 1.4 acaba a ~2,1 m, con la cara entera en cuadro) | `camara` | — |
 | `GradaPueblo.tu_mira_grada` | `tu` (visto desde la grada, cámara por encima y de frente: mira hacia arriba a la grada) | `camara` | — |

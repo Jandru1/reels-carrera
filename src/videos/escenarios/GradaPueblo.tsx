@@ -34,7 +34,10 @@ const piedraCanvas = () => {
   return c;
 };
 
-export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "mostrarBalon" | "red" | "diaPartido">> = ({ hora = "atardecer", publico = false, mostrarBalon = true, red = 0, diaPartido = false }) => {
+/** Zona de la grada que se deja vacía; con `arropado` se llenan todos los sitios de alrededor */
+export type HuecoGrada = { x: number; filas: number[]; radio: number; arropado?: boolean; cojines?: boolean };
+
+export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "mostrarBalon" | "red" | "diaPartido"> & { libres?: HuecoGrada[] }> = ({ libres,  hora = "atardecer", publico = false, mostrarBalon = true, red = 0, diaPartido = false }) => {
   const stoneMat = useMemo(() => new THREE.MeshStandardMaterial({ map: tex(piedraCanvas(), 3, 1), roughness: 0.95 }), []);
   const stoneMatSide = useMemo(() => new THREE.MeshStandardMaterial({ map: tex(piedraCanvas(), 4, 2), roughness: 0.95 }), []);
 
@@ -45,9 +48,11 @@ export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "most
     for (let f = 0; f < GRADA.filas; f++) {
       const top = GRADA.altoFila * (f + 1);
       for (let i = 0; i < 14; i++) {
-        if (r() < 0.3) continue;
+        const salta = r() < 0.3;
         const x = GRADA.x0 + 0.5 + i * 0.68 + (r() - 0.5) * 0.2;
         const z = GRADA.zFrente + f * GRADA.fondoFila + 0.42;
+        if (libres?.some((h) => h.filas.includes(f) && Math.abs(x - h.x) < h.radio)) continue;
+        if (salta && !libres?.some((h) => h.arropado && Math.abs(x - h.x) < h.radio + 1.8)) continue;
         const col = crowdColors[Math.floor(r() * crowdColors.length)];
         const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.36, 4, 10), mat(col, 0.9));
         body.position.set(x, top + 0.48, z); g.add(body);
@@ -57,8 +62,17 @@ export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "most
         legs.position.set(x, top + 0.13, z - 0.26); g.add(legs);
       }
     }
+    // cojines rojos vacíos en el hueco: sitios guardados para alguien que no ha venido
+    for (const h of libres ?? []) {
+      if (!h.cojines) continue;
+      for (const lado of [-0.34, 0.34]) {
+        const cojin = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.44), mat("#c8352e", 0.85));
+        cojin.position.set(h.x + lado, GRADA.altoFila + 0.13, GRADA.zFrente + 0.3);
+        cojin.castShadow = true; g.add(cojin);
+      }
+    }
     return g;
-  }, [publico]);
+  }, [publico, libres]);
 
   const w = GRADA.ancho;
   return (

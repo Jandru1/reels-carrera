@@ -22,8 +22,9 @@ Vuelve a Free Claude Code (solo como respaldo):
 
 1. Modelo: Opus.
 2. Di: "Usa la skill director, modo episodio nuevo, episodio N: <tu idea en un par de frases>".
-3. Lee su propuesta de guion. Si quieres cambios, díselo. Si te gusta, responde "adelante".
-4. Mira el vídeo (en GitHub, carpeta previews, desde el móvil).
+3. Te ofrecerá 3 ganchos (el arranque) y 3 cierres. Elige uno de cada, por ejemplo: "gancho 2, cierre a".
+4. Lee su propuesta de guion. Si quieres cambios, díselo. Si te gusta, responde "adelante".
+5. Mira el vídeo (en GitHub, carpeta previews, desde el móvil).
 
 ## Corregir un vídeo
 

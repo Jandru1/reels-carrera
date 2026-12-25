@@ -66,11 +66,7 @@
         2.0,
         -1.6
       ],
-      "objetivo": [
-        15.0,
-        1.05,
-        1.5
-      ],
+      "objetivo": [15.0, 1.05, 2.1],
       "fov": 52,
       "personajes": {
         "tu": {
@@ -183,7 +179,8 @@
     }
   },
   "GradaPueblo": {
-    "ojeadores_plano_medio": {
+    "hueco_familia": {"descripcion": "La grada de piedra de frente, vista desde el campo: vecinos sentados a ambos lados y, en el centro, un hueco vacío en las dos primeras filas, donde debería estar tu familia. La cámara se acerca despacio al hueco.", "posicion": [0, 2.45, 9.8], "objetivo": [0, 0.95, 15.8], "fov": 46, "libres": [{"x": 0, "filas": [0, 1, 2], "radio": 0.8, "arropado": true, "cojines": true}], "personajes": {}},
+    "ojeadores_plano_medio": {"libres": [{"x": -0.85, "filas": [0], "radio": 0.75}, {"x": 0.55, "filas": [0, 1], "radio": 0.75}], 
       "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
         0.22,
@@ -401,7 +398,7 @@
         1.3,
         0.57
       ],
-      "fov": 40,
+      "fov": 46,
       "tele": "prensa",
       "personajes": {}
     },
@@ -549,12 +546,8 @@
         1.38,
         -1.5
       ],
-      "objetivo": [
-        0,
-        1.08,
-        0.5
-      ],
-      "fov": 34,
+      "objetivo": [0, 1.22, 0.5],
+      "fov": 42,
       "personajes": {
         "hermano_prensa": {
           "posicion": [
