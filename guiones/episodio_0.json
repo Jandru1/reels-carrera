@@ -130,7 +130,7 @@
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
-        "publico": true
+        "publico": false
       },
       "encuadre": "GradaPueblo.tu_primer_plano",
       "camara": "acercamiento",
@@ -157,7 +157,7 @@
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
-        "publico": true
+        "publico": false
       },
       "encuadre": "GradaPueblo.ojeadores_plano_medio",
       "camara": "descenso_esquina",
@@ -191,7 +191,7 @@
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
-        "publico": true
+        "publico": false
       },
       "encuadre": "GradaPueblo.hueco_familia",
       "camara": "acercamiento",
@@ -327,7 +327,7 @@
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
-        "publico": true
+        "publico": false
       },
       "encuadre": "GradaPueblo.tu_final",
       "camara": "acercamiento",

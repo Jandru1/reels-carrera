@@ -134,46 +134,8 @@
     }
   },
   "GradaPueblo": {
-    "hueco_familia": {"descripcion": "La grada de piedra de frente, vista desde el campo: vecinos sentados a ambos lados y, en el centro, un hueco vacío en las dos primeras filas, donde debería estar tu familia. La cámara se acerca despacio al hueco.", "posicion": [0, 2.45, 9.8], "objetivo": [0, 0.95, 15.8], "fov": 46, "libres": [{"x": 0, "filas": [0, 1, 2], "radio": 0.8, "arropado": true, "cojines": true}], "personajes": {}},
-    "ojeadores_plano_medio": {"libres": [{"x": -0.85, "filas": [0], "radio": 0.75}, {"x": 0.55, "filas": [0, 1], "radio": 0.75}], 
-      "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
-      "posicion": [
-        0.22,
-        1.8,
-        8.8
-      ],
-      "objetivo": [
-        -0.03,
-        1.2,
-        15.8
-      ],
-      "fov": 42,
-      "personajes": {
-        "ojeador1": {
-          "posicion": [
-            -0.85,
-            0,
-            15.01
-          ],
-          "asiento": 0.48
-        },
-        "ojeador2": {
-          "posicion": [
-            0.55,
-            0,
-            15.96
-          ],
-          "asiento": 0.9
-        }
-      },
-      "miradas": {
-        "campo": [
-          12,
-          1.0,
-          -1.0
-        ]
-      }
-    },
+    "hueco_familia": {"descripcion": "La grada de piedra de frente: en el centro de la primera fila, dos sitios vacíos con un cartel de RESERVADO cada uno, y vecinos pegados a los dos lados y detrás. La cámara se acerca despacio.", "posicion": [0, 2.2, 9.2], "objetivo": [0, 0.95, 15.3], "fov": 56, "personajes": {}, "carteles": [-0.34, 0.34], "vecinos": [[0, -1.02], [0, 1.02], [1, -0.72], [1, 0.72], [0, -1.66], [0, 1.66], [1, -1.5], [1, 1.5], [2, -0.38], [2, 0.95]]},
+    "ojeadores_plano_medio": {"descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.", "posicion": [0.22, 1.8, 8.8], "objetivo": [-0.03, 1.2, 15.8], "fov": 42, "personajes": {"ojeador1": {"posicion": [-0.85, 0, 15.01], "asiento": 0.48}, "ojeador2": {"posicion": [0.55, 0, 15.96], "asiento": 0.9}}, "miradas": {"campo": [12, 1.0, -1.0]}, "vecinos": [[2, -1.5], [2, -0.25], [2, 1.25], [1, -1.95], [1, 1.75], [0, 1.7], [2, 0.5]]},
     "ojeadores_primer_plano": {
       "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
       "posicion": [
@@ -213,30 +175,7 @@
         ]
       }
     },
-    "tu_final": {
-      "descripcion": "Plano final de tu personaje de frente a cámara, bien iluminado por la luz cálida del atardecer; detrás quedan la grada de piedra, el pueblo y el sol. La cámara está en el campo mirando hacia el pueblo.",
-      "posicion": [
-        -2.0,
-        1.5,
-        4.2
-      ],
-      "objetivo": [
-        -2.0,
-        1.05,
-        8.5
-      ],
-      "fov": 42,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            -2.0,
-            0,
-            8.5
-          ],
-          "yaw": 0
-        }
-      }
-    },
+    "tu_final": {"descripcion": "Plano final de tu personaje de frente a cámara, bien iluminado por la luz cálida del atardecer; detrás quedan la grada de piedra, el pueblo y el sol. La cámara está en el campo mirando hacia el pueblo.", "posicion": [-2.0, 1.5, 4.2], "objetivo": [-2.0, 1.05, 8.5], "fov": 42, "personajes": {"tu": {"posicion": [-2.0, 0, 8.5], "yaw": 0}}, "vecinos": [[0, -3.25], [0, -0.75], [1, -2.7], [1, -1.25], [2, -3.4], [2, -0.55], [0, -3.95], [0, -0.05]]},
     "tu_mira_grada": {
       "descripcion": "Visto desde la grada de piedra: tu personaje en el campo, de frente y mirando hacia arriba a la cámara (a la grada), con gesto de contrariedad porque su familia no ha venido. Luz cálida de atardecer de frente.",
       "posicion": [
@@ -261,30 +200,7 @@
         }
       }
     },
-    "tu_primer_plano": {
-      "descripcion": "Primer plano del rostro completo de tu personaje, de frente y mirando a cámara, con gesto de enfado y decisión (cejas muy fruncidas hacia dentro, ojos entrecerrados, labios apretados con las comisuras caídas); la cámara empieza a 3 m de su cara y se acerca despacio hasta los 2,1 m, a la altura de los ojos, con la grada de piedra, el pueblo y el sol del atardecer al fondo.",
-      "posicion": [
-        -2.0,
-        1.56,
-        5.5
-      ],
-      "objetivo": [
-        -2.0,
-        1.55,
-        8.5
-      ],
-      "fov": 28,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            -2.0,
-            0,
-            8.5
-          ],
-          "yaw": 0
-        }
-      }
-    }
+    "tu_primer_plano": {"descripcion": "Primer plano del rostro completo de tu personaje, de frente y mirando a cámara, con gesto de enfado y decisión (cejas muy fruncidas hacia dentro, ojos entrecerrados, labios apretados con las comisuras caídas); la cámara empieza a 3 m de su cara y se acerca despacio hasta los 2,1 m, a la altura de los ojos, con la grada de piedra, el pueblo y el sol del atardecer al fondo.", "posicion": [-2.0, 1.56, 5.5], "objetivo": [-2.0, 1.55, 8.5], "fov": 28, "personajes": {"tu": {"posicion": [-2.0, 0, 8.5], "yaw": 0}}, "vecinos": [[0, -3.25], [0, -0.75], [1, -2.7], [1, -1.25], [2, -3.4], [2, -0.55], [0, -3.95], [0, -0.05]]}
   },
   "CasaFamiliar": {
     "sofa_mirando_tele": {

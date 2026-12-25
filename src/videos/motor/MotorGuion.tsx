@@ -11,7 +11,8 @@ import { AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender, interp
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { CampoPueblo } from "../escenarios/CampoPueblo";
-import { GradaPueblo, HuecoGrada } from "../escenarios/GradaPueblo";
+import { GradaPueblo } from "../escenarios/GradaPueblo";
+import { Vecinos } from "../escenarios/Vecinos";
 import { CasaFamiliar, TelePrograma } from "../escenarios/CasaFamiliar";
 import { SalaPrensa } from "../escenarios/SalaPrensa";
 import { Vestuario } from "../escenarios/Vestuario";
@@ -219,8 +220,9 @@ type EncuadreDef = {
   balon?: BalonDef;
   /** añade al campo los detalles de día de partido (banquillo, botellas, petos, conos) */
   diaPartido?: boolean;
-  /** zonas de la grada sin espectadores */
-  libres?: HuecoGrada[];
+  /** vecinos sentados en la grada ([fila, x]) y carteles de "reservado" (x, primera fila) */
+  vecinos?: [number, number][];
+  carteles?: number[];
   /** programa que se ve en la tele de casa ("partido" por defecto, "prensa" = presentación) */
   tele?: TelePrograma;
 };
@@ -604,7 +606,8 @@ const Escena3D: React.FC<{
   return (
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
       {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
-      {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} libres={enc.libres} />}
+      {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
+      {escNom === "GradaPueblo" && <Vecinos sitios={enc.vecinos} carteles={enc.carteles} frame={fa} />}
       {escNom === "CasaFamiliar" && <CasaFamiliar hora={shot.escenario?.hora} publico={shot.escenario?.publico} tele={enc.tele} />}
       {escNom === "SalaPrensa" && <SalaPrensa hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
       {escNom === "Vestuario" && <Vestuario hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} />}
