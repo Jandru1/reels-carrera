@@ -22,16 +22,16 @@ const MECHONES: Record<"crop" | "despeinado", Mechon[]> = {
   ],
   // hermano: tupé a un lado dividido en mechones, de la frente hacia la coronilla
   despeinado: [
-    { p: [[0.115, 0.125, 0.11], [0.065, 0.178, 0.143], [-0.02, 0.19, 0.14], [-0.09, 0.172, 0.12], [-0.14, 0.14, 0.09]], ancho: 0.033, grosor: 0.046, alza: 0.01, raiz: true },
-    { p: [[0.12, 0.148, 0.095], [0.07, 0.213, 0.115], [-0.02, 0.23, 0.11], [-0.095, 0.212, 0.085], [-0.155, 0.17, 0.05]], ancho: 0.036, grosor: 0.05, alza: 0.014, raiz: true },
-    { p: [[0.125, 0.16, 0.065], [0.075, 0.232, 0.07], [-0.015, 0.25, 0.062], [-0.095, 0.232, 0.038], [-0.165, 0.18, 0.0]], ancho: 0.036, grosor: 0.05, alza: 0.014, raiz: true },
-    { p: [[0.12, 0.162, 0.025], [0.075, 0.232, 0.02], [-0.01, 0.245, 0.008], [-0.09, 0.225, -0.02], [-0.155, 0.17, -0.055]], ancho: 0.036, grosor: 0.046, alza: 0.01, raiz: true },
-    { p: [[0.11, 0.158, -0.02], [0.065, 0.22, -0.035], [-0.015, 0.232, -0.055], [-0.085, 0.208, -0.08], [-0.14, 0.15, -0.11]], ancho: 0.036, grosor: 0.042, alza: 0.008, raiz: true },
+    { p: [[0.12, 0.14, 0.09], [0.07, 0.15, 0.14], [0.005, 0.135, 0.165], [-0.065, 0.105, 0.155]], ancho: 0.034, grosor: 0.036, alza: 0.006, raiz: true },
+    { p: [[0.11, 0.17, 0.07], [0.055, 0.18, 0.13], [-0.025, 0.16, 0.155], [-0.11, 0.11, 0.13]], ancho: 0.037, grosor: 0.038, alza: 0.007, raiz: true },
+    { p: [[0.095, 0.2, 0.04], [0.035, 0.205, 0.105], [-0.05, 0.185, 0.125], [-0.145, 0.115, 0.09]], ancho: 0.037, grosor: 0.038, alza: 0.007, raiz: true },
+    { p: [[0.08, 0.215, 0.0], [0.015, 0.225, 0.06], [-0.07, 0.2, 0.08], [-0.165, 0.115, 0.04]], ancho: 0.037, grosor: 0.034, alza: 0.005, raiz: true },
+    { p: [[0.06, 0.22, -0.05], [-0.005, 0.23, -0.005], [-0.085, 0.2, 0.02], [-0.165, 0.11, -0.02]], ancho: 0.037, grosor: 0.032, alza: 0.004, raiz: true },
   ],
 };
 
 // relleno de la base: [altura, profundidad, grosor]
-const RELLENO = { crop: [0.2, 0.04, 0.018], despeinado: [0.19, 0.11, 0.065] } as const;
+const RELLENO = { crop: [0.2, 0.04, 0.018], despeinado: [0.19, 0.11, 0.014] } as const;
 
 // puntas moldeadas en la propia base: [x, z, altura]. Salen hacia arriba y un poco hacia un lado.
 const PUNTAS: Record<"crop" | "despeinado", Array<[number, number, number]>> = {
