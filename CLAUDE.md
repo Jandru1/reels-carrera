@@ -98,7 +98,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - Piezas del episodio 0 reutilizables: `SalaPrensa`, `hermano_prensa`, `camiseta16`, tele con la presentación, cara `sonrisa`, `diaPartido`, `exposicion` por plano, vecinos V4 (`assets/escenarios/vecinos.json`, campo `vecinos`), `GradaPueblo.hueco_familia` (**sin carteles**), `lineal`/`desfase` en encuadres.
 - **Aprobado**: episodio 0 completo (25-12-2026), fase 5 (24-12-2026), fase 4, fase 3, hojas de reparto y personajes, ojeadores y escena de la tele. Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - Pruebas: `guiones/prueba_formato.json` → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` → `out/prueba_ruleta.mp4`. Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
-- **Muñeco, mejora en prueba** (25-12-2026; pelo de «tú» aprobado, resto sin aprobar; aún no la usan los vídeos): `muneco_prueba.ts`, hojas `previews/hoja_prueba_muneco.jpg` y `hoja_prueba_pelo.jpg`; Gemini sin cuota, revisada a ojo.
+- **Muñeco, mejora en prueba** (25-12-2026; pelo de «tú» y del hermano aprobados; cara esbelta del hermano y resto sin aprobar; aún no la usan los vídeos): `muneco_prueba.ts`, hojas `previews/hoja_prueba_muneco.jpg` y `hoja_prueba_pelo.jpg`; Gemini sin cuota, revisada a ojo.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST; subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

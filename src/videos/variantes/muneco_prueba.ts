@@ -55,6 +55,7 @@ export type MunecoConfig = {
     bufanda?: { color: string; color2: string };
     gorra?: { color: string; visera: string };
   };
+  cabeza?: { ancho: number; alto: number }; // forma de la cara (1 = normal)
   extras?: Array<"libreta" | "silbato">;
   rasgos?: Rasgos;
 };
@@ -332,6 +333,7 @@ export const buildMunecoPrueba = (cfg: MunecoConfig, expr: Expr = "alegre", gaze
   const neck = b.joint("neck", spine, [0, 0.445, 0]);
   b.add(neck, loftY([{ y: -0.045, rx: 0.07, rz: 0.064 }, { y: 0.02, rx: 0.06, rz: 0.057 }, { y: 0.075, rx: 0.058, rz: 0.058 }], 28), PIEL);
   const head = b.joint("head", neck, [0, 0.065, 0]);
+  if (cfg.cabeza) head.scale.set(cfg.cabeza.ancho, cfg.cabeza.alto, 1);
   const RX = 0.158, RY = 0.198, RZ = 0.17, CY = 0.175, CZ = 0.005;
   const g = new THREE.SphereGeometry(1, 56, 40);
   g.deleteAttribute("uv"); g.deleteAttribute("normal");

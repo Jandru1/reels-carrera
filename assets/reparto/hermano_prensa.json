@@ -8,6 +8,7 @@
     "color2": "#33231a",
     "ceja": "#33231a"
   },
+  "cabeza": { "ancho": 0.9, "alto": 1.05 },
   "altura": 1.06,
   "complexion": 1.05,
   "hombros": 1.16,
