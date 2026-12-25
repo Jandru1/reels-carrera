@@ -134,7 +134,7 @@
     }
   },
   "GradaPueblo": {
-    "hueco_familia": {"descripcion": "La grada de piedra de frente: en el centro de la primera fila, dos sitios vacíos con un cartel de RESERVADO cada uno, y vecinos pegados a los dos lados y detrás. La cámara se acerca despacio.", "posicion": [0, 2.2, 9.2], "objetivo": [0, 0.95, 15.3], "fov": 56, "personajes": {}, "carteles": [-0.34, 0.34], "vecinos": [[0, -1.02], [0, 1.02], [1, -0.72], [1, 0.72], [0, -1.66], [0, 1.66], [1, -1.5], [1, 1.5], [2, -0.38], [2, 0.95]]},
+    "hueco_familia": {"descripcion": "La grada de piedra de frente: en el centro de la primera fila, dos sitios vacíos, y vecinos pegados a los dos lados y detrás. La cámara se acerca despacio.", "posicion": [0, 2.2, 9.2], "objetivo": [0, 0.95, 15.3], "fov": 56, "personajes": {}, "vecinos": [[0, -1.02], [0, 1.02], [1, -0.72], [1, 0.72], [0, -1.66], [0, 1.66], [1, -1.5], [1, 1.5], [2, -1.05], [2, 1.05]]},
     "ojeadores_plano_medio": {"descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.", "posicion": [0.22, 1.8, 8.8], "objetivo": [-0.03, 1.2, 15.8], "fov": 42, "personajes": {"ojeador1": {"posicion": [-0.85, 0, 15.01], "asiento": 0.48}, "ojeador2": {"posicion": [0.55, 0, 15.96], "asiento": 0.9}}, "miradas": {"campo": [12, 1.0, -1.0]}, "vecinos": [[2, -1.5], [2, -0.25], [2, 1.25], [1, -1.95], [1, 1.75], [0, 1.7], [2, 0.5]]},
     "ojeadores_primer_plano": {
       "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",

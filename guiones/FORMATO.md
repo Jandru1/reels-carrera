@@ -153,7 +153,7 @@ una caja redonda oscura, ambos locutados por el narrador. No hay subtítulos en 
 Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicion`, `objetivo`, `fov`),
 `personajes` (sitios con `posicion`, `yaw` opcional, `asiento` opcional, `hasta` opcional), `miradas`
 (puntos a los que se puede mirar) y `balon` opcional (`modo`, `desde`, y para `chute`: `contacto`,
-`vuelo`, `objetivo`). En la grada, `vecinos` ([fila, x]) sienta muñecos sencillos de `assets/reparto/vecinos.json` y `carteles` (x) pone carteles de «reservado»; con ellos, `publico` va en `false`. Un encuadre con `"diaPartido": true` añade al campo el ambiente de día de partido
+`vuelo`, `objetivo`). En la grada, `vecinos` ([fila, x]) sienta muñecos sencillos de `assets/escenarios/vecinos.json`; con ellos, `publico` va en `false`. Un encuadre con `"diaPartido": true` añade al campo el ambiente de día de partido
 (banquillo de madera con petos naranjas, botellas, toalla y bolsas, nevera y conos repartidos).
 
 | Encuadre | Personajes | Miradas | Balón |
@@ -162,7 +162,7 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 | `CampoPueblo.tu_balon` | `tu` (solo, conduciendo el balón de izquierda a derecha en tres cuartos; `diaPartido`, cámara `seguimiento`) | — | `pie` desde `tu` |
 | `CampoPueblo.carrera_lateral` | `tu` (corre en línea recta), `companero1` (a su derecha), `rival` (le persigue por detrás a la izquierda); cámara `seguimiento` | — | `pie` desde `tu` |
 | `CampoPueblo.porteria` | `tu` | `porteria` | `ambos`: `chute` desde `tu` (contacto 0.467 s, vuelo 1.1 s, objetivo dentro de la portería) o `pie` (balón quieto a sus pies) |
-| `GradaPueblo.hueco_familia` | ninguno (dos sitios vacíos con cartel de RESERVADO entre vecinos; cámara `acercamiento`) | — | — |
+| `GradaPueblo.hueco_familia` | ninguno (dos sitios vacíos entre vecinos; cámara `acercamiento`) | — | — |
 | `GradaPueblo.tu_final` | `tu` (de frente a cámara, con la grada y el pueblo detrás) | — | — |
 | `GradaPueblo.tu_primer_plano` | `tu` (solo, de frente a cámara; pensado para `acercamiento`: empieza a 3 m de su cara y con `zoom` 1.4 acaba a ~2,1 m, con la cara entera en cuadro) | `camara` | — |
 | `GradaPueblo.tu_mira_grada` | `tu` (visto desde la grada, cámara por encima y de frente: mira hacia arriba a la grada) | `camara` | — |

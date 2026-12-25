@@ -95,7 +95,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 ## Estado actual
 
 - **Fase**: 6 siguiente (control desde el móvil, por decidir). Episodio 0 **re-renderizado (ronda 4, 25-12-2026: calentamiento = trote de frente de los tres) y pendiente de revisión del usuario**: `guiones/episodio_0.json` → `out/episodio_0.mp4` (45,6 s); previews `previews/episodio_0_preview.mp4` y `previews/episodio_0_sheet.jpg`; `verificar_render.py` OK.
-- **Ronda 5 (25-12-2026), a medias**: vecinos V4 (`assets/reparto/vecinos.json`, `Vecinos.tsx`, campos `vecinos`/`carteles` en encuadres) y carteles de RESERVADO; **falta que el usuario apruebe `out/hoja_vecinos.jpg`** y después renderizar el vídeo (el actual aún tiene las figuras antiguas).
+- Ronda 5 (25-12-2026): vecinos V4 (`assets/escenarios/vecinos.json`, `Vecinos.tsx`, campo `vecinos` en encuadres) y hueco de la familia vacío, **sin carteles** (el usuario no los quiere). Vídeo re-renderizado (45,6 s, verificado), pendiente de revisión.
 - Ronda 3: hermano más lejos, calentamiento en lugar del plano quieto (slots con `lineal` y `desfase`), `GradaPueblo.hueco_familia`, techo del salón claro, portería y tele sin cortes, «Y sin los tuyos». La skill director ofrece ahora 3 ganchos y 3 cierres antes del guion.
 - Episodio 0 (rondas 1-2): `SalaPrensa`, `hermano_prensa`, `camiseta16`, tele con la presentación, cara `sonrisa`, `diaPartido`; campo opcional por plano `exposicion` (0.5–1.6). Piezas y retoques aprobados el 24 y 25-12-2026 (`out/hoja_episodio0_piezas.png`, `out/hoja_episodio0_ronda2.png`).
 - Reglas nuevas (en `guiones/FORMATO.md` «Reglas de guion» y checklist de la skill director): ningún encuadre más de 2 veces por episodio (el validador da error) y cada frase con imagen en acción.
