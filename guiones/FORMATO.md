@@ -158,7 +158,7 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 
 | Encuadre | Personajes | Miradas | Balón |
 |---|---|---|---|
-| `CampoPueblo.calentamiento` | `tu` (primer término, desplazándose de lado), `companero2` (trota hacia el banquillo), `rival` (de rojo, te mira desafiante); `diaPartido`: banquillo, petos, botellas, bolsas, nevera y conos | — | — |
+| `CampoPueblo.calentamiento` | `tu` (delante, en el centro), `companero1` y `companero2` (detrás, uno a cada lado): trotan de frente con `trotar_adelante`; cámara `seguimiento`; `diaPartido` | — | — |
 | `CampoPueblo.tu_balon` | `tu` (solo, conduciendo el balón de izquierda a derecha en tres cuartos; `diaPartido`, cámara `seguimiento`) | — | `pie` desde `tu` |
 | `CampoPueblo.carrera_lateral` | `tu` (corre en línea recta), `companero1` (a su derecha), `rival` (le persigue por detrás a la izquierda); cámara `seguimiento` | — | `pie` desde `tu` |
 | `CampoPueblo.porteria` | `tu` | `porteria` | `ambos`: `chute` desde `tu` (contacto 0.467 s, vuelo 1.1 s, objetivo dentro de la portería) o `pie` (balón quieto a sus pies) |

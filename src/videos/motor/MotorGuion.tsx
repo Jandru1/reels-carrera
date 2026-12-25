@@ -206,7 +206,8 @@ const SENTADO = new Set([
   "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
 ]);
 
-type Slot = { posicion: Vec3; hasta?: Vec3; yaw?: number; asiento?: number };
+/** `lineal`: avanza a velocidad constante (para que los pasos no patinen). `desfase`: fotogramas de adelanto de la animación */
+type Slot = { posicion: Vec3; hasta?: Vec3; yaw?: number; asiento?: number; lineal?: boolean; desfase?: number };
 type BalonDef = { modo: "pie" | "chute" | "ambos"; desde: string; contacto?: number; vuelo?: number; objetivo?: Vec3 };
 type EncuadreDef = {
   descripcion?: string;
@@ -245,10 +246,11 @@ const smoothstep = (u: number) => {
   return x * x * (3 - 2 * x);
 };
 
-type P = { posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number };
+type P = { posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number; lineal?: boolean; desfase?: number };
 const posEnPlano = (p: P, u: number): Vec3 => {
   if (!p.hasta) return p.posicion;
-  const k = smoothstep(u);
+  // `u` llega ya suavizado: en los movimientos lineales se deshace el suavizado
+  const k = p.lineal ? 0.5 - Math.sin(Math.asin(1 - 2 * Math.max(0, Math.min(1, u))) / 3) : smoothstep(u);
   return [
     p.posicion[0] + (p.hasta[0] - p.posicion[0]) * k,
     p.posicion[1] + (p.hasta[1] - p.posicion[1]) * k,
@@ -282,7 +284,7 @@ const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
     }
     return {
       nombre: c.nombre, animacion: c.animacion, expresion: c.expresion, sostiene: c.sostiene,
-      posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento,
+      posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento, lineal: slot.lineal, desfase: slot.desfase,
     };
   });
 
@@ -635,7 +637,7 @@ const Escena3D: React.FC<{
           <React.Fragment key={i}>
             {luz}
             <PersonajeAnimado cfg={cfg} clip={p.animacion} expr={p.expresion}
-              position={pos} yaw={p.yaw} frame={fPersonaje} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
+              position={pos} yaw={p.yaw} frame={fPersonaje + (p.desfase ?? 0)} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
           </React.Fragment>
         );
       })}

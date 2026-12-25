@@ -102,31 +102,28 @@
         "publico": false
       },
       "encuadre": "CampoPueblo.calentamiento",
-      "camara": "travelling lateral",
+      "camara": "seguimiento",
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "desplazamiento_lateral_derecha",
-          "expresion": "concentrado"
+          "animacion": "trotar_adelante",
+          "expresion": "ambicion"
+        },
+        {
+          "nombre": "companero1",
+          "animacion": "trotar_adelante",
+          "expresion": "neutral"
         },
         {
           "nombre": "companero2",
           "animacion": "trotar_adelante",
           "expresion": "alegre"
-        },
-        {
-          "nombre": "rival",
-          "animacion": "desplazamiento_lateral_izquierda",
-          "expresion": "chuleria"
         }
       ],
       "balon": null,
       "narrador": "Tú tienes dieciséis. Juegas en el equipo de tu pueblo.",
       "sfx": [],
-      "vineta": null,
-      "camara_parametros": {
-        "distancia": 0.4
-      }
+      "vineta": null
     },
     {
       "duracion": 4.4,

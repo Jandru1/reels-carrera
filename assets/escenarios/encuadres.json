@@ -97,52 +97,7 @@
         ]
       }
     },
-    "calentamiento": {
-      "descripcion": "Calentamiento antes del partido en el campo del pueblo: tú haces desplazamientos laterales en primer término mirando a cámara; detrás, a la derecha, un compañero trota hacia el banquillo de madera (con petos naranjas, botellas, toallas, bolsas y nevera) y, a la izquierda, un rival del equipo contrario (camiseta roja con el 10) te mira desafiante; conos naranjas repartidos por el campo. Luz cálida de atardecer.",
-      "posicion": [
-        2.2,
-        1.75,
-        6.4
-      ],
-      "objetivo": [
-        6.6,
-        1.0,
-        11.6
-      ],
-      "fov": 48,
-      "diaPartido": true,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            4.27,
-            0,
-            8.84
-          ],
-          "yaw": 0.55
-        },
-        "companero2": {
-          "posicion": [
-            4.65,
-            0,
-            10.61
-          ],
-          "hasta": [
-            5.3,
-            0,
-            11.35
-          ],
-          "yaw": -2.42
-        },
-        "rival": {
-          "posicion": [
-            7.8,
-            0,
-            11.4
-          ],
-          "yaw": 0.94
-        }
-      }
-    },
+    "calentamiento": {"descripcion": "Calentamiento antes del partido: tú y dos compañeros trotáis de frente hacia la cámara, tú delante en el centro y ellos detrás, uno a cada lado; la cámara retrocede a vuestro ritmo. Banquillo, petos, botellas y conos de día de partido; luz cálida de atardecer.", "posicion": [6.0, 1.5, 3.8], "objetivo": [6.0, 1.0, 9.0], "fov": 42, "diaPartido": true, "personajes": {"tu": {"posicion": [6.0, 0, 9.0], "hasta": [6.0, 0, -1.6], "yaw": 0, "lineal": true}, "companero1": {"posicion": [6.95, 0, 11.0], "hasta": [6.95, 0, 0.4], "yaw": 0, "lineal": true, "desfase": 9}, "companero2": {"posicion": [5.05, 0, 11.2], "hasta": [5.05, 0, 0.6], "yaw": 0, "lineal": true, "desfase": 17}}},
     "tu_balon": {
       "descripcion": "Plano sencillo de tu personaje solo en el campo de tierra del pueblo: conduce el balón hacia la portería con toques (el balón rueda por el suelo delante de sus pies) mientras la cámara lo sigue de cerca en tres cuartos; sin compañeros ni rivales; luz cálida de atardecer, con el pueblo, los árboles y el sol al fondo y, en la banda, el banquillo, las bolsas y los conos del día de partido.",
       "posicion": [

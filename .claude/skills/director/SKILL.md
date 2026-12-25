@@ -155,3 +155,4 @@ Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 * Expresiones: la cara `alegre` está aprobada y no se toca; para una alegría mayor usar `sonrisa` (ver guiones/FORMATO.md, «Cada plano»).
 * Si el narrador habla de ver la tele, la cámara debe enseñar la pantalla (ver encuadre `CasaFamiliar.sofa_mirando_tele_prensa` en la tabla de encuadres).
 * Cámara que acerca: revisar el ÚLTIMO fotograma de cada plano (personajes y rótulos de la tele enteros) y el primero en primeros planos (cabeza entera, sin texto encima).
+* Animaciones de correr, trotar o desplazarse: el personaje tiene que avanzar de verdad (`hasta` con `lineal`, a la velocidad de sus pasos; trotar ≈ 2,3 m/s). Nunca piernas moviéndose en el sitio ni patinando.
