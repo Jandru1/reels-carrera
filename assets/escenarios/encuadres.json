@@ -1,64 +1,6 @@
 {
   "CampoPueblo": {
-    "carrera_lateral": {
-      "descripcion": "Perfil lateral del campo de tierra siguiendo a tu personaje mientras conduce el balón hacia la portería; un compañero de equipo corre a su derecha y un rival lo persigue por detrás a la izquierda.",
-      "posicion": [
-        6.8,
-        1.55,
-        -5.6
-      ],
-      "objetivo": [
-        7.2,
-        1.0,
-        -1.0
-      ],
-      "fov": 45,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            6.0,
-            0,
-            -1.0
-          ],
-          "hasta": [
-            14.0,
-            0,
-            -1.0
-          ],
-          "yaw": -1.5708
-        },
-        "companero1": {
-          "posicion": [
-            4.4,
-            0,
-            1.4
-          ],
-          "hasta": [
-            12.4,
-            0,
-            1.4
-          ],
-          "yaw": -1.5708
-        },
-        "rival": {
-          "posicion": [
-            6.45,
-            0,
-            1.7
-          ],
-          "hasta": [
-            14.45,
-            0,
-            1.7
-          ],
-          "yaw": -1.5708
-        }
-      },
-      "balon": {
-        "modo": "pie",
-        "desde": "tu"
-      }
-    },
+    "carrera_lateral": {"descripcion": "Perfil lateral del campo de tierra siguiendo a tu personaje mientras conduce el balón hacia la portería; un compañero de equipo corre a su derecha y un rival lo persigue por detrás a la izquierda.", "posicion": [1.8, 1.55, -5.6], "objetivo": [2.2, 1.0, -1.0], "fov": 45, "personajes": {"tu": {"posicion": [1.0, 0, -1.0], "hasta": [16.6, 0, -1.0], "yaw": -1.5708, "lineal": true}, "companero1": {"posicion": [-0.6, 0, 1.4], "hasta": [15.0, 0, 1.4], "yaw": -1.5708, "lineal": true, "desfase": 7}, "rival": {"posicion": [1.45, 0, 1.7], "hasta": [17.05, 0, 1.7], "yaw": -1.5708, "lineal": true, "desfase": 13}}, "balon": {"modo": "pie", "desde": "tu"}},
     "porteria": {
       "descripcion": "Plano desde el lado del campo: tu personaje delante de la portería; con balón \"chute\" chuta y el balón vuela hasta la portería al fondo, y con balón \"pie\" espera con el balón a sus pies.",
       "posicion": [
@@ -98,40 +40,7 @@
       }
     },
     "calentamiento": {"descripcion": "Calentamiento antes del partido: tú y dos compañeros trotáis de frente hacia la cámara, tú delante en el centro y ellos detrás, uno a cada lado; la cámara retrocede a vuestro ritmo. Banquillo, petos, botellas y conos de día de partido; luz cálida de atardecer.", "posicion": [6.0, 1.5, 3.8], "objetivo": [6.0, 1.0, 9.0], "fov": 42, "diaPartido": true, "personajes": {"tu": {"posicion": [6.0, 0, 9.0], "hasta": [6.0, 0, -1.6], "yaw": 0, "lineal": true}, "companero1": {"posicion": [6.95, 0, 11.0], "hasta": [6.95, 0, 0.4], "yaw": 0, "lineal": true, "desfase": 9}, "companero2": {"posicion": [5.05, 0, 11.2], "hasta": [5.05, 0, 0.6], "yaw": 0, "lineal": true, "desfase": 17}}},
-    "tu_balon": {
-      "descripcion": "Plano sencillo de tu personaje solo en el campo de tierra del pueblo: conduce el balón hacia la portería con toques (el balón rueda por el suelo delante de sus pies) mientras la cámara lo sigue de cerca en tres cuartos; sin compañeros ni rivales; luz cálida de atardecer, con el pueblo, los árboles y el sol al fondo y, en la banda, el banquillo, las bolsas y los conos del día de partido.",
-      "posicion": [
-        6.7,
-        1.5,
-        -4.9
-      ],
-      "objetivo": [
-        6.0,
-        1.0,
-        -1.0
-      ],
-      "fov": 45,
-      "diaPartido": true,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            6.0,
-            0,
-            -1.0
-          ],
-          "hasta": [
-            8.87,
-            0,
-            -1.0
-          ],
-          "yaw": -1.5708
-        }
-      },
-      "balon": {
-        "modo": "pie",
-        "desde": "tu"
-      }
-    }
+    "tu_balon": {"descripcion": "Plano sencillo de tu personaje solo en el campo de tierra del pueblo: conduce el balón hacia la portería con toques (el balón rueda por el suelo delante de sus pies) mientras la cámara lo sigue de cerca en tres cuartos; sin compañeros ni rivales; luz cálida de atardecer, con el pueblo, los árboles y el sol al fondo y, en la banda, el banquillo, las bolsas y los conos del día de partido.", "posicion": [4.7, 1.5, -4.9], "objetivo": [4.0, 1.0, -1.0], "fov": 45, "diaPartido": true, "personajes": {"tu": {"posicion": [4.0, 0, -1.0], "hasta": [9.6, 0, -1.0], "yaw": -1.5708, "lineal": true}}, "balon": {"modo": "pie", "desde": "tu"}}
   },
   "GradaPueblo": {
     "hueco_familia": {"descripcion": "La grada de piedra de frente: en el centro de la primera fila, dos sitios vacíos, y vecinos pegados a los dos lados y detrás. La cámara se acerca despacio.", "posicion": [0, 2.2, 9.2], "objetivo": [0, 0.95, 15.3], "fov": 56, "personajes": {}, "vecinos": [[0, -1.02], [0, 1.02], [1, -0.72], [1, 0.72], [0, -1.66], [0, 1.66], [1, -1.5], [1, 1.5], [2, -1.05], [2, 1.05]]},

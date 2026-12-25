@@ -160,7 +160,7 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 |---|---|---|---|
 | `CampoPueblo.calentamiento` | `tu` (delante, en el centro), `companero1` y `companero2` (detrás, uno a cada lado): trotan de frente con `trotar_adelante`; cámara `seguimiento`; `diaPartido` | — | — |
 | `CampoPueblo.tu_balon` | `tu` (solo, conduciendo el balón de izquierda a derecha en tres cuartos; `diaPartido`, cámara `seguimiento`) | — | `pie` desde `tu` |
-| `CampoPueblo.carrera_lateral` | `tu` (corre en línea recta), `companero1` (a su derecha), `rival` (le persigue por detrás a la izquierda); cámara `seguimiento` | — | `pie` desde `tu` |
+| `CampoPueblo.carrera_lateral` | `tu` (corre en línea recta), `companero1` (a su derecha), `rival` (le persigue por detrás a la izquierda); cámara `seguimiento`; los tres avanzan a velocidad constante, animarlos con `correr_1` | — | `pie` desde `tu` |
 | `CampoPueblo.porteria` | `tu` | `porteria` | `ambos`: `chute` desde `tu` (contacto 0.467 s, vuelo 1.1 s, objetivo dentro de la portería) o `pie` (balón quieto a sus pies) |
 | `GradaPueblo.hueco_familia` | ninguno (dos sitios vacíos entre vecinos; cámara `acercamiento`) | — | — |
 | `GradaPueblo.tu_final` | `tu` (de frente a cámara, con la grada y el pueblo detrás) | — | — |

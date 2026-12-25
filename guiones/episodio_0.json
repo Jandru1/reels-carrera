@@ -283,12 +283,12 @@
         },
         {
           "nombre": "companero1",
-          "animacion": "trotar_adelante",
+          "animacion": "correr_1",
           "expresion": "neutral"
         },
         {
           "nombre": "rival",
-          "animacion": "trotar_adelante",
+          "animacion": "correr_1",
           "expresion": "chuleria"
         }
       ],
