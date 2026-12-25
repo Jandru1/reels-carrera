@@ -7,7 +7,7 @@ type V3 = [number, number, number];
 
 type V3 = [number, number, number];
 // alza = cuánto se separa la punta de la cabeza
-type Mechon = { p: V3[]; ancho: number; grosor: number; alza?: number };
+type Mechon = { p: V3[]; ancho: number; grosor: number; alza?: number; raiz?: boolean };
 
 /*
  * Peinados = base lisa pegada a la cabeza + unos pocos mechones grandes en punta.
@@ -20,10 +20,13 @@ const MECHONES: Record<"crop" | "despeinado", Mechon[]> = {
     { p: [[0.09, 0.19, 0.03], [0.04, 0.2, 0.12], [-0.04, 0.165, 0.163], [-0.115, 0.1, 0.14]], ancho: 0.048, grosor: 0.026 },
     { p: [[0.11, 0.18, 0.05], [0.085, 0.185, 0.12], [0.04, 0.15, 0.17], [-0.005, 0.105, 0.166]], ancho: 0.038, grosor: 0.024 },
   ],
-  // hermano: tupé hacia arriba peinado a un lado, liso
+  // hermano: tupé a un lado dividido en mechones, de la frente hacia la coronilla
   despeinado: [
-    { p: [[0.11, 0.13, 0.11], [0.06, 0.2, 0.135], [-0.03, 0.22, 0.12], [-0.1, 0.205, 0.08], [-0.14, 0.175, 0.03]], ancho: 0.075, grosor: 0.042, alza: 0.012 },
-    { p: [[0.12, 0.16, 0.05], [0.07, 0.23, 0.05], [-0.02, 0.24, 0.02], [-0.1, 0.21, -0.03]], ancho: 0.07, grosor: 0.038, alza: 0.01 },
+    { p: [[0.115, 0.125, 0.11], [0.065, 0.178, 0.143], [-0.02, 0.19, 0.14], [-0.09, 0.172, 0.12], [-0.14, 0.14, 0.09]], ancho: 0.033, grosor: 0.046, alza: 0.01, raiz: true },
+    { p: [[0.12, 0.148, 0.095], [0.07, 0.213, 0.115], [-0.02, 0.23, 0.11], [-0.095, 0.212, 0.085], [-0.155, 0.17, 0.05]], ancho: 0.036, grosor: 0.05, alza: 0.014, raiz: true },
+    { p: [[0.125, 0.16, 0.065], [0.075, 0.232, 0.07], [-0.015, 0.25, 0.062], [-0.095, 0.232, 0.038], [-0.165, 0.18, 0.0]], ancho: 0.036, grosor: 0.05, alza: 0.014, raiz: true },
+    { p: [[0.12, 0.162, 0.025], [0.075, 0.232, 0.02], [-0.01, 0.245, 0.008], [-0.09, 0.225, -0.02], [-0.155, 0.17, -0.055]], ancho: 0.036, grosor: 0.046, alza: 0.01, raiz: true },
+    { p: [[0.11, 0.158, -0.02], [0.065, 0.22, -0.035], [-0.015, 0.232, -0.055], [-0.085, 0.208, -0.08], [-0.14, 0.15, -0.11]], ancho: 0.036, grosor: 0.042, alza: 0.008, raiz: true },
   ],
 };
 
@@ -37,13 +40,13 @@ const PUNTAS: Record<"crop" | "despeinado", Array<[number, number, number]>> = {
 };
 
 /** Mechón: tubo aplastado contra el cráneo que acaba en punta. */
-const mechon = ({ p, ancho, grosor, alza = 0.008 }: Mechon, centro: THREE.Vector3, sup: (d: THREE.Vector3) => number) => {
+const mechon = ({ p, ancho, grosor, alza = 0.008, raiz = false }: Mechon, centro: THREE.Vector3, sup: (d: THREE.Vector3) => number) => {
   const curve = new THREE.CatmullRomCurve3(p.map(([x, y, z]) => new THREE.Vector3(x, centro.y + y, centro.z + z)));
   const N = 32, M = 20;
   // lleva el punto de la curva a la superficie del pelo; solo la punta se separa un poco
   const pegado = (t: number) => {
     const d = curve.getPointAt(t).sub(centro).normalize();
-    return centro.clone().addScaledVector(d, sup(d) + 0.002 + alza * t * t);
+    return centro.clone().addScaledVector(d, sup(d) + 0.002 + alza * t * t - (raiz ? 0.012 * (1 - smooth(0, 0.3, t)) : 0));
   };
   const pos: number[] = [], idx: number[] = [];
   for (let i = 0; i <= N; i++) {
@@ -52,7 +55,8 @@ const mechon = ({ p, ancho, grosor, alza = 0.008 }: Mechon, centro: THREE.Vector
     const out = c.clone().sub(centro);
     out.addScaledVector(tg, -out.dot(tg)).normalize();
     const lado = new THREE.Vector3().crossVectors(tg, out).normalize();
-    const k = t < 0.3 ? 0.6 + 0.4 * Math.sin((t / 0.3) * (Math.PI / 2)) : Math.max(0.07, 1 - Math.pow((t - 0.3) / 0.7, 1.7));
+    const k0 = raiz ? 0.15 : 0.6;
+    const k = t < 0.3 ? k0 + (1 - k0) * Math.sin((t / 0.3) * (Math.PI / 2)) : Math.max(0.07, 1 - Math.pow((t - 0.3) / 0.7, 1.7));
     for (let j = 0; j < M; j++) {
       const a = (j / M) * Math.PI * 2;
       const v = c.clone().addScaledVector(lado, Math.cos(a) * ancho * 0.75 * k).addScaledVector(out, Math.sin(a) * grosor * 0.45 * k);
