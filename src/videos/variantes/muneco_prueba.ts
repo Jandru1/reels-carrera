@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rig, RigBuilder, ellipsoid, hairShell, limb, loftY, makeMats, smooth, tubeAlong } from "./rig";
-import { mecha, mano as manoNueva } from "./piezasPrueba";
+import { pelo as peloNuevo, mano as manoNueva } from "./piezasPrueba";
 
 export type Expr =
   | "triste" | "concentrado" | "neutral" | "alegre" | "celebracion"
@@ -575,32 +575,8 @@ export const buildMunecoPrueba = (cfg: MunecoConfig, expr: Expr = "alegre", gaze
   const patillas = (h = 0.06, rx = 0.011, ry = 0.038, z = 0.03) => {
     for (const s of [1, -1] as const) b.add(head, ellipsoid(rx, ry, 0.026), PELO2, [(RX + 0.004) * s, CY + h, z]);
   };
-  if (cfg.pelo.estilo === "crop") {
-    b.add(head, hairShell(RX + 0.012, RY + 0.016, RZ + 0.013, 0, CY + 0.004, CZ, (p) => hlineCrop(p) + 0.022 * (1 - smooth(0.5, 1.2, Math.abs(p)))), PELO);
-    // flequillo barrido: mechas anchas que nacen en la raya y caen hacia un lado
-    const C = CY;
-    const m = (p: Array<[number, number, number]>, w: number, g: number, c = PELO) => b.add(head, mecha(p, w, g), c);
-    m([[-0.085, C + 0.175, 0.03], [-0.02, C + 0.225, 0.09], [0.07, C + 0.212, 0.128], [0.153, C + 0.135, 0.105]], 0.052, 0.028);
-    m([[-0.095, C + 0.17, 0.065], [-0.045, C + 0.212, 0.128], [0.035, C + 0.196, 0.152], [0.12, C + 0.142, 0.134]], 0.036, 0.022, PELO);
-    m([[-0.08, C + 0.19, -0.04], [0.02, C + 0.245, 0.02], [0.11, C + 0.2, 0.055], [0.172, C + 0.09, 0.05]], 0.058, 0.03);
-    m([[-0.06, C + 0.19, -0.1], [0.04, C + 0.232, -0.07], [0.12, C + 0.175, -0.05], [0.168, C + 0.07, -0.04]], 0.055, 0.028);
-    m([[-0.075, C + 0.185, 0.06], [-0.12, C + 0.165, 0.09], [-0.145, C + 0.115, 0.09], [-0.155, C + 0.07, 0.07]], 0.034, 0.02);
-    m([[-0.05, C + 0.215, 0.045], [0.02, C + 0.233, 0.1], [0.085, C + 0.19, 0.122], [0.14, C + 0.13, 0.106]], 0.022, 0.012, PELO2);
-    patillas(0.062, 0.011, 0.038);
-  } else if (cfg.pelo.estilo === "despeinado") {
-    b.add(head, hairShell(RX + 0.012, RY + 0.017, RZ + 0.013, 0, CY + 0.004, CZ, hlineCrop), PELO);
-    const C = CY;
-    const m = (p: Array<[number, number, number]>, w: number, g: number, c = PELO) => b.add(head, mecha(p, w, g), c);
-    // mechas que suben desde la frente, con las puntas hacia arriba y a un lado
-    m([[-0.07, C + 0.15, 0.115], [-0.07, C + 0.21, 0.125], [-0.04, C + 0.245, 0.09], [0.01, C + 0.245, 0.055]], 0.046, 0.028);
-    m([[-0.015, C + 0.155, 0.135], [-0.005, C + 0.225, 0.14], [0.04, C + 0.262, 0.09], [0.095, C + 0.247, 0.035]], 0.05, 0.03);
-    m([[0.045, C + 0.15, 0.128], [0.07, C + 0.208, 0.122], [0.115, C + 0.23, 0.08], [0.158, C + 0.198, 0.03]], 0.044, 0.028);
-    m([[-0.08, C + 0.18, 0.02], [-0.03, C + 0.245, 0.0], [0.04, C + 0.262, -0.03], [0.1, C + 0.245, -0.07]], 0.055, 0.03);
-    m([[-0.11, C + 0.15, 0.06], [-0.13, C + 0.195, 0.02], [-0.11, C + 0.225, -0.04], [-0.06, C + 0.23, -0.1]], 0.045, 0.025);
-    m([[0.1, C + 0.14, 0.08], [0.15, C + 0.165, 0.03], [0.155, C + 0.175, -0.04], [0.12, C + 0.175, -0.11]], 0.045, 0.025);
-    m([[0.0, C + 0.2, -0.08], [0.0, C + 0.2, -0.15], [0.01, C + 0.13, -0.185], [0.02, C + 0.06, -0.18]], 0.07, 0.022);
-    m([[-0.01, C + 0.185, 0.142], [0.012, C + 0.238, 0.13], [0.056, C + 0.265, 0.092], [0.085, C + 0.252, 0.048]], 0.016, 0.01, PELO2);
-    patillas(0.06, 0.011, 0.04);
+  if (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado") {
+    head.add(peloNuevo(cfg.pelo.estilo, PELO, PELO2, RX, RY, RZ, CY, CZ));
   } else if (cfg.pelo.estilo === "corto") {
     b.add(head, hairShell(RX + 0.011, RY + 0.013, RZ + 0.012, 0, CY + 0.004, CZ, hlineCorto), PELO);
     b.add(head, ellipsoid(0.132, 0.044, 0.148), PELO, [0, CY + 0.19, -0.012], [-0.12, 0, 0]);
