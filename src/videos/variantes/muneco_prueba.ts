@@ -576,7 +576,7 @@ export const buildMunecoPrueba = (cfg: MunecoConfig, expr: Expr = "alegre", gaze
     for (const s of [1, -1] as const) b.add(head, ellipsoid(rx, ry, 0.026), PELO2, [(RX + 0.004) * s, CY + h, z]);
   };
   if (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado") {
-    head.add(peloNuevo(cfg.pelo.estilo, PELO, PELO2, RX, RY, RZ, CY, CZ));
+    head.add(peloNuevo(cfg.pelo.estilo, PELO, RX, RY, RZ, CY, CZ));
   } else if (cfg.pelo.estilo === "corto") {
     b.add(head, hairShell(RX + 0.011, RY + 0.013, RZ + 0.012, 0, CY + 0.004, CZ, hlineCorto), PELO);
     b.add(head, ellipsoid(0.132, 0.044, 0.148), PELO, [0, CY + 0.19, -0.012], [-0.12, 0, 0]);

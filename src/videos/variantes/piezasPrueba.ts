@@ -5,74 +5,121 @@ import { RigBuilder, ellipsoid, smooth } from "./rig";
 
 type V3 = [number, number, number];
 
-type Estilo = "crop" | "despeinado";
+type V3 = [number, number, number];
+type Mechon = { p: V3[]; ancho: number; grosor: number };
 
-/** Interpola suavemente una tabla [ángulo, altura]. */
-const tabla = (t: Array<[number, number]>, a: number) => {
-  for (let i = 1; i < t.length; i++) if (a <= t[i][0]) return t[i - 1][1] + (t[i][1] - t[i - 1][1]) * smooth(t[i - 1][0], t[i][0], a);
-  return t[t.length - 1][1];
-};
-// línea del pelo (altura respecto al centro de la cabeza) según el ángulo: 0 = frente, π = nuca; incluye patilla y hueco de la oreja
-const LINEA: Array<[number, number]> = [[0, 0.128], [0.5, 0.122], [0.85, 0.095], [1.12, 0.045], [1.28, -0.012], [1.4, 0.008], [1.55, 0.062], [1.8, 0.052], [2.15, -0.04], [2.6, -0.065], [3.15, -0.07]];
-
-/**
- * Pelo de una sola pieza, como de juguete moldeado: casco con volumen, peinado marcado con surcos suaves
- * (más oscuros) y borde fino pegado a la cabeza. Sin piezas sueltas.
+/*
+ * Peinados = base lisa pegada a la cabeza + unos pocos mechones grandes en punta.
+ * Para retocar uno basta con mover los puntos de su lista. x: + derecha de la imagen; y: altura desde el
+ * centro de la cabeza; z: + hacia la cara. El último punto de cada mechón es la punta.
  */
-export const pelo = (estilo: Estilo, color: string, surco: string, RX: number, RY: number, RZ: number, CY: number, CZ: number) => {
-  const sph = new THREE.SphereGeometry(1, 180, 130);
+const MECHONES: Record<"crop" | "despeinado", Mechon[]> = {
+  // «tú»: flequillo en puntas y remolino despeinado arriba
+  crop: [
+    { p: [[0.08, 0.19, 0.03], [0.03, 0.205, 0.12], [-0.05, 0.165, 0.163], [-0.125, 0.092, 0.135]], ancho: 0.05, grosor: 0.026 },
+    { p: [[0.11, 0.18, 0.04], [0.085, 0.19, 0.12], [0.035, 0.155, 0.17], [-0.02, 0.09, 0.166]], ancho: 0.044, grosor: 0.024 },
+    { p: [[0.09, 0.185, 0.04], [0.12, 0.175, 0.11], [0.115, 0.14, 0.142], [0.082, 0.092, 0.148]], ancho: 0.034, grosor: 0.02 },
+    { p: [[0.03, 0.195, 0.08], [-0.07, 0.21, 0.1], [-0.14, 0.17, 0.085], [-0.178, 0.1, 0.06]], ancho: 0.048, grosor: 0.026 },
+    { p: [[0.05, 0.17, -0.02], [-0.03, 0.23, 0.0], [-0.1, 0.235, -0.04], [-0.17, 0.205, -0.085]], ancho: 0.052, grosor: 0.03 },
+    { p: [[-0.05, 0.17, 0.0], [0.01, 0.238, 0.02], [0.07, 0.25, -0.02], [0.135, 0.248, -0.075]], ancho: 0.052, grosor: 0.03 },
+    { p: [[0.02, 0.18, -0.03], [0.1, 0.215, -0.03], [0.15, 0.195, -0.07], [0.2, 0.14, -0.11]], ancho: 0.048, grosor: 0.028 },
+    { p: [[0.0, 0.2, 0.0], [0.0, 0.232, -0.08], [-0.02, 0.21, -0.15], [-0.05, 0.16, -0.2]], ancho: 0.065, grosor: 0.028 },
+  ],
+  // hermano: tupé grande con las dos puntas hacia un lado
+  despeinado: [
+    { p: [[0.13, 0.135, 0.04], [0.085, 0.22, 0.07], [-0.03, 0.25, 0.075], [-0.115, 0.245, 0.07], [-0.168, 0.29, 0.06]], ancho: 0.11, grosor: 0.056 },
+    { p: [[0.12, 0.125, 0.08], [0.055, 0.18, 0.135], [-0.055, 0.182, 0.14], [-0.125, 0.165, 0.12], [-0.192, 0.2, 0.09]], ancho: 0.052, grosor: 0.042 },
+    { p: [[0.08, 0.18, -0.05], [-0.01, 0.235, -0.04], [-0.08, 0.21, -0.02], [-0.15, 0.15, 0.01]], ancho: 0.075, grosor: 0.038 },
+  ],
+};
+
+// relleno de la base: [altura, profundidad, grosor]
+const RELLENO = { crop: [0.2, 0.02, 0.055], despeinado: [0.2, 0.08, 0.07] } as const;
+
+/** Mechón: tubo aplastado contra el cráneo que acaba en punta. */
+const mechon = ({ p, ancho, grosor }: Mechon, centro: THREE.Vector3) => {
+  const curve = new THREE.CatmullRomCurve3(p.map(([x, y, z]) => new THREE.Vector3(x, centro.y + y, centro.z + z)));
+  const N = 32, M = 20;
+  const pos: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const c = curve.getPointAt(t), tg = curve.getTangentAt(t);
+    const out = c.clone().sub(centro);
+    out.addScaledVector(tg, -out.dot(tg)).normalize();
+    const lado = new THREE.Vector3().crossVectors(tg, out).normalize();
+    const k = t < 0.3 ? 0.6 + 0.4 * Math.sin((t / 0.3) * (Math.PI / 2)) : Math.max(0.07, 1 - Math.pow((t - 0.3) / 0.7, 1.7));
+    for (let j = 0; j < M; j++) {
+      const a = (j / M) * Math.PI * 2;
+      const v = c.clone().addScaledVector(lado, Math.cos(a) * ancho * k).addScaledVector(out, Math.sin(a) * grosor * k);
+      pos.push(v.x, v.y, v.z);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+    const a = i * M + j, b = i * M + ((j + 1) % M);
+    idx.push(a, b, b + M, a, b + M, a + M);
+  }
+  for (const [t, base, giro] of [[0, 0, 1], [1, N * M, 0]]) {
+    const c = curve.getPointAt(t), n = pos.length / 3;
+    pos.push(c.x, c.y, c.z);
+    for (let j = 0; j < M; j++) {
+      const a = base + j, b = base + ((j + 1) % M);
+      if (giro) idx.push(n, b, a); else idx.push(n, a, b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+};
+
+// línea del pelo (altura desde el centro de la cabeza) según el ángulo: 0 = frente, π = nuca
+const LINEA: Array<[number, number]> = [[0, 0.125], [0.5, 0.12], [0.85, 0.095], [1.12, 0.045], [1.28, -0.012], [1.4, 0.008], [1.55, 0.062], [1.8, 0.052], [2.15, -0.04], [2.6, -0.065], [3.15, -0.07]];
+const linea = (a: number) => {
+  for (let i = 1; i < LINEA.length; i++) if (a <= LINEA[i][0]) return LINEA[i - 1][1] + (LINEA[i][1] - LINEA[i - 1][1]) * smooth(LINEA[i - 1][0], LINEA[i][0], a);
+  return LINEA[LINEA.length - 1][1];
+};
+
+export const pelo = (estilo: "crop" | "despeinado", color: string, RX: number, RY: number, RZ: number, CY: number, CZ: number) => {
+  const grupo = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0, side: THREE.DoubleSide });
+  const add = (g: THREE.BufferGeometry) => {
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    grupo.add(m);
+  };
+  const sph = new THREE.SphereGeometry(1, 96, 72);
   sph.deleteAttribute("uv"); sph.deleteAttribute("normal");
   const g = mergeVertices(sph, 1e-5);
   const pos = g.getAttribute("position") as THREE.BufferAttribute;
-  const cols = new Float32Array(pos.count * 3);
-  const cA = new THREE.Color(color), cB = new THREE.Color(color).lerp(new THREE.Color(surco), 0.75), c = new THREE.Color();
   const fuera = new Uint8Array(pos.count);
-  const EX = RX + 0.004, EY = RY + 0.005, EZ = RZ + 0.005;
+  const EX = RX + 0.011, EY = RY + 0.014, EZ = RZ + 0.012;
   for (let i = 0; i < pos.count; i++) {
-    const dx = pos.getX(i), dz = pos.getZ(i);
+    const phi = Math.atan2(pos.getX(i), pos.getZ(i));
     let y = pos.getY(i) * EY;
-    const phi = Math.atan2(dx, dz), a = Math.abs(phi);
-    let hy = tabla(LINEA, a);
-    // borde del flequillo: ondas suaves (más marcadas en el despeinado)
-    const front = 1 - smooth(0.6, 1.0, a);
-    hy += front * (estilo === "crop" ? 0.007 * Math.sin(phi * 9 + 0.6) - 0.022 * phi : 0.011 * Math.abs(Math.sin(phi * 7.5 + 0.4)) - 0.004);
+    const hy = linea(Math.abs(phi));
     if (y < hy) { y = hy; fuera[i] = 1; }
-    const ny = y / EY, r = Math.sqrt(Math.max(0, 1 - ny * ny)), t = Math.max(0, -ny);
-    const x = Math.sin(phi) * r * EX * (1 - 0.3 * Math.pow(t, 1.6));
-    const z = Math.cos(phi) * r * EZ * (1 - 0.11 * Math.pow(t, 1.6));
-    const alto = y - hy;
-    const gauss = (cx: number, cy: number, cz: number, w: number) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / (w * w));
-    // volumen y dirección del peinado (u constante = un surco)
-    let vol: number, u: number, paso: number, hondo: number;
-    if (estilo === "crop") {
-      vol = 0.006 + 0.012 * smooth(0.06, 0.16, y) + 0.048 * gauss(0.035, 0.168, 0.11, 0.095) + 0.016 * gauss(0.11, 0.13, 0.08, 0.07);
-      u = 0.75 * y + 0.75 * z + 0.55 * x + 2.2 * x * x;
-      paso = 0.058; hondo = 0.009;
-    } else {
-      vol = 0.008 + 0.018 * smooth(0.06, 0.17, y) + 0.04 * gauss(0.02, 0.17, 0.1, 0.11) + 0.016 * gauss(-0.07, 0.18, -0.02, 0.08);
-      u = x - 0.45 * z + 0.25 * y + 0.012 * Math.sin(z * 38 + x * 20);
-      paso = 0.055; hondo = 0.013;
-    }
-    const onda = Math.pow(Math.abs(Math.sin((Math.PI * u) / paso)), 0.55); // lomos redondos, surcos estrechos
-    const marca = smooth(0.0, 0.07, alto) * (0.35 + 0.65 * smooth(0.0, 0.1, y));
-    const grosor = 0.0015 + vol * Math.pow(smooth(-0.004, 0.06, alto), 0.7) + hondo * (onda - 0.6) * marca;
+    const alto = smooth(hy, hy + 0.07, y); // el relleno no toca el borde del pelo
+    const r = Math.sqrt(Math.max(0, 1 - (y / EY) ** 2)), t = Math.max(0, -y / EY);
+    const x = Math.sin(phi) * r * EX * (1 - 0.3 * Math.pow(t, 1.6)), z = Math.cos(phi) * r * EZ * (1 - 0.11 * Math.pow(t, 1.6));
+    // relleno bajo los mechones, para que de lado no queden en el aire
+    const [vy, vz, v] = RELLENO[estilo];
+    const k = v * alto * Math.exp(-(x * x + (y - vy) ** 2 + (z - vz) ** 2) / (0.13 * 0.13));
     const n = new THREE.Vector3(x / (EX * EX), y / (EY * EY), z / (EZ * EZ)).normalize();
-    pos.setXYZ(i, x + n.x * grosor, CY + y + n.y * grosor, CZ + z + n.z * grosor);
-    c.copy(cB).lerp(cA, 1 - (1 - smooth(0.0, 0.75, onda)) * marca);
-    cols.set([c.r, c.g, c.b], i * 3);
+    pos.setXYZ(i, x + n.x * k, CY + y + n.y * k, CZ + z + n.z * k);
   }
-  g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   const idx = g.getIndex()!, out: number[] = [];
   for (let i = 0; i < idx.count; i += 3) {
-    const [p, q, w] = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
-    if (!(fuera[p] && fuera[q] && fuera[w])) out.push(p, q, w);
+    const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+    if (!(fuera[a] && fuera[b] && fuera[c])) out.push(a, b, c);
   }
   g.setIndex(out);
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, side: THREE.DoubleSide }));
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
+  add(g);
+  const centro = new THREE.Vector3(0, CY, CZ);
+  MECHONES[estilo].forEach((m) => add(mechon(m, centro)));
+  return grupo;
 };
 
 const capsula = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 6, 14).translate(0, -len / 2, 0);
