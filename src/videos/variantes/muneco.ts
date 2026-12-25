@@ -7,7 +7,7 @@ import { Rig, RigBuilder, ellipsoid, hairShell, limb, loftY, makeMats, smooth, t
 
 export type Expr =
   | "triste" | "concentrado" | "neutral" | "alegre" | "celebracion"
-  | "ambicion" | "preocupacion" | "sorpresa" | "enfado" | "ilusion" | "chuleria";
+  | "ambicion" | "preocupacion" | "sorpresa" | "enfado" | "ilusion" | "chuleria" | "sonrisa";
 export type Gaze = { x?: number; y?: number };
 
 export type Peinado =
@@ -85,6 +85,8 @@ const BROWS: Record<Expr, { p: Array<[number, number]>; r: number }> = {
   enfado: { p: [[0.020, 0.236], [0.066, 0.250], [0.112, 0.270]], r: 0.014 },
   ilusion: { p: [[0.024, 0.260], [0.066, 0.276], [0.108, 0.258]], r: 0.0105 },
   chuleria: { p: [[0.024, 0.250], [0.066, 0.262], [0.110, 0.264]], r: 0.012 },
+  // sonrisa enorme: cejas altas, arqueadas y finas (nada de cejas fruncidas)
+  sonrisa: { p: [[0.024, 0.286], [0.068, 0.306], [0.110, 0.283]], r: 0.0096 },
 };
 // apertura de ojos y desplazamiento de mirada por expresión
 const EYES: Record<Exclude<Expr, "celebracion">, { op: number; gy: number }> = {
@@ -98,6 +100,7 @@ const EYES: Record<Exclude<Expr, "celebracion">, { op: number; gy: number }> = {
   enfado: { op: 0.58, gy: 0 },
   ilusion: { op: 1.08, gy: 0.001 },
   chuleria: { op: 0.88, gy: 0 },
+  sonrisa: { op: 0.8, gy: 0 },
 };
 
 // dígitos de 7 segmentos (para el dorsal de la camiseta)
@@ -365,7 +368,8 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   for (const s of [1, -1] as const) {
     b.add(head, ellipsoid(0.024, 0.046, 0.036), PIEL, [0.154 * s, 0.176, -0.006], [0, -0.2 * s, 0]);
     const ex = 0.062 * oSep * s, ey = 0.186, z = hz(ex, ey);
-    if (expr === "celebracion") {
+    if (expr === "celebracion" || expr === "sonrisa") {
+      // ojos cerrados en arco de felicidad (∩): párpado del color de la piel y línea curva oscura
       const LRX = 0.036, LRY = 0.040, LRZ = 0.020, LZ = z - 0.014;
       b.add(head, ellipsoid(LRX, LRY, LRZ), PIEL, [ex, ey, LZ]);
       const lz = (dx: number, dy: number) => LZ + LRZ * Math.sqrt(Math.max(0, 1 - (dx / LRX) ** 2 - (dy / LRY) ** 2)) + 0.0015;
@@ -406,9 +410,11 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
       }
     }
     const bw = BROWS[expr];
-    const raise = s === 1
-      ? (expr === "alegre" ? 0.009 : expr === "chuleria" ? 0.014 : expr === "ilusion" ? 0.006 : 0)
-      : (expr === "ilusion" ? 0.002 : 0);
+    const raise = expr === "sonrisa"
+      ? 0
+      : s === 1
+        ? (expr === "alegre" ? 0.009 : expr === "chuleria" ? 0.014 : expr === "ilusion" ? 0.006 : 0)
+        : (expr === "ilusion" ? 0.002 : 0);
     const br = bw.p.map(([x, y], i) => [x * s, y + raise * [0.4, 1, 0.25][i] + cAltura + cInclin * (0.07 - x)] as [number, number]);
     b.add(head, tubeAlong(br.map(([x, y]) => [x, y, hz(x, y) + 0.005] as [number, number, number]), bw.r * cGrosor, 16), CEJA);
   }
@@ -467,6 +473,17 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     b.add(head, ellipsoid(0.034, 0.006, 0.010), lip, [0.002, 0.097, mz(0.002, 0.097, 0.003)]);
     b.add(head, ellipsoid(0.03, 0.008, 0.011), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
     seam([[-0.041, 0.096], [-0.02, 0.087], [0.002, 0.084], [0.024, 0.087], [0.045, 0.096]], 0.0023);
+  } else if (expr === "sonrisa") {
+    // sonrisa enorme: boca muy abierta de oreja a oreja, dientes arriba, lengua y labios suaves
+    // (el interior va hundido: no debe asomar por delante de los labios)
+    b.add(head, ellipsoid(0.066, 0.025, 0.012), "#5c2b2a", [0.004, 0.085, mz(0.004, 0.085, -0.008)]);
+    b.add(head, ellipsoid(0.052, 0.010, 0.010), "#fffdf6", [0.004, 0.101, mz(0.004, 0.101, 0.003)]);
+    b.add(head, ellipsoid(0.036, 0.009, 0.009), "#c9585c", [0.004, 0.069, mz(0.004, 0.069, -0.001)]);
+    b.add(head, ellipsoid(0.052, 0.0085, 0.012), lip, [0.004, 0.114, mz(0.004, 0.114, 0.002)]);
+    b.add(head, ellipsoid(0.048, 0.0085, 0.011), lip, [0.004, 0.059, mz(0.004, 0.059, 0.002)]);
+    // mejillas alzadas y sonrosadas de la sonrisa (suaves, integradas en la cara)
+    const mejilla = mixHex(PIEL, "#e2705f", 0.24);
+    for (const sx of [1, -1]) b.add(head, ellipsoid(0.026, 0.018, 0.011), mejilla, [sx * 0.088, 0.116, mz(sx * 0.088, 0.116, -0.006)]);
   } else if (expr === "chuleria") {
     // chulería / desafío: sonrisa de medio lado (comisura izquierda arriba) y una ceja alzada
     b.add(head, ellipsoid(0.028, 0.0055, 0.009), lip, [0.002, 0.093, mz(0.002, 0.093, 0.003)]);

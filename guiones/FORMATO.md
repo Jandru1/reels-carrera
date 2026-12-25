@@ -60,7 +60,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `camara` | texto | sí en planos 3D | Lista cerrada: `"fijo"` (deriva casi imperceptible: el plano nunca queda congelado), `"travelling lateral"`, `"acercamiento"`, `"seguimiento"`, `"giro alrededor"`, `"descenso_esquina"` (empieza alta y girada a una esquina y baja en arco hasta el encuadre), `"paneo"` (la cámara se queda y la mirada barre en horizontal), `"zoom_vertiginoso"` (la cámara retrocede mientras el campo de visión se cierra; efecto vértigo), `"latigo"` (giro rapidísimo a mitad del plano con ligero balanceo), `"sobre_hombra"` (detrás del hombro del primer personaje, mirando al segundo), `"zoom_seco"` (acercamiento brusco al principio y luego quieto) |
 | `camara_parametros` | objeto | no | `distancia` (travelling lateral, m; por defecto 2.5), `zoom` (acercamiento, por defecto 1.4; zoom_seco, por defecto 1.5; mínimo recomendado 1.4 para que se note), `barrido` (giro alrededor, por defecto 0.7; descenso_esquina, 0.55; paneo, 0.22; latigo, 0.85; también el lado del hombro en sobre_hombra, 0.42), `altura` (descenso_esquina, m; por defecto 1.15), `aleja` (descenso_esquina, 0.14; zoom_vertiginoso, 0.5), `balanceo` (latigo, rad; por defecto 0.07) |
 | `personajes` | lista | sí en planos 3D (puede ser vacía) | Personajes del reparto colocados en los sitios del encuadre (ver abajo) |
-| `balon` | texto o `null` | no | `"pie"` (balón pegado al pie del personaje que corre, siguiendo la animación) o `"chute"` (sale disparado en el fotograma de contacto y vuela a portería). Solo si el encuadre define esa interacción. Sin interacción → sin balón en escena (nunca hay dos balones) |
+| `balon` | texto o `null` | no | `"pie"` (conducción con toques: el balón rueda por el suelo delante de los pies, se adelanta ~0,4-0,8 m y el personaje lo alcanza en cada zancada; si el personaje está quieto, queda junto a su pie) o `"chute"` (sale disparado en el fotograma de contacto y vuela a portería). Solo si el encuadre define esa interacción (`modo` `"pie"`, `"chute"` o `"ambos"`). Sin interacción → sin balón en escena (nunca hay dos balones) |
 | `continua_chute` | texto o `null` | no | `"gol"` o `"fallo"`: plano que **continúa el chute del plano anterior desde el contacto, sin repetir el chute** (ver «Ruleta sin repetir el chute»). Solo en el plano siguiente a la ruleta (`despues_de_plano + 1`) |
 | `narrador` | texto | no | Lo que locuta el narrador en este plano; los subtítulos palabra a palabra se sincronizan con la voz |
 | `palabra_clave` | texto | no | Palabra del `narrador` que se destaca en el subtítulo (serif cursiva, más grande y con animación de entrada). **Solo se destaca si el guion la marca**: no hay elección automática; si falta, ninguna palabra de la frase se destaca. Como máximo 3 palabras clave por episodio (la validación avisa si hay más) |
@@ -73,9 +73,9 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `nombre` | texto | sí | Uno de `assets/reparto/*.json`: `tu`, `hermano_madrid`, `hermano_prensa` (tu hermano en la rueda de prensa, con el 16), `hermano_calle`, `ojeador1`, `ojeador2`, `madre`, `padre`, `entrenador`, `portero`, `rival`. Debe tener sitio en el encuadre elegido |
+| `nombre` | texto | sí | Uno de `assets/reparto/*.json`: `tu`, `hermano_madrid`, `hermano_prensa` (tu hermano en la rueda de prensa, con el 16), `hermano_calle`, `ojeador1`, `ojeador2`, `madre`, `padre`, `entrenador`, `portero`, `rival`, `companero1` (compañero del pueblo: pelo rapado, dorsal 8), `companero2` (compañero del pueblo: tupe castaño, dorsal 5). Debe tener sitio en el encuadre elegido |
 | `animacion` | texto | sí | Clip de `assets/mixamo/biblioteca.json` (sin notas) |
-| `expresion` | texto | no | `alegre`, `neutral`, `concentrado`, `preocupacion`, `sorpresa`, `enfado`, `triste`, `celebracion`, `ambicion`, `ilusion`, `chuleria` |
+| `expresion` | texto | no | `alegre`, `sonrisa` (sonrisa enorme con dientes, ojos cerrados en arco de felicidad y cejas altas, nada fruncidas), `neutral`, `concentrado`, `preocupacion`, `sorpresa`, `enfado`, `triste`, `celebracion`, `ambicion`, `ilusion`, `chuleria` |
 | `sostiene` | texto | no | Solo con animaciones de sentado: `camiseta16` = sujeta con las dos manos la camiseta blanca del 16 delante del pecho (pose de brazos por código sobre el clip). Se levanta en los primeros 0,6 s del plano |
 | `mira_a` | texto | no | Hacia dónde se orienta el personaje **con el cuerpo entero** (sin girar la cabeza aparte): `"campo"`, `"tele"`, `"grada"`, `"porteria"` (puntos definidos en `miradas` del encuadre), `"camara"` (mira a la cámara) o el `nombre` de otro personaje del mismo plano (p. ej. `"ojeador1"`). Si falta, usa la orientación del sitio (`yaw`) |
 
@@ -152,18 +152,21 @@ una caja redonda oscura, ambos locutados por el narrador. No hay subtítulos en 
 Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicion`, `objetivo`, `fov`),
 `personajes` (sitios con `posicion`, `yaw` opcional, `asiento` opcional, `hasta` opcional), `miradas`
 (puntos a los que se puede mirar) y `balon` opcional (`modo`, `desde`, y para `chute`: `contacto`,
-`vuelo`, `objetivo`).
+`vuelo`, `objetivo`). Un encuadre con `"diaPartido": true` añade al campo el ambiente de día de partido
+(banquillo de madera con petos naranjas, botellas, toalla y bolsas, nevera y conos repartidos).
 
 | Encuadre | Personajes | Miradas | Balón |
 |---|---|---|---|
-| `CampoPueblo.carrera_lateral` | `tu` (corre en línea recta) | — | `pie` desde `tu` |
-| `CampoPueblo.porteria` | `tu` | `porteria` | `chute` desde `tu` (contacto 0.467 s, vuelo 1.1 s, objetivo dentro de la portería) |
+| `CampoPueblo.calentamiento` | `tu` (primer término, desplazándose de lado), `companero2` (trota hacia el banquillo), `rival` (de rojo, te mira desafiante); `diaPartido`: banquillo, petos, botellas, bolsas, nevera y conos | — | — |
+| `CampoPueblo.carrera_lateral` | `tu` (corre en línea recta), `companero1` (a su derecha), `rival` (le persigue por detrás a la izquierda); cámara `seguimiento` | — | `pie` desde `tu` |
+| `CampoPueblo.porteria` | `tu` | `porteria` | `ambos`: `chute` desde `tu` (contacto 0.467 s, vuelo 1.1 s, objetivo dentro de la portería) o `pie` (balón quieto a sus pies) |
 | `GradaPueblo.tu_final` | `tu` (de frente a cámara, con la grada y el pueblo detrás) | — | — |
+| `GradaPueblo.tu_mira_grada` | `tu` (visto desde la grada, cámara por encima y de frente: mira hacia arriba a la grada) | `camara` | — |
 | `GradaPueblo.ojeadores_plano_medio` | `ojeador1`, `ojeador2` | `campo` | — |
 | `GradaPueblo.ojeadores_primer_plano` | `ojeador1`, `ojeador2` | `campo` | — |
 | `CasaFamiliar.sofa_mirando_tele` | `padre`, `madre` | `tele` | — |
 | `CasaFamiliar.tele` | — | — | — |
-| `CasaFamiliar.sofa_mirando_tele_prensa` | `padre`, `madre` (la tele emite la rueda de prensa) | `tele` | — |
+| `CasaFamiliar.sofa_mirando_tele_prensa` | `padre`, `madre` (ángulo de tres cuartos desde atrás: se ven los dos padres y la tele encendida con la rueda de prensa) | `tele` | — |
 | `CasaFamiliar.tele_prensa` | — (primer plano de la tele con la rueda de prensa) | — | — |
 | `SalaPrensa.plano_medio` | `hermano_prensa` (sentado; `sostiene`: `camiseta16`) | `camara` | — |
 | `SalaPrensa.primer_plano` | `hermano_prensa` (sentado; `sostiene`: `camiseta16`) | `camara` | — |
@@ -205,6 +208,10 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 - Para pruebas, mantener la narración total en 150 caracteres o menos (ahorro de ElevenLabs; el motor avisa).
 - Gancho con tensión en los 2 primeros segundos; la imagen de cada plano muestra lo que dice la frase;
   cada acción tiene consecuencia visible (p. ej. chute → gol + reacción); terminar en «tú» con frase abierta.
+- Cada frase del narrador debe tener una imagen **con acción** (algo pasa en pantalla mientras se dice: se mueve,
+  corre, señala, algo cambia), no un personaje quieto repitiendo la misma pose.
+- **Ningún encuadre se repite más de 2 veces por episodio** (la validación lo comprueba); si un plano necesita
+  otra cosa, usa otro encuadre o pide uno nuevo.
 
 ## Notas de montaje
 

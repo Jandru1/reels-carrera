@@ -34,7 +34,7 @@ const piedraCanvas = () => {
   return c;
 };
 
-export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "mostrarBalon" | "red">> = ({ hora = "atardecer", publico = false, mostrarBalon = true, red = 0 }) => {
+export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "mostrarBalon" | "red" | "diaPartido">> = ({ hora = "atardecer", publico = false, mostrarBalon = true, red = 0, diaPartido = false }) => {
   const stoneMat = useMemo(() => new THREE.MeshStandardMaterial({ map: tex(piedraCanvas(), 3, 1), roughness: 0.95 }), []);
   const stoneMatSide = useMemo(() => new THREE.MeshStandardMaterial({ map: tex(piedraCanvas(), 4, 2), roughness: 0.95 }), []);
 
@@ -63,7 +63,7 @@ export const GradaPueblo: React.FC<EscenarioProps & Pick<CampoPuebloProps, "most
   const w = GRADA.ancho;
   return (
     <group>
-      <CampoPueblo hora={hora} publico={false} mostrarBalon={mostrarBalon} red={red} />
+      <CampoPueblo hora={hora} publico={false} mostrarBalon={mostrarBalon} red={red} diaPartido={diaPartido} />
       {/* escalones de piedra: filas que suben alejándose del campo */}
       {Array.from({ length: GRADA.filas }, (_, f) => {
         const h = GRADA.altoFila * (f + 1);

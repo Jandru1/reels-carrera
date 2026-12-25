@@ -1,7 +1,7 @@
 {
   "CampoPueblo": {
     "carrera_lateral": {
-      "descripcion": "Perfil lateral del campo de tierra siguiendo a tu personaje mientras corre con el balón al pie hacia la portería.",
+      "descripcion": "Perfil lateral del campo de tierra siguiendo a tu personaje mientras conduce el balón hacia la portería; un compañero de equipo corre a su derecha y un rival lo persigue por detrás a la izquierda.",
       "posicion": [
         6.8,
         1.55,
@@ -26,6 +26,32 @@
             -1.0
           ],
           "yaw": -1.5708
+        },
+        "companero1": {
+          "posicion": [
+            4.4,
+            0,
+            1.4
+          ],
+          "hasta": [
+            12.4,
+            0,
+            1.4
+          ],
+          "yaw": -1.5708
+        },
+        "rival": {
+          "posicion": [
+            6.45,
+            0,
+            1.7
+          ],
+          "hasta": [
+            14.45,
+            0,
+            1.7
+          ],
+          "yaw": -1.5708
         }
       },
       "balon": {
@@ -34,7 +60,7 @@
       }
     },
     "porteria": {
-      "descripcion": "Plano desde el lado del campo: tu personaje en primer término chuta y el balón vuela hasta la portería al fondo.",
+      "descripcion": "Plano desde el lado del campo: tu personaje delante de la portería; con balón \"chute\" chuta y el balón vuela hasta la portería al fondo, y con balón \"pie\" espera con el balón a sus pies.",
       "posicion": [
         4.8,
         2.0,
@@ -64,7 +90,7 @@
         ]
       },
       "balon": {
-        "modo": "chute",
+        "modo": "ambos",
         "desde": "tu",
         "contacto": 0.467,
         "vuelo": 0.85,
@@ -73,6 +99,52 @@
           1.5,
           1.5
         ]
+      }
+    },
+    "calentamiento": {
+      "descripcion": "Calentamiento antes del partido en el campo del pueblo: tú haces desplazamientos laterales en primer término mirando a cámara; detrás, a la derecha, un compañero trota hacia el banquillo de madera (con petos naranjas, botellas, toallas, bolsas y nevera) y, a la izquierda, un rival del equipo contrario (camiseta roja con el 10) te mira desafiante; conos naranjas repartidos por el campo. Luz cálida de atardecer.",
+      "posicion": [
+        2.2,
+        1.75,
+        6.4
+      ],
+      "objetivo": [
+        6.6,
+        1.0,
+        11.6
+      ],
+      "fov": 48,
+      "diaPartido": true,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            4.27,
+            0,
+            8.84
+          ],
+          "yaw": 0.55
+        },
+        "companero2": {
+          "posicion": [
+            4.65,
+            0,
+            10.61
+          ],
+          "hasta": [
+            5.3,
+            0,
+            11.35
+          ],
+          "yaw": -2.42
+        },
+        "rival": {
+          "posicion": [
+            7.8,
+            0,
+            11.4
+          ],
+          "yaw": 0.94
+        }
       }
     }
   },
@@ -178,6 +250,30 @@
           "yaw": 0
         }
       }
+    },
+    "tu_mira_grada": {
+      "descripcion": "Visto desde la grada de piedra: tu personaje en el campo, de frente y mirando hacia arriba a la cámara (a la grada), con gesto de contrariedad porque su familia no ha venido. Luz cálida de atardecer de frente.",
+      "posicion": [
+        -1.5,
+        1.95,
+        12.3
+      ],
+      "objetivo": [
+        -2.45,
+        1.02,
+        8.6
+      ],
+      "fov": 40,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            -2.5,
+            0,
+            8.6
+          ],
+          "yaw": 0
+        }
+      }
     }
   },
   "CasaFamiliar": {
@@ -252,18 +348,18 @@
       "personajes": {}
     },
     "sofa_mirando_tele_prensa": {
-      "descripcion": "Salón de casa: tus padres sentados en el borde delantero de los cojines del sofá (KayKit couch_pillows), de frente a la televisión; la espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo. La tele emite la rueda de prensa de presentación de tu hermano.",
+      "descripcion": "Salón de casa en ángulo de tres cuartos desde atrás y a la izquierda del sofá: tus padres sentados en el borde delantero de los cojines (KayKit couch_pillows) se ven de perfil-tres cuartos mirando hacia la derecha del plano, donde está la televisión encendida emitiendo la rueda de prensa de presentación de tu hermano (se ve la pantalla con tu hermano y la camiseta del 16). La espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo.",
       "posicion": [
-        -2.8,
-        1.5,
-        -3.38
+        0.95,
+        1.7,
+        -1.2
       ],
       "objetivo": [
-        -0.56,
-        0.92,
-        1.07
+        -0.83,
+        1.15,
+        0.41
       ],
-      "fov": 52,
+      "fov": 72,
       "tele": "prensa",
       "personajes": {
         "padre": {
@@ -389,16 +485,16 @@
       }
     },
     "primer_plano": {
-      "descripcion": "Primer plano de tu hermano en la sala de prensa: cara y camiseta blanca con el 16 sostenida delante del pecho, con los micrófonos de mesa en primer término.",
+      "descripcion": "Primer plano de tu hermano en la sala de prensa: cara sonriente y camiseta blanca con el 16 sostenida delante del pecho, con los micrófonos de mesa en primer término.",
       "posicion": [
-        0.1,
-        1.36,
-        -1.05
+        0.12,
+        1.38,
+        -1.5
       ],
       "objetivo": [
         0,
-        1.1,
-        0.52
+        1.08,
+        0.5
       ],
       "fov": 34,
       "personajes": {
@@ -413,9 +509,9 @@
       },
       "miradas": {
         "camara": [
-          0.1,
-          1.36,
-          -1.05
+          0.12,
+          1.38,
+          -1.5
         ]
       }
     }

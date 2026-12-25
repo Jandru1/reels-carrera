@@ -1,0 +1,16 @@
+{
+  "nombre": "companero2",
+  "piel": "#f1c39a",
+  "iris": "#3f7a4f",
+  "pelo": { "estilo": "tupe", "color": "#6b4526", "color2": "#4a2e18", "ceja": "#4a2e18" },
+  "altura": 1.03,
+  "complexion": 0.97,
+  "hombros": 1,
+  "barba": "ninguna",
+  "ropa": {
+    "torso": "camiseta", "manga": "corta", "colorTorso": "#f7f5ef", "colorTorso2": "#a51d3c",
+    "pantalon": "corto", "colorPantalon": "#21409a", "medias": "#f5f2ea", "medias2": "#a51d3c",
+    "calzado": "botas", "colorCalzado": "#1b1c22", "colorSuela": "#e9e4d8",
+    "dorsal": 5, "colorDorsal": "#a51d3c", "escudo": { "color": "#21409a", "color2": "#a51d3c" }
+  }
+}

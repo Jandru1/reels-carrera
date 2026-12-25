@@ -155,15 +155,15 @@ export const SalaPrensa: React.FC<EscenarioProps> = () => {
       <Silla x={SALA_PRENSA.silla.x} z={SALA_PRENSA.silla.z} />
 
       {/* ---- luces ---- */}
-      <hemisphereLight args={["#dfe6ff", "#3a3f52", 0.85]} />
+      <hemisphereLight args={["#dfe6ff", "#3a3f52", 1.2]} />
       {/* foco principal cálido desde delante a la izquierda */}
-      <directionalLight position={[-2.4, 2.9, -2.4]} intensity={2.1} color="#fff0dc" />
+      <directionalLight position={[-2.4, 2.9, -2.4]} intensity={2.6} color="#fff0dc" />
       {/* relleno frío desde la derecha */}
-      <directionalLight position={[2.8, 2.0, -1.6]} intensity={0.85} color="#8fa6e8" />
+      <directionalLight position={[2.8, 2.0, -1.6]} intensity={1.2} color="#8fa6e8" />
       {/* contraluz cálido desde detrás y arriba */}
-      <directionalLight position={[1.2, 3.0, 3.2]} intensity={1.1} color="#ffe2b8" />
+      <directionalLight position={[1.2, 3.0, 3.2]} intensity={1.45} color="#ffe2b8" />
       {/* luz cenital sobre la mesa */}
-      <pointLight position={[0, 2.55, 0.1]} intensity={2.2} distance={8} color="#fff4e2" />
+      <pointLight position={[0, 2.55, 0.1]} intensity={2.9} distance={8} color="#fff4e2" />
     </group>
   );
 };

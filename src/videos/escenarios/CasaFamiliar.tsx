@@ -46,8 +46,22 @@ export const TV_YAW = Math.atan2(-dirSofaTele[0], -dirSofaTele[1]); // la pantal
 export type TelePrograma = "partido" | "prensa";
 const teleCanvas = (img: HTMLImageElement, tipo: TelePrograma) => {
   const [c, g] = cv(1024, 576);
+  if (tipo === "prensa") {
+    // la rueda de prensa tiene fondo azul muy oscuro y el plano de la tele salía oscuro (aviso de luminancia):
+    // se levantan los tonos oscuros sin quemar los blancos, como una pantalla encendida
+    g.drawImage(img, 0, 0, 1024, 576);
+    const d = g.getImageData(0, 0, 1024, 576);
+    const px = d.data;
+    const k = 0.16;
+    for (let i = 0; i < px.length; i += 4) {
+      px[i] = px[i] * (1 - k) + 255 * k;
+      px[i + 1] = px[i + 1] * (1 - k) + 255 * k;
+      px[i + 2] = px[i + 2] * (1 - k) + 255 * k;
+    }
+    g.putImageData(d, 0, 0);
+    return c;
+  }
   g.drawImage(img, 0, 0, 1024, 576);
-  if (tipo === "prensa") return c;
   // marcador arriba a la izquierda: escudo blanco (local), escudo dorado (visitante) y 2 - 0
   g.fillStyle = "rgba(10,14,24,0.88)"; g.fillRect(28, 20, 300, 62);
   g.fillStyle = "#f7f5ef"; g.fillRect(46, 34, 34, 34);

@@ -1,5 +1,5 @@
 // Hoja de aprobación de TODAS las expresiones faciales del muñeco V4 (imagen fija 1080x1920).
-// buildV4(expresión): bustos grandes de frente de las 11 emociones del protagonista ("tú").
+// buildV4(expresión): bustos grandes de frente de las 12 emociones del protagonista ("tú").
 // Todo es geometría three.js por código (sin imágenes de IA); cada celda tiene su propio ThreeCanvas.
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
@@ -25,9 +25,10 @@ const INFO: Record<Expr, { name: string; desc: string }> = {
   sorpresa: { name: "SORPRESA", desc: "cejas muy altas y arqueadas · ojos muy abiertos · boca redonda en O" },
   enfado: { name: "ENFADO", desc: "cejas muy fruncidas hacia dentro · ojos entrecerrados · labios apretados con comisuras muy caídas" },
   chuleria: { name: "CHULERÍA", desc: "una ceja alzada · ojos relajados · sonrisa de medio lado" },
+  sonrisa: { name: "SONRISA", desc: "cejas altas, arqueadas y finas (nada fruncidas) · ojos cerrados en arco de felicidad · sonrisa enorme con dientes y mejillas alzadas" },
 };
 
-const ORDEN: Expr[] = ["alegre", "celebracion", "neutral", "ambicion", "ilusion", "concentrado", "triste", "preocupacion", "sorpresa", "enfado", "chuleria"];
+const ORDEN: Expr[] = ["alegre", "sonrisa", "celebracion", "neutral", "ambicion", "ilusion", "concentrado", "triste", "preocupacion", "sorpresa", "enfado", "chuleria"];
 
 const Cam: React.FC = () => {
   const { camera } = useThree();
@@ -74,7 +75,7 @@ export const ExpresionesV4: React.FC = () => {
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 70% 22% at 50% 14%, rgba(255,255,255,0.75), rgba(255,255,255,0) 70%)" }} />
       <div style={{ position: "absolute", top: 26, width: W, textAlign: "center", fontSize: 34, fontWeight: 800, letterSpacing: 0.4, color: "#241726" }}>EL PROTAGONISTA V4 · TODAS LAS EXPRESIONES</div>
       <div style={{ position: "absolute", top: 70, width: W, textAlign: "center", fontSize: 16.5, fontWeight: 500, color: "rgba(36,23,38,0.62)" }}>
-        11 emociones de «tú» · buildV4(expresión) · de frente · 100 % geometría por código, sin imágenes de IA
+        12 emociones de «tú» · buildV4(expresión) · de frente · 100 % geometría por código, sin imágenes de IA
       </div>
 
       {filas.map((fila, r) => {

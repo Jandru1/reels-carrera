@@ -94,11 +94,11 @@
     {
       "duracion": 2.0,
       "escenario": {
-        "nombre": "CampoPueblo",
+        "nombre": "GradaPueblo",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CampoPueblo.porteria",
+      "encuadre": "GradaPueblo.tu_final",
       "camara": "descenso_esquina",
       "personajes": [
         {

@@ -26,7 +26,7 @@
         {
           "nombre": "hermano_prensa",
           "animacion": "sentado_hablar_2",
-          "expresion": "alegre",
+          "expresion": "sonrisa",
           "mira_a": "camara",
           "sostiene": "camiseta16"
         }
@@ -50,17 +50,28 @@
     {
       "duracion": 1.65,
       "escenario": {
-        "nombre": "GradaPueblo",
+        "nombre": "CampoPueblo",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "GradaPueblo.tu_final",
+      "encuadre": "CampoPueblo.calentamiento",
       "camara": "fijo",
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "quieto_ofensivo",
+          "animacion": "desplazamiento_lateral_derecha",
           "expresion": "concentrado"
+        },
+        {
+          "nombre": "companero2",
+          "animacion": "trotar_adelante",
+          "expresion": "alegre"
+        },
+        {
+          "nombre": "rival",
+          "animacion": "desplazamiento_lateral_izquierda",
+          "expresion": "chuleria",
+          "mira_a": "tu"
         }
       ],
       "balon": null,
@@ -78,13 +89,13 @@
       "encuadre": "SalaPrensa.primer_plano",
       "camara": "acercamiento",
       "camara_parametros": {
-        "zoom": 1.2
+        "zoom": 1.3
       },
       "personajes": [
         {
           "nombre": "hermano_prensa",
           "animacion": "sentado_hablar_2",
-          "expresion": "alegre",
+          "expresion": "sonrisa",
           "mira_a": "camara",
           "sostiene": "camiseta16"
         }
@@ -108,6 +119,16 @@
           "nombre": "tu",
           "animacion": "correr_2_alta_calidad",
           "expresion": "ambicion"
+        },
+        {
+          "nombre": "companero1",
+          "animacion": "trotar_adelante",
+          "expresion": "neutral"
+        },
+        {
+          "nombre": "rival",
+          "animacion": "trotar_adelante",
+          "expresion": "chuleria"
         }
       ],
       "balon": "pie",
@@ -160,12 +181,14 @@
         {
           "nombre": "ojeador1",
           "animacion": "sentado_hablar_2",
-          "expresion": "concentrado"
+          "expresion": "concentrado",
+          "mira_a": "campo"
         },
         {
           "nombre": "ojeador2",
-          "animacion": "sentado",
-          "expresion": "preocupacion"
+          "animacion": "sentado_hablar",
+          "expresion": "preocupacion",
+          "mira_a": "campo"
         }
       ],
       "balon": null,
@@ -181,16 +204,14 @@
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "GradaPueblo.tu_final",
-      "camara": "paneo",
-      "camara_parametros": {
-        "barrido": 0.22
-      },
+      "encuadre": "GradaPueblo.tu_mira_grada",
+      "camara": "fijo",
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "quieto_ofensivo",
-          "expresion": "preocupacion"
+          "animacion": "hablar_2",
+          "expresion": "preocupacion",
+          "mira_a": "camara"
         }
       ],
       "balon": null,
@@ -271,6 +292,16 @@
           "nombre": "tu",
           "animacion": "correr_1",
           "expresion": "ambicion"
+        },
+        {
+          "nombre": "companero1",
+          "animacion": "trotar_adelante",
+          "expresion": "neutral"
+        },
+        {
+          "nombre": "rival",
+          "animacion": "trotar_adelante",
+          "expresion": "chuleria"
         }
       ],
       "balon": "pie",
@@ -298,7 +329,7 @@
           "mira_a": "porteria"
         }
       ],
-      "balon": null,
+      "balon": "pie",
       "narrador": "A partir de mañana, tú decides.",
       "sfx": [],
       "vineta": null

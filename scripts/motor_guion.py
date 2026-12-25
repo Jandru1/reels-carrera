@@ -34,6 +34,7 @@ CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro al
 ENCUADRES_PATH = os.path.join(ROOT, "assets", "escenarios", "encuadres.json")
 ENCUADRES = json.load(open(ENCUADRES_PATH, encoding="utf-8")) if os.path.exists(ENCUADRES_PATH) else {}
 MODOS_BALON = ["pie", "chute"]
+MAX_REPETICIONES_ENCUADRE = 2  # ningún encuadre se repite más de 2 veces por episodio
 CONTINUA_CHUTE = ["gol", "fallo"]
 SENTADO = [
     "sentado", "sentado_hablar", "sentado_hablar_2", "sentado_hablar_2_espejo",
@@ -42,7 +43,7 @@ SENTADO = [
 SOSTIENE = ["camiseta16"]
 EXPRESIONES = [
     "triste", "concentrado", "neutral", "alegre", "celebracion",
-    "ambicion", "preocupacion", "sorpresa", "enfado", "ilusion", "chuleria",
+    "ambicion", "preocupacion", "sorpresa", "enfado", "ilusion", "chuleria", "sonrisa",
 ]
 MUSICA = {"musica_tension": "audio/musica_tension.wav"}
 SFX = {
@@ -394,7 +395,7 @@ def validar(guion, personajes_ok, anims_ok):
                     err(f"{pref} 'balon' debe ser null, \"pie\" o \"chute\" (sin coordenadas)")
                 elif isinstance(enc_def, dict):
                     bdef = enc_def.get("balon")
-                    if not isinstance(bdef, dict) or bdef.get("modo") != balon:
+                    if not isinstance(bdef, dict) or bdef.get("modo") not in (balon, "ambos"):
                         err(f"{pref} el encuadre '{enc}' no define interacción de balón '{balon}'")
                     elif bdef.get("desde") not in nombres_plano:
                         err(f"{pref} el balón del encuadre '{enc}' se ancla a '{bdef.get('desde')}', que no está en personajes")
@@ -489,7 +490,7 @@ def validar(guion, personajes_ok, anims_ok):
         enc_cur = p.get("encuadre") if isinstance(p.get("encuadre"), str) and "." in p.get("encuadre") else ""
         enc_def = (ENCUADRES.get(p_esc.get("nombre"), {}) or {}).get(enc_cur.partition(".")[2]) or {}
         bdef = enc_def.get("balon") if isinstance(enc_def, dict) else None
-        if not isinstance(bdef, dict) or bdef.get("modo") != "chute":
+        if not isinstance(bdef, dict) or bdef.get("modo") not in ("chute", "ambos"):
             continue
         contacto = bdef.get("contacto", 0.467) if es_num(bdef.get("contacto", 0.467)) else 0.467
         frames_contacto = round(contacto * FPS) + 1
@@ -504,6 +505,16 @@ def validar(guion, personajes_ok, anims_ok):
         elif p_prev.get("animacion") != p_cur.get("animacion"):
             err(f"{pref} '{desde}' debe repetir en el plano {n} la animación del plano {n - 1} "
                 f"('{p_prev.get('animacion')}'): la acción sigue desde el contacto sin repetir el chute")
+
+    # ningún encuadre se repite más de 2 veces por episodio (cada frase con imagen tiene que pasar algo distinto)
+    usos = {}
+    for p in planos:
+        if isinstance(p, dict) and isinstance(p.get("encuadre"), str) and p["encuadre"].strip():
+            usos.setdefault(p["encuadre"], []).append(planos.index(p) + 1)
+    for enc_usado, nums in usos.items():
+        if len(nums) > MAX_REPETICIONES_ENCUADRE:
+            err(f"el encuadre '{enc_usado}' se repite {len(nums)} veces (planos {', '.join(map(str, nums))}): "
+                f"como máximo {MAX_REPETICIONES_ENCUADRE} por episodio; usa otro encuadre o pide uno nuevo")
 
     n_vinetas = sum(1 for p in planos if isinstance(p, dict) and isinstance(p.get("vineta"), dict))
     if n_vinetas > MAX_VINETAS:
@@ -764,7 +775,7 @@ def crear_previews(video):
     n = max(1, int(math.ceil(dur * 2 - 1e-6)))
     filas = int(math.ceil(n / 4))
     sheet = os.path.join(pdir, stem + "_sheet.jpg")
-    for q in (3, 5, 7):
+    for q in (3, 5, 7, 10, 14, 18):
         subprocess.run([
             "ffmpeg", "-v", "error", "-y", "-i", video,
             "-vf", f"fps=2,scale=540:960,tile=4x{filas}", "-frames:v", "1", "-q:v", str(q), sheet,

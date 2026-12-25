@@ -30,6 +30,8 @@ import madre from "../../../assets/reparto/madre.json";
 import entrenador from "../../../assets/reparto/entrenador.json";
 import portero from "../../../assets/reparto/portero.json";
 import rival from "../../../assets/reparto/rival.json";
+import companero1 from "../../../assets/reparto/companero1.json";
+import companero2 from "../../../assets/reparto/companero2.json";
 
 export const FPS = 30;
 const W = 1080, H = 1920;
@@ -193,6 +195,8 @@ const REPARTO: Record<string, MunecoConfig> = {
   entrenador: entrenador as MunecoConfig,
   portero: portero as MunecoConfig,
   rival: rival as MunecoConfig,
+  companero1: companero1 as MunecoConfig,
+  companero2: companero2 as MunecoConfig,
 };
 
 const SENTADO = new Set([
@@ -201,7 +205,7 @@ const SENTADO = new Set([
 ]);
 
 type Slot = { posicion: Vec3; hasta?: Vec3; yaw?: number; asiento?: number };
-type BalonDef = { modo: "pie" | "chute"; desde: string; contacto?: number; vuelo?: number; objetivo?: Vec3 };
+type BalonDef = { modo: "pie" | "chute" | "ambos"; desde: string; contacto?: number; vuelo?: number; objetivo?: Vec3 };
 type EncuadreDef = {
   descripcion?: string;
   posicion: Vec3;
@@ -210,6 +214,8 @@ type EncuadreDef = {
   personajes?: Record<string, Slot>;
   miradas?: Record<string, Vec3>;
   balon?: BalonDef;
+  /** añade al campo los detalles de día de partido (banquillo, botellas, petos, conos) */
+  diaPartido?: boolean;
   /** programa que se ve en la tele de casa ("partido" por defecto, "prensa" = presentación) */
   tele?: TelePrograma;
 };
@@ -301,7 +307,7 @@ const pieAdelantado = (pies: PiesPose, pos: Vec3, yaw: number) => {
 
 const redChute = (enc: EncuadreDef, frame: number) => {
   const b = enc.balon;
-  if (!b || b.modo !== "chute") return 0;
+  if (!b || (b.modo !== "chute" && b.modo !== "ambos")) return 0;
   const contactFrame = Math.round((b.contacto ?? 0.467) * FPS);
   const vueloF = Math.round((b.vuelo ?? 1.1) * FPS);
   const t2 = (frame - contactFrame - vueloF) / FPS;
@@ -460,7 +466,8 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
   ({ shot, enc, personajes, frame, frames, u }) => {
     if (!shot.balon) return null;
     const cfg = enc.balon;
-    if (!cfg || cfg.modo !== shot.balon) return null;
+    const esPie = shot.balon === "pie";
+    if (!cfg || (cfg.modo !== shot.balon && cfg.modo !== "ambos")) return null;
     const p = personajes.find((c) => c.nombre === cfg.desde);
     if (!p) return null;
     const pies = POSE.actual[p.nombre];
@@ -469,12 +476,39 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     const yaw = p.yaw;
     const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
 
-    if (cfg.modo === "pie") {
+    if (esPie) {
       if (!pies) return null;
+      const largo = p.hasta ? Math.hypot(p.hasta[0] - p.posicion[0], p.hasta[2] - p.posicion[2]) : 0;
+      if (largo > 0.05) {
+        // conducción: el balón se adelanta con cada toque y lo alcanza (periodo 0,72 s); rueda en el suelo
+        const T = 0.72;
+        const gapAt = (f: number) => {
+          const ph = (((f / FPS) / T) % 1 + 1) % 1;
+          const k = ph < 0.28 ? smoothstep(ph / 0.28) : 1 - smoothstep((ph - 0.28) / 0.72);
+          return { g: 0.24 + 0.62 * k, hop: ph < 0.28 ? 0.045 * Math.sin((Math.PI * ph) / 0.28) : 0 };
+        };
+        const ballAt = (f: number): Vec3 => {
+          const uf = frames > 1 ? smoothstep(Math.max(0, Math.min(frames - 1, f)) / (frames - 1)) : 0;
+          const pp = posEnPlano(p, uf);
+          const { g, hop } = gapAt(f);
+          return [pp[0] + fwdX * g, 0.11 + hop, pp[2] + fwdZ * g];
+        };
+        const bp = ballAt(frame);
+        let dist = 0;
+        let prev = ballAt(0);
+        for (let k = 1; k <= frame; k++) {
+          const cur = ballAt(k);
+          dist += Math.hypot(cur[0] - prev[0], cur[2] - prev[2]);
+          prev = cur;
+        }
+        const axis = new THREE.Vector3(-fwdZ, 0, fwdX).normalize();
+        const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromAxisAngle(axis, dist / 0.11));
+        return <Balon pos={bp} rot={[e.x, e.y, e.z]} />;
+      }
+      // parado: balón en el suelo, delante del pie adelantado
       const lead = pieAdelantado(pies, pos, yaw);
       const w = pieMundo(lead, yaw, pos, new THREE.Vector3());
-      const bx = w.x + fwdX * 0.2, bz = w.z + fwdZ * 0.2;
-      return <Balon pos={[bx, 0.11, bz]} rot={[frame * 0.1, 0, -(frame * 0.42)]} />;
+      return <Balon pos={[w.x + fwdX * 0.17, 0.11, w.z + fwdZ * 0.17]} rot={[0, 0, 0]} />;
     }
 
     // chute: punto de golpeo calculado con la pose del fotograma de contacto (determinista por fotograma)
@@ -549,7 +583,7 @@ const Escena3D: React.FC<{
   const contactFrame = Math.max(0, Math.round((enc.balon?.contacto ?? 0.467) * FPS));
   let framesMuestra: number[] | undefined;
   let muestraPara: string | undefined;
-  if (shot.balon && enc.balon?.modo === shot.balon) {
+  if (shot.balon && (enc.balon?.modo === shot.balon || enc.balon?.modo === "ambos")) {
     muestraPara = enc.balon.desde;
     if (shot.balon === "chute") framesMuestra = [contactFrame];
   }
@@ -561,8 +595,8 @@ const Escena3D: React.FC<{
 
   return (
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
-      {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} />}
-      {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} />}
+      {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
+      {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
       {escNom === "CasaFamiliar" && <CasaFamiliar hora={shot.escenario?.hora} publico={shot.escenario?.publico} tele={enc.tele} />}
       {escNom === "SalaPrensa" && <SalaPrensa hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
       {escNom === "Vestuario" && <Vestuario hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} />}

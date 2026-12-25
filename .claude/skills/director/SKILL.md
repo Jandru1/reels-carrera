@@ -34,7 +34,9 @@ Paso 2. Revisa tú mismo (tipos A y B)
    * [ ] El mismo personaje con la misma cara y el mismo pelo en todos los planos.
    * [ ] Lo que dice el narrador se ve en pantalla en ese momento.
    * [ ] Una acción no se repite dos veces seguidas (por ejemplo, un chute antes y después de la ruleta).
-   * [ ] El balón: pegado al pie al correr, sale en el contacto del chute, nunca hay dos balones.
+   * [ ] El balón: conducción realista con toques (se adelanta por el suelo y el jugador lo alcanza), nunca pegado al pie; sale en el contacto del chute; si está delante de la portería, lo tiene a los pies; nunca hay dos balones.
+   * [ ] Ningún encuadre se repite más de 2 veces en el episodio (cuenta los planos por encuadre).
+   * [ ] Cada frase tiene una imagen con acción: algo pasa en pantalla mientras se dice (nada de personajes quietos con la misma pose una y otra vez).
    * [ ] Ritmo: ningún silencio de más de 1,5 s, algo se mueve cada 1-2 s, la música se oye y no tapa la voz.
    * [ ] Textos legibles, sin solaparse entre sí, dentro de la zona segura de Instagram.
    * [ ] Gancho fuerte en los 2 primeros segundos.
@@ -148,3 +150,6 @@ Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 * Cámara `latigo`: solo si el guion pide un giro. Para presentar a un personaje justo después de un corte, empezar con `fijo` y enseñarlo desde el primer fotograma.
 * Sonidos: efectos reales de bibliotecas CC0 (BigSoundBank), no generados por código; créditos en `assets/audio/CREDITOS.md`.
 * Al tocar la luz de los personajes, comparar un recorte de la cara antes/después: la cara aprobada no se cambia.
+* Ningún encuadre más de 2 veces por episodio y cada frase con imagen en acción: ver guiones/FORMATO.md («Reglas de guion»).
+* Expresiones: la cara `alegre` está aprobada y no se toca; para una alegría mayor usar `sonrisa` (ver guiones/FORMATO.md, «Cada plano»).
+* Si el narrador habla de ver la tele, la cámara debe enseñar la pantalla (ver encuadre `CasaFamiliar.sofa_mirando_tele_prensa` en la tabla de encuadres).

@@ -37,7 +37,7 @@ export const TelePrensa: React.FC = () => {
       <ThreeCanvas width={W} height={H} dpr={1} camera={{ fov: FOV, position: CAM_POS, near: 0.05, far: 200 }}>
         <Cam />
         <SalaPrensa />
-        <PersonajeSentado cfg={cfg} clip="sentado_hablar_2" expr="alegre" position={[s.x, 0, s.z]} yaw={0}
+        <PersonajeSentado cfg={cfg} clip="sentado_hablar_2" expr="sonrisa" position={[s.x, 0, s.z]} yaw={0}
           seatTop={s.asiento} frame={30} sostiene="camiseta16" />
       </ThreeCanvas>
       {/* rótulos del canal (por código, sin logos) */}
