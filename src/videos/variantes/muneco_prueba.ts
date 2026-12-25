@@ -577,8 +577,32 @@ export const buildMunecoPrueba = (cfg: MunecoConfig, expr: Expr = "alegre", gaze
   const patillas = (h = 0.06, rx = 0.011, ry = 0.038, z = 0.03) => {
     for (const s of [1, -1] as const) b.add(head, ellipsoid(rx, ry, 0.026), PELO2, [(RX + 0.004) * s, CY + h, z]);
   };
-  if (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado") {
+  const protagonista = cfg.nombre === "tu" || cfg.nombre.startsWith("hermano");
+  if (protagonista && (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado")) {
     head.add(peloNuevo(cfg.pelo.estilo, PELO, RX, RY, RZ, CY, CZ));
+  } else if (cfg.pelo.estilo === "crop") {
+    b.add(head, hairShell(RX + 0.011, RY + 0.014, RZ + 0.012, 0, CY + 0.004, CZ, hlineCrop), PELO);
+    b.add(head, ellipsoid(0.128, 0.058, 0.145), PELO, [0.014, CY + 0.166, -0.014], [-0.15, 0, 0.12]);
+    b.add(head, ellipsoid(0.1, 0.036, 0.055), PELO, [0.025, CY + 0.148, 0.108], [0.5, 0.3, -0.3]);
+    b.add(head, ellipsoid(0.056, 0.03, 0.045), PELO, [0.092, CY + 0.112, 0.076], [0.5, 0.45, -0.5]);
+    b.add(head, ellipsoid(0.05, 0.03, 0.05), PELO, [-0.074, CY + 0.138, 0.096], [0.45, 0.05, 0.25]);
+    b.add(head, ellipsoid(0.11, 0.04, 0.09), PELO, [0.03, CY + 0.17, 0.02], [-0.1, 0.2, -0.15]);
+    b.add(head, ellipsoid(0.08, 0.011, 0.03), PELO2, [0.022, CY + 0.16, 0.123], [0.55, 0.25, -0.3]);
+    b.add(head, ellipsoid(0.05, 0.009, 0.024), PELO2, [-0.03, CY + 0.155, 0.116], [0.55, 0.2, -0.28]);
+    for (const s of [1, -1] as const) b.add(head, ellipsoid(0.011, 0.038, 0.026), PELO2, [(RX + 0.004) * s, CY + 0.062, 0.03]);
+  } else if (cfg.pelo.estilo === "despeinado") {
+    b.add(head, hairShell(RX + 0.012, RY + 0.016, RZ + 0.013, 0, CY + 0.004, CZ, hlineCrop), PELO);
+    b.add(head, ellipsoid(0.136, 0.066, 0.152), PELO, [0.008, CY + 0.172, -0.012], [-0.12, 0.1, 0.1]);
+    // mechones despeinados hacia delante y arriba
+    b.add(head, ellipsoid(0.072, 0.034, 0.06), PELO, [0.046, CY + 0.176, 0.096], [0.75, 0.35, -0.45]);
+    b.add(head, ellipsoid(0.05, 0.03, 0.055), PELO, [-0.036, CY + 0.182, 0.092], [0.7, -0.2, 0.5]);
+    b.add(head, ellipsoid(0.04, 0.026, 0.05), PELO, [0.1, CY + 0.126, 0.07], [0.4, 0.5, -0.6]);
+    b.add(head, ellipsoid(0.034, 0.03, 0.042), PELO, [-0.088, CY + 0.148, 0.07], [0.5, -0.4, 0.55]);
+    b.add(head, ellipsoid(0.044, 0.034, 0.044), PELO, [0.018, CY + 0.222, 0.018], [0.1, 0.2, -0.2]);
+    b.add(head, ellipsoid(0.04, 0.03, 0.044), PELO, [-0.05, CY + 0.212, -0.02], [-0.1, 0.3, 0.35]);
+    b.add(head, ellipsoid(0.07, 0.01, 0.024), PELO2, [0.03, CY + 0.188, 0.118], [0.65, 0.3, -0.35]);
+    b.add(head, ellipsoid(0.05, 0.009, 0.02), PELO2, [-0.04, CY + 0.186, 0.112], [0.6, -0.2, 0.4]);
+    for (const s of [1, -1] as const) b.add(head, ellipsoid(0.011, 0.04, 0.026), PELO2, [(RX + 0.004) * s, CY + 0.06, 0.03]);
   } else if (cfg.pelo.estilo === "corto") {
     b.add(head, hairShell(RX + 0.011, RY + 0.013, RZ + 0.012, 0, CY + 0.004, CZ, hlineCorto), PELO);
     b.add(head, ellipsoid(0.132, 0.044, 0.148), PELO, [0, CY + 0.19, -0.012], [-0.12, 0, 0]);

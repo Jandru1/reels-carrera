@@ -16,6 +16,7 @@ import { VariantesMuneco, VariantesMunecoPlus } from './videos/variantes/Variant
 import { ExpresionesV4 } from './videos/variantes/ExpresionesV4';
 import { HojaPelo } from './videos/reparto/HojaPelo';
 import { HojaPrueba } from './videos/reparto/HojaPrueba';
+import { HojaRepartoPrueba } from './videos/reparto/HojaRepartoPrueba';
 import { HojaReparto } from './videos/reparto/HojaReparto';
 import { PruebaB1, PruebaB2 } from './videos/pruebaB3D/PruebaB3D';
 import { PruebaSonido } from './videos/pruebaB3D/PruebaSonido';
@@ -131,6 +132,7 @@ export const Root = () => {
       <Composition id="ExpresionesV4" component={ExpresionesV4} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="HojaPelo" component={HojaPelo} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="HojaPrueba" component={HojaPrueba} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="HojaRepartoPrueba" component={HojaRepartoPrueba} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="HojaReparto" component={HojaReparto} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="PruebaB1" component={PruebaB1} durationInFrames={240} fps={30} width={1080} height={1920} />
       <Composition id="PruebaB2" component={PruebaB2} durationInFrames={240} fps={30} width={1080} height={1920} />
