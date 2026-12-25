@@ -6,7 +6,8 @@ import { RigBuilder, ellipsoid, smooth } from "./rig";
 type V3 = [number, number, number];
 
 type V3 = [number, number, number];
-type Mechon = { p: V3[]; ancho: number; grosor: number };
+// alza = cuánto se separa la punta de la cabeza
+type Mechon = { p: V3[]; ancho: number; grosor: number; alza?: number };
 
 /*
  * Peinados = base lisa pegada a la cabeza + unos pocos mechones grandes en punta.
@@ -14,36 +15,35 @@ type Mechon = { p: V3[]; ancho: number; grosor: number };
  * centro de la cabeza; z: + hacia la cara. El último punto de cada mechón es la punta.
  */
 const MECHONES: Record<"crop" | "despeinado", Mechon[]> = {
-  // «tú»: flequillo en puntas y remolino despeinado arriba
+  // «tú»: flequillo ladeado y puntas cortas hacia arriba
   crop: [
-    { p: [[0.08, 0.19, 0.03], [0.03, 0.205, 0.12], [-0.05, 0.165, 0.163], [-0.125, 0.092, 0.135]], ancho: 0.05, grosor: 0.026 },
-    { p: [[0.11, 0.18, 0.04], [0.085, 0.19, 0.12], [0.035, 0.155, 0.17], [-0.02, 0.09, 0.166]], ancho: 0.044, grosor: 0.024 },
-    { p: [[0.09, 0.185, 0.04], [0.12, 0.175, 0.11], [0.115, 0.14, 0.142], [0.082, 0.092, 0.148]], ancho: 0.034, grosor: 0.02 },
-    { p: [[0.03, 0.195, 0.08], [-0.07, 0.21, 0.1], [-0.14, 0.17, 0.085], [-0.178, 0.1, 0.06]], ancho: 0.048, grosor: 0.026 },
-    { p: [[0.05, 0.17, -0.02], [-0.03, 0.23, 0.0], [-0.1, 0.235, -0.04], [-0.17, 0.205, -0.085]], ancho: 0.052, grosor: 0.03 },
-    { p: [[-0.05, 0.17, 0.0], [0.01, 0.238, 0.02], [0.07, 0.25, -0.02], [0.135, 0.248, -0.075]], ancho: 0.052, grosor: 0.03 },
-    { p: [[0.02, 0.18, -0.03], [0.1, 0.215, -0.03], [0.15, 0.195, -0.07], [0.2, 0.14, -0.11]], ancho: 0.048, grosor: 0.028 },
-    { p: [[0.0, 0.2, 0.0], [0.0, 0.232, -0.08], [-0.02, 0.21, -0.15], [-0.05, 0.16, -0.2]], ancho: 0.065, grosor: 0.028 },
+    { p: [[0.09, 0.19, 0.03], [0.04, 0.2, 0.12], [-0.04, 0.165, 0.163], [-0.115, 0.1, 0.14]], ancho: 0.048, grosor: 0.026 },
+    { p: [[0.11, 0.18, 0.05], [0.085, 0.185, 0.12], [0.04, 0.15, 0.17], [-0.005, 0.105, 0.166]], ancho: 0.038, grosor: 0.024 },
   ],
-  // hermano: tupé grande con las dos puntas hacia un lado
+  // hermano: tupé hacia arriba peinado a un lado, liso
   despeinado: [
-    { p: [[0.13, 0.135, 0.04], [0.085, 0.22, 0.07], [-0.03, 0.25, 0.075], [-0.115, 0.245, 0.07], [-0.168, 0.29, 0.06]], ancho: 0.11, grosor: 0.056 },
-    { p: [[0.12, 0.125, 0.08], [0.055, 0.18, 0.135], [-0.055, 0.182, 0.14], [-0.125, 0.165, 0.12], [-0.192, 0.2, 0.09]], ancho: 0.052, grosor: 0.042 },
-    { p: [[0.08, 0.18, -0.05], [-0.01, 0.235, -0.04], [-0.08, 0.21, -0.02], [-0.15, 0.15, 0.01]], ancho: 0.075, grosor: 0.038 },
+    { p: [[0.11, 0.13, 0.11], [0.06, 0.2, 0.135], [-0.03, 0.22, 0.12], [-0.1, 0.205, 0.08], [-0.14, 0.175, 0.03]], ancho: 0.075, grosor: 0.042, alza: 0.012 },
+    { p: [[0.12, 0.16, 0.05], [0.07, 0.23, 0.05], [-0.02, 0.24, 0.02], [-0.1, 0.21, -0.03]], ancho: 0.07, grosor: 0.038, alza: 0.01 },
   ],
 };
 
 // relleno de la base: [altura, profundidad, grosor]
-const RELLENO = { crop: [0.2, 0.04, 0.012], despeinado: [0.19, 0.1, 0.028] } as const;
+const RELLENO = { crop: [0.2, 0.04, 0.018], despeinado: [0.19, 0.11, 0.065] } as const;
+
+// puntas moldeadas en la propia base: [x, z, altura]. Salen hacia arriba y un poco hacia un lado.
+const PUNTAS: Record<"crop" | "despeinado", Array<[number, number, number]>> = {
+  crop: [[-0.092, 0.085, 0.026], [-0.045, 0.108, 0.034], [0.008, 0.115, 0.042], [0.062, 0.105, 0.036], [0.108, 0.072, 0.024], [-0.07, 0.015, 0.03], [-0.015, 0.03, 0.04], [0.045, 0.022, 0.036], [0.095, -0.005, 0.024], [-0.035, -0.055, 0.028], [0.03, -0.06, 0.03]],
+  despeinado: [],
+};
 
 /** Mechón: tubo aplastado contra el cráneo que acaba en punta. */
-const mechon = ({ p, ancho, grosor }: Mechon, centro: THREE.Vector3, sup: (d: THREE.Vector3) => number) => {
+const mechon = ({ p, ancho, grosor, alza = 0.008 }: Mechon, centro: THREE.Vector3, sup: (d: THREE.Vector3) => number) => {
   const curve = new THREE.CatmullRomCurve3(p.map(([x, y, z]) => new THREE.Vector3(x, centro.y + y, centro.z + z)));
   const N = 32, M = 20;
   // lleva el punto de la curva a la superficie del pelo; solo la punta se separa un poco
   const pegado = (t: number) => {
     const d = curve.getPointAt(t).sub(centro).normalize();
-    return centro.clone().addScaledVector(d, sup(d) + 0.002 + 0.006 * t * t);
+    return centro.clone().addScaledVector(d, sup(d) + 0.002 + alza * t * t);
   };
   const pos: number[] = [], idx: number[] = [];
   for (let i = 0; i <= N; i++) {
@@ -55,7 +55,7 @@ const mechon = ({ p, ancho, grosor }: Mechon, centro: THREE.Vector3, sup: (d: TH
     const k = t < 0.3 ? 0.6 + 0.4 * Math.sin((t / 0.3) * (Math.PI / 2)) : Math.max(0.07, 1 - Math.pow((t - 0.3) / 0.7, 1.7));
     for (let j = 0; j < M; j++) {
       const a = (j / M) * Math.PI * 2;
-      const v = c.clone().addScaledVector(lado, Math.cos(a) * ancho * 0.75 * k).addScaledVector(out, Math.sin(a) * grosor * 0.36 * k);
+      const v = c.clone().addScaledVector(lado, Math.cos(a) * ancho * 0.75 * k).addScaledVector(out, Math.sin(a) * grosor * 0.45 * k);
       pos.push(v.x, v.y, v.z);
     }
   }
@@ -94,7 +94,7 @@ export const pelo = (estilo: "crop" | "despeinado", color: string, RX: number, R
     m.receiveShadow = true;
     grupo.add(m);
   };
-  const sph = new THREE.SphereGeometry(1, 96, 72);
+  const sph = new THREE.SphereGeometry(1, 200, 150);
   sph.deleteAttribute("uv"); sph.deleteAttribute("normal");
   const g = mergeVertices(sph, 1e-5);
   const pos = g.getAttribute("position") as THREE.BufferAttribute;
@@ -112,7 +112,15 @@ export const pelo = (estilo: "crop" | "despeinado", color: string, RX: number, R
     const [vy, vz, v] = RELLENO[estilo];
     const k = v * alto * Math.exp(-(x * x + (y - vy) ** 2 + (z - vz) ** 2) / (0.13 * 0.13));
     const n = new THREE.Vector3(x / (EX * EX), y / (EY * EY), z / (EZ * EZ)).normalize();
-    pos.setXYZ(i, x + n.x * k, CY + y + n.y * k, CZ + z + n.z * k);
+    let px = x + n.x * k, py = y + n.y * k, pz = z + n.z * k;
+    // la punta más cercana tira del vértice hacia arriba: base ancha y remate afilado
+    let h = 0;
+    if (y > 0.08) for (const [qx, qz, alto2] of PUNTAS[estilo]) {
+      const q = 1 - Math.hypot(x - qx, z - qz) / 0.043;
+      if (q > 0) h = Math.max(h, alto2 * Math.pow(q, 1.5));
+    }
+    px -= 0.45 * h; py += h; pz -= 0.15 * h;
+    pos.setXYZ(i, px, CY + py, CZ + pz);
   }
   const idx = g.getIndex()!, out: number[] = [];
   for (let i = 0; i < idx.count; i += 3) {
