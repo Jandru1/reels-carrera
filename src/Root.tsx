@@ -25,6 +25,7 @@ import { MotorGuion, MOTOR_DEFAULT_PROPS, MotorGuionCuadro, duracionTotalFrames,
 import { TeleEstadio, TELE_W, TELE_H } from './videos/escenarios/TeleEstadio';
 import { TelePrensa } from './videos/escenarios/TelePrensa';
 import { HojaEpisodio0Piezas } from './videos/escenarios/HojaEpisodio0Piezas';
+import { HojaEpisodio0Ronda2 } from './videos/escenarios/HojaEpisodio0Ronda2';
 
 export const schema = z.object({
   playerName: z.string().default('Leo Marín'),
@@ -197,6 +198,7 @@ export const Root = () => {
       <Composition id="TeleEstadio" component={TeleEstadio} durationInFrames={1} fps={30} width={TELE_W} height={TELE_H} />
       <Composition id="TelePrensa" component={TelePrensa} durationInFrames={1} fps={30} width={TELE_W} height={TELE_H} />
       <Composition id="HojaEpisodio0Piezas" component={HojaEpisodio0Piezas} durationInFrames={1} fps={30} width={1080} height={1920} />
+      <Composition id="HojaEpisodio0Ronda2" component={HojaEpisodio0Ronda2} durationInFrames={1} fps={30} width={1080} height={1920} />
     </>
   );
 };

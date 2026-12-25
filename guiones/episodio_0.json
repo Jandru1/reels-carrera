@@ -54,33 +54,22 @@
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CampoPueblo.calentamiento",
-      "camara": "fijo",
+      "encuadre": "CampoPueblo.tu_balon",
+      "camara": "seguimiento",
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "desplazamiento_lateral_derecha",
-          "expresion": "concentrado"
-        },
-        {
-          "nombre": "companero2",
-          "animacion": "trotar_adelante",
+          "animacion": "correr_2_alta_calidad",
           "expresion": "alegre"
-        },
-        {
-          "nombre": "rival",
-          "animacion": "desplazamiento_lateral_izquierda",
-          "expresion": "chuleria",
-          "mira_a": "tu"
         }
       ],
-      "balon": null,
+      "balon": "pie",
       "narrador": "Y tú sigues aquí.",
       "sfx": [],
       "vineta": null
     },
     {
-      "duracion": 5.1,
+      "duracion": 4.05,
       "escenario": {
         "nombre": "SalaPrensa",
         "hora": "atardecer",
@@ -101,43 +90,12 @@
         }
       ],
       "balon": null,
-      "narrador": "Veintiún años. Talentoso, carismático, amable, divertido.",
+      "narrador": "Veintiún años. El más talentoso de la familia.",
       "sfx": [],
       "vineta": null
     },
     {
       "duracion": 4.6,
-      "escenario": {
-        "nombre": "CampoPueblo",
-        "hora": "atardecer",
-        "publico": false
-      },
-      "encuadre": "CampoPueblo.carrera_lateral",
-      "camara": "seguimiento",
-      "personajes": [
-        {
-          "nombre": "tu",
-          "animacion": "correr_2_alta_calidad",
-          "expresion": "ambicion"
-        },
-        {
-          "nombre": "companero1",
-          "animacion": "trotar_adelante",
-          "expresion": "neutral"
-        },
-        {
-          "nombre": "rival",
-          "animacion": "trotar_adelante",
-          "expresion": "chuleria"
-        }
-      ],
-      "balon": "pie",
-      "narrador": "Tú tienes dieciséis. Juegas en el equipo de tu pueblo.",
-      "sfx": [],
-      "vineta": null
-    },
-    {
-      "duracion": 4.4,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -145,11 +103,6 @@
       },
       "encuadre": "GradaPueblo.tu_final",
       "camara": "descenso_esquina",
-      "camara_parametros": {
-        "barrido": 0.5,
-        "altura": 1.1,
-        "aleja": 0.12
-      },
       "personajes": [
         {
           "nombre": "tu",
@@ -158,10 +111,41 @@
         }
       ],
       "balon": null,
+      "narrador": "Tú tienes dieciséis. Juegas en el equipo de tu pueblo.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "barrido": 0.5,
+        "altura": 1.1,
+        "aleja": 0.12
+      }
+    },
+    {
+      "duracion": 4.4,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.tu_primer_plano",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.4
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "hablar_1",
+          "expresion": "enfado",
+          "mira_a": "camara"
+        }
+      ],
+      "balon": null,
       "narrador": "Un equipo pequeño. Muchísimo más pequeño que tus ambiciones.",
       "palabra_clave": "ambiciones",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "exposicion": 0.6
     },
     {
       "duracion": 5.15,
@@ -228,7 +212,7 @@
         "publico": false
       },
       "encuadre": "CasaFamiliar.sofa_mirando_tele_prensa",
-      "camara": "fijo",
+      "camara": "travelling lateral",
       "personajes": [
         {
           "nombre": "padre",
@@ -252,7 +236,10 @@
           "volumen": 0.45
         }
       ],
-      "vineta": null
+      "vineta": null,
+      "camara_parametros": {
+        "distancia": -0.6
+      }
     },
     {
       "duracion": 3.3,

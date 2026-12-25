@@ -82,7 +82,8 @@ const BROWS: Record<Expr, { p: Array<[number, number]>; r: number }> = {
   ambicion: { p: [[0.024, 0.244], [0.066, 0.252], [0.110, 0.268]], r: 0.013 },
   preocupacion: { p: [[0.024, 0.270], [0.066, 0.266], [0.110, 0.245]], r: 0.011 },
   sorpresa: { p: [[0.024, 0.279], [0.066, 0.294], [0.110, 0.276]], r: 0.011 },
-  enfado: { p: [[0.020, 0.236], [0.066, 0.250], [0.112, 0.270]], r: 0.014 },
+  // enfado: cejas gruesas muy fruncidas hacia dentro (el extremo interior casi toca al otro)
+  enfado: { p: [[0.018, 0.232], [0.064, 0.247], [0.110, 0.263]], r: 0.0135 },
   ilusion: { p: [[0.024, 0.260], [0.066, 0.276], [0.108, 0.258]], r: 0.0105 },
   chuleria: { p: [[0.024, 0.250], [0.066, 0.262], [0.110, 0.264]], r: 0.012 },
   // sonrisa enorme: cejas altas, arqueadas y finas (nada de cejas fruncidas)
@@ -97,7 +98,7 @@ const EYES: Record<Exclude<Expr, "celebracion">, { op: number; gy: number }> = {
   ambicion: { op: 0.82, gy: 0.001 },
   preocupacion: { op: 1.08, gy: 0 },
   sorpresa: { op: 1.32, gy: 0.001 },
-  enfado: { op: 0.58, gy: 0 },
+  enfado: { op: 0.58, gy: 0.003 },
   ilusion: { op: 1.08, gy: 0.001 },
   chuleria: { op: 0.88, gy: 0 },
   sonrisa: { op: 0.8, gy: 0 },
@@ -383,8 +384,11 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
       const eye = new THREE.Group();
       eye.position.set(ex, ey, z);
       eye.rotation.y = Math.atan2(nx / nl, nz / nl);
+      // enfado: ojo más estrecho y ladeado hacia la nariz (el párpado cae hacia dentro, como las cejas)
+      const enf = expr === "enfado";
+      if (enf) eye.rotation.z = 0.24 * s;
       head.add(eye);
-      const ew = 0.026 * oAncho, eh = 0.029 * oAlto;
+      const ew = 0.026 * oAncho * (enf ? 1.08 : 1), eh = 0.029 * oAlto * (enf ? 0.76 : 1);
       b.add(eye, ellipsoid(ew, eh, 0.008), "#fbfaf5", [0, 0, -0.004]);
       // sin contorno grueso arriba/abajo: solo una línea fina en el párpado superior
       const lop = Math.min(1.06, op);
@@ -417,6 +421,15 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
         : (expr === "ilusion" ? 0.002 : 0);
     const br = bw.p.map(([x, y], i) => [x * s, y + raise * [0.4, 1, 0.25][i] + cAltura + cInclin * (0.07 - x)] as [number, number]);
     b.add(head, tubeAlong(br.map(([x, y]) => [x, y, hz(x, y) + 0.005] as [number, number, number]), bw.r * cGrosor, 16), CEJA);
+  }
+  if (expr === "enfado") {
+    // arruga del ceño: dos pliegues cortos encima de las cejas, en tono de sombra de piel (no es contorno)
+    const surco = mixHex(PIEL, "#b4605a", 0.5);
+    for (const s of [1, -1] as const) {
+      b.add(head, tubeAlong([
+        [s * 0.009, 0.250, hz(s * 0.009, 0.250) + 0.003], [s * 0.011, 0.257, hz(s * 0.011, 0.257) + 0.004], [s * 0.014, 0.264, hz(s * 0.014, 0.264) + 0.003],
+      ], 0.0022, 12), surco);
+    }
   }
   b.add(head, ellipsoid(0.026 * nAncho, 0.032 * nLargo, 0.03 * nAncho), PIEL, [0.002, 0.152, hz(0, 0.152) + 0.007], [-0.28, 0, 0]);
   b.add(head, ellipsoid(0.017 * nAncho * nPunta, 0.012 * nPunta, 0.015 * nAncho), PIEL, [0.002, 0.139 - (nLargo - 1) * 0.006, hz(0, 0.139) + 0.011]);
@@ -464,10 +477,15 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     b.add(head, ellipsoid(0.022, 0.024, 0.010), lip, [0.002, 0.083, mz(0.002, 0.083, 0.002)]);
     b.add(head, ellipsoid(0.014, 0.017, 0.008), "#4a1f20", [0.002, 0.083, mz(0.002, 0.083, 0.006)]);
   } else if (expr === "enfado") {
-    // enfado: labios apretados y comisuras muy caídas
-    b.add(head, ellipsoid(0.032, 0.0065, 0.010), lip, [0.002, 0.091, mz(0.002, 0.091, 0.003)]);
-    b.add(head, ellipsoid(0.029, 0.0075, 0.011), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
-    seam([[-0.04, 0.076], [-0.018, 0.085], [0.002, 0.088], [0.022, 0.085], [0.044, 0.076]], 0.0026);
+    // enfado: labios muy apretados y comisuras caídas (boca de pocos amigos)
+    // la línea de la boca queda dentro de los labios: nada de puntas sueltas en las comisuras
+    b.add(head, ellipsoid(0.036, 0.0058, 0.010), lip, [0.002, 0.093, mz(0.002, 0.093, 0.003)]);
+    b.add(head, ellipsoid(0.031, 0.0078, 0.011), lip, [0.002, 0.079, mz(0.002, 0.079, 0.004)]);
+    const sf: Array<[number, number, number]> = [
+      [-0.032, 0.077, 0.002], [-0.024, 0.081, 0.004], [-0.010, 0.085, 0.005], [0.002, 0.086, 0.005],
+      [0.014, 0.085, 0.005], [0.028, 0.081, 0.004], [0.036, 0.077, 0.002],
+    ];
+    b.add(head, tubeAlong(sf.map(([x, y, d]) => [x, y, mz(x, y, d)] as [number, number, number]), 0.0027, 20), lipD);
   } else if (expr === "ilusion") {
     // ilusión: sonrisa amplia cerrada, brillante
     b.add(head, ellipsoid(0.034, 0.006, 0.010), lip, [0.002, 0.097, mz(0.002, 0.097, 0.003)]);

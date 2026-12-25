@@ -146,6 +146,40 @@
           "yaw": 0.94
         }
       }
+    },
+    "tu_balon": {
+      "descripcion": "Plano sencillo de tu personaje solo en el campo de tierra del pueblo: conduce el balón hacia la portería con toques (el balón rueda por el suelo delante de sus pies) mientras la cámara lo sigue de cerca en tres cuartos; sin compañeros ni rivales; luz cálida de atardecer, con el pueblo, los árboles y el sol al fondo y, en la banda, el banquillo, las bolsas y los conos del día de partido.",
+      "posicion": [
+        6.7,
+        1.5,
+        -4.9
+      ],
+      "objetivo": [
+        6.0,
+        1.0,
+        -1.0
+      ],
+      "fov": 45,
+      "diaPartido": true,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            6.0,
+            0,
+            -1.0
+          ],
+          "hasta": [
+            8.87,
+            0,
+            -1.0
+          ],
+          "yaw": -1.5708
+        }
+      },
+      "balon": {
+        "modo": "pie",
+        "desde": "tu"
+      }
     }
   },
   "GradaPueblo": {
@@ -270,6 +304,30 @@
             -2.5,
             0,
             8.6
+          ],
+          "yaw": 0
+        }
+      }
+    },
+    "tu_primer_plano": {
+      "descripcion": "Primer plano del rostro completo de tu personaje, de frente y mirando a cámara, con gesto de enfado y decisión (cejas muy fruncidas hacia dentro, ojos entrecerrados, labios apretados con las comisuras caídas); la cámara empieza a 3 m de su cara y se acerca despacio hasta los 2,1 m, a la altura de los ojos, con la grada de piedra, el pueblo y el sol del atardecer al fondo.",
+      "posicion": [
+        -2.0,
+        1.56,
+        5.5
+      ],
+      "objetivo": [
+        -2.0,
+        1.55,
+        8.5
+      ],
+      "fov": 28,
+      "personajes": {
+        "tu": {
+          "posicion": [
+            -2.0,
+            0,
+            8.5
           ],
           "yaw": 0
         }

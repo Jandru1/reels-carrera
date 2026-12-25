@@ -317,6 +317,8 @@ def validar(guion, personajes_ok, anims_ok):
             cam = p.get("camara")
             if cam not in CAMARAS:
                 err(f"{pref} cámara desconocida '{cam}' (válidas: {', '.join(CAMARAS)})")
+            if "exposicion" in p and (not es_num(p["exposicion"]) or not (0.5 <= p["exposicion"] <= 1.6)):
+                err(f"{pref} 'exposicion' debe ser un número entre 0.5 y 1.6 (1.12 por defecto)")
             if "camara_parametros" in p:
                 cp = p["camara_parametros"]
                 if not isinstance(cp, dict):

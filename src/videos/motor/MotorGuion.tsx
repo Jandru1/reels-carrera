@@ -91,6 +91,8 @@ export type MotorPlano = {
   /** palabra clave para el subtítulo animado (si falta, el motor elige la más importante de cada frase) */
   palabra_clave?: string;
   palabras_clave?: string[];
+  /** exposición de la luz de este plano (1.12 por defecto); baja para primeros planos contra el sol */
+  exposicion?: number;
 };
 
 export type MotorDecision = {
@@ -325,8 +327,10 @@ const Camara: React.FC<{
   /** u = avance suavizado (smoothstep) 0..1; t = avance lineal 0..1 (para movimientos "secos" y látigo) */
   shot: MotorPlano; u: number; t: number; enc: EncuadreDef; personajes: Resuelto[];
 }> = ({ shot, u, t, enc, personajes }) => {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
+  // exposición por plano (si el guion no la indica, la de siempre)
+  gl.toneMappingExposure = shot.exposicion ?? GL.toneMappingExposure;
   const pos = new THREE.Vector3(...enc.posicion);
   const aim = new THREE.Vector3(...enc.objetivo);
   const p = shot.camara_parametros ?? {};
@@ -441,7 +445,7 @@ const Camara: React.FC<{
   return null;
 };
 
-const Balon: React.FC<{ pos: Vec3; rot: Vec3 }> = ({ pos, rot }) => (
+export const Balon: React.FC<{ pos: Vec3; rot: Vec3 }> = ({ pos, rot }) => (
   <group position={pos} rotation={rot}>
     <mesh material={new THREE.MeshStandardMaterial({ color: 0xf3f1e8, roughness: 0.45 })}>
       <sphereGeometry args={[0.11, 24, 18]} />
@@ -1093,9 +1097,10 @@ const Cierre: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden", alignItems: "center", justifyContent: "center", padding: 70 }}>
       <AbsoluteFill style={{ transform: `scale(${1.0 + 0.06 * u})` }}>
-        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} offset={fondoOffset} prev={fondoPrev} blur={18} brillo={0.42} escala={1.12} />
+        {/* fondo más claro que antes (0.42): la pantalla de cierre salía casi negra (media 35/255) */}
+        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} offset={fondoOffset} prev={fondoPrev} blur={18} brillo={0.66} escala={1.12} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,10,22,0.72) 0%, rgba(14,10,22,0.50) 45%, rgba(14,10,22,0.78) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,10,22,0.60) 0%, rgba(14,10,22,0.38) 45%, rgba(14,10,22,0.66) 100%)" }} />
       <div style={{
         position: "absolute", width: 1200, height: 1200, borderRadius: "50%", zIndex: 1,
         left: -300 + u * 900, top: -420 + Math.sin(u * Math.PI) * 160,
