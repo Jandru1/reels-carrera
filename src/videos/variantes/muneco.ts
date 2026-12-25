@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rig, RigBuilder, ellipsoid, hairShell, limb, loftY, makeMats, smooth, tubeAlong } from "./rig";
+import { pelo as peloProta, mano as manoMuneco } from "./piezas";
 
 export type Expr =
   | "triste" | "concentrado" | "neutral" | "alegre" | "celebracion"
@@ -53,6 +54,7 @@ export type MunecoConfig = {
     bufanda?: { color: string; color2: string };
     gorra?: { color: string; visera: string };
   };
+  cabeza?: { ancho: number; alto: number }; // forma de la cara (1 = normal)
   extras?: Array<"libreta" | "silbato">;
   rasgos?: Rasgos;
 };
@@ -84,7 +86,7 @@ const BROWS: Record<Expr, { p: Array<[number, number]>; r: number }> = {
   sorpresa: { p: [[0.024, 0.279], [0.066, 0.294], [0.110, 0.276]], r: 0.011 },
   // enfado: cejas gruesas muy fruncidas hacia dentro (el extremo interior casi toca al otro)
   enfado: { p: [[0.018, 0.232], [0.064, 0.247], [0.110, 0.263]], r: 0.0135 },
-  ilusion: { p: [[0.024, 0.260], [0.066, 0.276], [0.108, 0.258]], r: 0.0105 },
+  ilusion: { p: [[0.024, 0.270], [0.066, 0.280], [0.108, 0.264]], r: 0.0105 },
   chuleria: { p: [[0.024, 0.250], [0.066, 0.262], [0.110, 0.264]], r: 0.012 },
   // sonrisa enorme: cejas altas, arqueadas y finas (nada de cejas fruncidas)
   sonrisa: { p: [[0.024, 0.286], [0.068, 0.306], [0.110, 0.283]], r: 0.0096 },
@@ -99,8 +101,8 @@ const EYES: Record<Exclude<Expr, "celebracion">, { op: number; gy: number }> = {
   preocupacion: { op: 1.08, gy: 0 },
   sorpresa: { op: 1.32, gy: 0.001 },
   enfado: { op: 0.58, gy: 0.003 },
-  ilusion: { op: 1.08, gy: 0.001 },
-  chuleria: { op: 0.88, gy: 0 },
+  ilusion: { op: 1.22, gy: 0.004 },
+  chuleria: { op: 0.5, gy: 0 },
   sonrisa: { op: 0.8, gy: 0 },
 };
 
@@ -236,13 +238,13 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
 
     // brazo
     const sh = b.joint(`shoulder${S}`, spine, [0.192 * s * cfg.hombros, 0.355, 0]);
-    b.add(sh, ellipsoid(0.08, 0.076, 0.08), R.colorTorso, [-0.012 * s, 0.01, 0]);
+    b.add(sh, ellipsoid(0.07, 0.06, 0.068), R.colorTorso, [-0.022 * s, -0.008, 0]);
     if (larga) {
-      b.add(sh, limb([[-0.01, 0.079], [0.05, 0.086], [0.115, 0.083], [0.2, 0.076], [0.27, 0.068], [0.3, 0.064]], 36), R.colorTorso);
+      b.add(sh, limb([[-0.028, 0.042], [0.0, 0.068], [0.05, 0.078], [0.115, 0.083], [0.2, 0.076], [0.27, 0.068], [0.3, 0.064]], 36), R.colorTorso);
       b.add(sh, loftY([{ y: -0.292, rx: 0.0685, rz: 0.0685 }, { y: -0.316, rx: 0.067, rz: 0.067 }], 28), R.colorTorso2);
     } else {
-      b.add(sh, limb([[-0.01, 0.076], [0.05, 0.082], [0.115, 0.079], [0.13, 0.076]], 36), R.colorTorso);
-      b.add(sh, loftY([{ y: -0.116, rx: 0.0805, rz: 0.0805 }, { y: -0.142, rx: 0.079, rz: 0.079 }], 28), R.colorTorso2);
+      b.add(sh, limb([[-0.028, 0.04], [0.0, 0.064], [0.05, 0.073], [0.115, 0.073], [0.13, 0.071]], 36), R.colorTorso);
+      b.add(sh, loftY([{ y: -0.116, rx: 0.0745, rz: 0.0745 }, { y: -0.142, rx: 0.073, rz: 0.073 }], 28), R.colorTorso2);
     }
     b.add(sh, limb([[0.1, 0.064], [0.16, 0.067], [0.22, 0.063], [0.285, 0.054], [0.3, 0.052]], 36), PIEL);
     const el = b.joint(`elbow${S}`, sh, [0, -0.285, 0]);
@@ -253,10 +255,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
       b.add(el, limb([[-0.05, 0.053], [-0.02, 0.0535], [0.03, 0.056], [0.09, 0.053], [0.17, 0.045], [0.24, 0.038], [0.26, 0.036]], 36), PIEL);
     }
     const wr = b.joint(`wrist${S}`, el, [0, -0.26, 0]);
-    const mano = cfg.guantes ?? PIEL;
-    b.add(wr, ellipsoid(0.026, 0.058, 0.05), mano, [0, -0.052, 0.004]);
-    b.add(wr, ellipsoid(0.024, 0.05, 0.047), mano, [-0.003 * s, -0.112, 0.012], [0.18, 0, 0]);
-    b.add(wr, limb([[0.0, 0.018], [0.034, 0.018]]), mano, [-0.011 * s, -0.03, 0.042], [-0.55, 0, 0.12 * s]);
+    manoMuneco(b, wr, s, cfg.guantes ?? PIEL, cfg.guantes ? 1.12 : 1);
     sh.rotation.z = 0.22 * s;
     el.rotation.x = -0.14;
   }
@@ -267,8 +266,8 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     return { y, rx: rx * m, rz: rx * k * m };
   };
   const troncoRxs = [
-    [-0.055, 0.17], [-0.04, 0.182], [-0.005, 0.178], [0.03, 0.165], [0.07, 0.148], [0.11, 0.142], [0.17, 0.155],
-    [0.23, 0.179], [0.29, 0.198, 0.7], [0.34, 0.197, 0.7], [0.375, 0.182, 0.7], [0.405, 0.152, 0.7], [0.435, 0.102], [0.458, 0.066],
+    [-0.055, 0.17, 0.76], [-0.04, 0.183, 0.76], [-0.005, 0.18, 0.76], [0.03, 0.171, 0.75], [0.07, 0.164], [0.11, 0.163], [0.17, 0.168],
+    [0.23, 0.179], [0.29, 0.19, 0.7], [0.34, 0.196, 0.7], [0.375, 0.19, 0.7], [0.405, 0.164, 0.7], [0.435, 0.11], [0.458, 0.066],
   ] as Array<[number, number, number?]>;
   // la ropa de abrigo añade algo de volumen al tronco
   const gr = ropaLarga ? 0.008 : 0;
@@ -333,6 +332,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   const neck = b.joint("neck", spine, [0, 0.445, 0]);
   b.add(neck, loftY([{ y: -0.045, rx: 0.07, rz: 0.064 }, { y: 0.02, rx: 0.06, rz: 0.057 }, { y: 0.075, rx: 0.058, rz: 0.058 }], 28), PIEL);
   const head = b.joint("head", neck, [0, 0.065, 0]);
+  if (cfg.cabeza) head.scale.set(cfg.cabeza.ancho, cfg.cabeza.alto, 1);
   const RX = 0.158, RY = 0.198, RZ = 0.17, CY = 0.175, CZ = 0.005;
   const g = new THREE.SphereGeometry(1, 56, 40);
   g.deleteAttribute("uv"); g.deleteAttribute("normal");
@@ -359,16 +359,16 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
 
   // rasgos variables por personaje (para que no parezcan clones)
   const rOjos = cfg.rasgos?.ojos ?? {};
-  const oAncho = rOjos.ancho ?? 1, oAlto = rOjos.alto ?? 1, oSep = rOjos.sep ?? 1;
+  const oAncho = (rOjos.ancho ?? 1) * 1.2, oAlto = (rOjos.alto ?? 1) * 1.2, oSep = rOjos.sep ?? 1;
   const rNariz = cfg.rasgos?.nariz ?? {};
-  const nAncho = rNariz.ancho ?? 1, nLargo = rNariz.largo ?? 1, nPunta = rNariz.punta ?? 1;
+  const nAncho = (rNariz.ancho ?? 1) * 0.74, nLargo = (rNariz.largo ?? 1) * 0.82, nPunta = (rNariz.punta ?? 1) * 0.9;
   const rCejas = cfg.rasgos?.cejas ?? {};
   const cGrosor = rCejas.grosor ?? 1, cAltura = rCejas.altura ?? 0, cInclin = rCejas.inclinacion ?? 0;
 
   // orejas, ojos, cejas y nariz
   for (const s of [1, -1] as const) {
     b.add(head, ellipsoid(0.024, 0.046, 0.036), PIEL, [0.154 * s, 0.176, -0.006], [0, -0.2 * s, 0]);
-    const ex = 0.062 * oSep * s, ey = 0.186, z = hz(ex, ey);
+    const ex = 0.065 * oSep * s, ey = 0.186, z = hz(ex, ey);
     if (expr === "celebracion" || expr === "sonrisa") {
       // ojos cerrados en arco de felicidad (∩): párpado del color de la piel y línea curva oscura
       const LRX = 0.036, LRY = 0.040, LRZ = 0.020, LZ = z - 0.014;
@@ -417,8 +417,8 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     const raise = expr === "sonrisa"
       ? 0
       : s === 1
-        ? (expr === "alegre" ? 0.009 : expr === "chuleria" ? 0.014 : expr === "ilusion" ? 0.006 : 0)
-        : (expr === "ilusion" ? 0.002 : 0);
+        ? (expr === "alegre" ? 0.009 : expr === "chuleria" ? 0.028 : 0)
+        : (expr === "chuleria" ? -0.012 : 0);
     const br = bw.p.map(([x, y], i) => [x * s, y + raise * [0.4, 1, 0.25][i] + cAltura + cInclin * (0.07 - x)] as [number, number]);
     b.add(head, tubeAlong(br.map(([x, y]) => [x, y, hz(x, y) + 0.005] as [number, number, number]), bw.r * cGrosor, 16), CEJA);
   }
@@ -440,6 +440,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   const lipD = mixHex(PIEL, "#7f4440", 0.5);
   const seam = (pts: Array<[number, number]>, r = 0.0021) =>
     b.add(head, tubeAlong(pts.map(([x, y]) => [x, y, mz(x, y, 0.005)] as [number, number, number]), r, 20), lipD);
+  const nAntes = head.children.length;
   if (expr === "triste") {
     // tristeza: comisuras caídas, labios suaves
     b.add(head, ellipsoid(0.026, 0.006, 0.009), lip, [0.002, 0.086, mz(0.002, 0.086, 0.003)]);
@@ -462,10 +463,11 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     b.add(head, ellipsoid(0.05, 0.007, 0.012), lip, [0.004, 0.109, mz(0.004, 0.109, 0.002)]);
     b.add(head, ellipsoid(0.036, 0.0065, 0.009), lip, [0.004, 0.071, mz(0.004, 0.071, 0.001)]);
   } else if (expr === "ambicion") {
-    // ambición: media sonrisa cerrada y decidida (comisura derecha arriba)
-    b.add(head, ellipsoid(0.028, 0.0055, 0.009), lip, [0.003, 0.093, mz(0.003, 0.093, 0.003)]);
-    b.add(head, ellipsoid(0.024, 0.007, 0.010), lip, [0.003, 0.08, mz(0.003, 0.08, 0.004)]);
-    seam([[-0.028, 0.085], [-0.008, 0.083], [0.012, 0.084], [0.042, 0.096]], 0.0022);
+    // ambición: media sonrisa cerrada, muy subida de un lado
+    b.add(head, ellipsoid(0.028, 0.0055, 0.009), lip, [0.003, 0.092, mz(0.003, 0.092, 0.002)], [0, 0, 0.18]);
+    b.add(head, ellipsoid(0.024, 0.007, 0.010), lip, [0.004, 0.08, mz(0.004, 0.08, 0.004)], [0, 0, 0.18]);
+    seam([[-0.032, 0.081], [-0.008, 0.083], [0.018, 0.09], [0.046, 0.108]], 0.0028);
+    seam([[0.04, 0.112], [0.047, 0.107], [0.049, 0.099]], 0.002);
   } else if (expr === "preocupacion") {
     // preocupación: boca pequeña tensa, entreabierta
     b.add(head, ellipsoid(0.024, 0.006, 0.009), lip, [0.002, 0.09, mz(0.002, 0.09, 0.003)]);
@@ -487,10 +489,11 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     ];
     b.add(head, tubeAlong(sf.map(([x, y, d]) => [x, y, mz(x, y, d)] as [number, number, number]), 0.0027, 20), lipD);
   } else if (expr === "ilusion") {
-    // ilusión: sonrisa amplia cerrada, brillante
-    b.add(head, ellipsoid(0.034, 0.006, 0.010), lip, [0.002, 0.097, mz(0.002, 0.097, 0.003)]);
-    b.add(head, ellipsoid(0.03, 0.008, 0.011), lip, [0.002, 0.08, mz(0.002, 0.08, 0.004)]);
-    seam([[-0.041, 0.096], [-0.02, 0.087], [0.002, 0.084], [0.024, 0.087], [0.045, 0.096]], 0.0023);
+    // ilusión: boca entreabierta sonriendo, en forma de D
+    b.add(head, ellipsoid(0.038, 0.020, 0.010), "#5c2b2a", [0.002, 0.082, mz(0.002, 0.082, -0.001)]);
+    b.add(head, ellipsoid(0.030, 0.0065, 0.009), "#fffdf6", [0.002, 0.094, mz(0.002, 0.094, 0.004)]);
+    b.add(head, ellipsoid(0.02, 0.007, 0.008), "#c9585c", [0.002, 0.069, mz(0.002, 0.069, 0.003)]);
+    seam([[-0.046, 0.102], [-0.022, 0.097], [0.002, 0.096], [0.026, 0.097], [0.050, 0.102]], 0.0025);
   } else if (expr === "sonrisa") {
     // sonrisa enorme: boca muy abierta de oreja a oreja, dientes arriba, lengua y labios suaves
     // (el interior va hundido: no debe asomar por delante de los labios)
@@ -515,6 +518,16 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     b.add(head, ellipsoid(0.031, 0.006, 0.010), "#fffdf6", [0.004, 0.048, mz(0.004, 0.048, 0.004)]);
     b.add(head, ellipsoid(0.052, 0.0075, 0.012), lip, [0.004, 0.116, mz(0.004, 0.116, 0.002)]);
     b.add(head, ellipsoid(0.044, 0.0065, 0.010), lip, [0.004, 0.041, mz(0.004, 0.041, 0.002)]);
+  }
+
+  {
+    const boca = new THREE.Group();
+    const piezas = head.children.slice(nAntes);
+    piezas.forEach((p) => boca.add(p));
+    const KX = 1.22, KY = 1.18, Y0 = 0.084;
+    boca.scale.set(KX, KY, 1);
+    boca.position.set(0, Y0 * (1 - KY), 0.0015);
+    head.add(boca);
   }
 
   // ---- barba / bigote: sombra suave y uniforme (geometría ceñida a la cara + textura de opacidad) ----
@@ -563,7 +576,10 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   const patillas = (h = 0.06, rx = 0.011, ry = 0.038, z = 0.03) => {
     for (const s of [1, -1] as const) b.add(head, ellipsoid(rx, ry, 0.026), PELO2, [(RX + 0.004) * s, CY + h, z]);
   };
-  if (cfg.pelo.estilo === "crop") {
+  const protagonista = cfg.nombre === "tu" || cfg.nombre.startsWith("hermano");
+  if (protagonista && (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado")) {
+    head.add(peloProta(cfg.pelo.estilo, PELO, RX, RY, RZ, CY, CZ));
+  } else if (cfg.pelo.estilo === "crop") {
     b.add(head, hairShell(RX + 0.011, RY + 0.014, RZ + 0.012, 0, CY + 0.004, CZ, hlineCrop), PELO);
     b.add(head, ellipsoid(0.128, 0.058, 0.145), PELO, [0.014, CY + 0.166, -0.014], [-0.15, 0, 0.12]);
     b.add(head, ellipsoid(0.1, 0.036, 0.055), PELO, [0.025, CY + 0.148, 0.108], [0.5, 0.3, -0.3]);

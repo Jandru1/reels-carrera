@@ -1,4 +1,4 @@
-// Piezas nuevas de la PRUEBA de muñeco: pelo de una pieza y mano con dedos.
+// Piezas nuevas del muñeco: pelo de una pieza y mano con dedos.
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RigBuilder, ellipsoid, smooth } from "./rig";
