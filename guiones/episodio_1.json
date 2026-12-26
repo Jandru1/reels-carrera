@@ -3,7 +3,7 @@
   "titulo": "Dos ofertas",
   "episodio": 1,
   "prueba": false,
-  "duracion_objetivo": 44.39,
+  "duracion_objetivo": 43.99,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Chutas a portería.",
@@ -14,7 +14,63 @@
   "ruleta": null,
   "planos": [
     {
-      "duracion": 3.4,
+      "duracion": 3.0,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.antes_chute",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.18
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "quieto_ofensivo",
+          "expresion": "concentrado"
+        }
+      ],
+      "balon": "chute",
+      "narrador": "Este disparo te puede sacar del pueblo.",
+      "locucion": "[calm, serious, storytelling] Este disparo te puede sacar del pueblo.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 1.1,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_expectantes",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.08
+      },
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado",
+          "expresion": "concentrado",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado",
+          "expresion": "concentrado",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 2.8,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
@@ -41,7 +97,7 @@
         }
       ],
       "balon": "chute",
-      "narrador": "Este disparo te puede sacar del pueblo.",
+      "narrador": "",
       "sfx": [
         {
           "nombre": "chute",
@@ -54,7 +110,7 @@
         }
       ],
       "vineta": null,
-      "locucion": "[calm, serious, storytelling] Este disparo te puede sacar del pueblo."
+      "motivo_sin_voz": "El chute y la celebración se cuentan solos, con el golpe y la red."
     },
     {
       "duracion": 3.55,
@@ -306,30 +362,6 @@
       "sfx": [],
       "vineta": null,
       "palabra_clave": "media"
-    },
-    {
-      "duracion": 3.9,
-      "escenario": {
-        "nombre": "GradaPueblo",
-        "hora": "atardecer",
-        "publico": false
-      },
-      "encuadre": "GradaPueblo.tu_final",
-      "camara": "acercamiento",
-      "camara_parametros": {
-        "zoom": 1.25
-      },
-      "personajes": [
-        {
-          "nombre": "tu",
-          "animacion": "quieto_ofensivo",
-          "expresion": "preocupacion"
-        }
-      ],
-      "balon": null,
-      "narrador": "Pelear por un puesto, o jugar desde el primer día.",
-      "sfx": [],
-      "vineta": null
     }
   ],
   "decision": {
@@ -342,11 +374,11 @@
       "B": 1
     },
     "miniatura_A": {
-      "de_plano": 6,
+      "de_plano": 8,
       "en": 1.0
     },
     "miniatura_B": {
-      "de_plano": 7,
+      "de_plano": 9,
       "en": 1.0
     },
     "detalle_A": [

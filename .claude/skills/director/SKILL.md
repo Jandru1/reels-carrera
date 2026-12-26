@@ -160,3 +160,4 @@ Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 * Peinados: contenidos (sobresalen poco desde cualquier lado) y distintos entre personajes. Los de «tú» y tu hermano, y la cara esbelta del hermano, están aprobados: no se tocan.
 * Opciones y actitudes de personajes en pantalla: ver guiones/FORMATO.md («Reglas de guion»).
 * Chutes: el balón sale del pie que golpea y en el fotograma del golpeo (campos `pie` y `contacto` del encuadre), con portero delante si es a portería.
+* Gancho: antes de la acción decisiva, 2-4 s de espera (personaje, lo que se juega y quién mira); nunca empezar con la acción ya en marcha.
