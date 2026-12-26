@@ -100,7 +100,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - **Aprobado**: episodio 0 completo (25-12-2026), fase 5 (24-12-2026), fase 4, fase 3, hojas de reparto y personajes, ojeadores y escena de la tele. Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - Pruebas: `guiones/prueba_formato.json` → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` → `out/prueba_ruleta.mp4`. Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
 - **Aspecto oficial (aprobado 26-12-2026)**: muñeco mejorado + estilo cómic sobre campo de tierra. `out/episodio_0.mp4` es esa versión, aprobada (anteriores: `episodio_0_sin_comic.mp4`, `episodio_0_anterior.mp4`).
-- **Voz oficial (26-12-2026)**: Luca v4 con emociones. `out/episodio_0.mp4` rehecho con ella (39,1 s), **pendiente de aprobación** (anterior: `episodio_0_george.mp4`).
+- **Voz oficial (26-12-2026)**: Luca v4 con emociones. `out/episodio_0.mp4` rehecho con ella (39,1 s) y **aprobado el 26-12-2026** (anterior: `episodio_0_george.mp4`). Siguiente: episodio 1.
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST; subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto
