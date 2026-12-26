@@ -1,0 +1,132 @@
+// PRUEBA de estilo "cómic" (colores planos y vivos + línea de contorno). Solo se activa con la
+// propiedad de entrada estilo="comic"; sin ella no hace nada y los vídeos salen como siempre.
+import React, { useMemo } from "react";
+import * as THREE from "three";
+import { getInputProps } from "remotion";
+import { useFrame } from "@react-three/fiber";
+
+const degradado = () => {
+  const t = new THREE.DataTexture(new Uint8Array([140, 190, 235, 235].flatMap((v) => [v, v, v, 255])), 4, 1, THREE.RGBAFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+};
+
+// tierra -> césped a franjas; las líneas de tiza se conservan
+const cesped = (tex: THREE.Texture, franjas: boolean) => {
+  const img = tex.image as HTMLCanvasElement;
+  const c = document.createElement("canvas");
+  c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d")!;
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const max = Math.max(p[i], p[i + 1], p[i + 2]), min = Math.min(p[i], p[i + 1], p[i + 2]);
+    if (max > 190 && max - min < 45) continue; // tiza
+    const banda = franjas && Math.floor(((i / 4) % c.width) / (c.width / 12)) % 2 ? 1.14 : 1;
+    const l = (0.85 + 0.15 * (max / 170)) * banda;
+    p[i] = 76 * l; p[i + 1] = 165 * l; p[i + 2] = 70 * l;
+  }
+  x.putImageData(d, 0, 0);
+  const t = tex.clone();
+  t.image = c;
+  t.needsUpdate = true;
+  return t;
+};
+
+const Activo: React.FC = () => {
+  const r = useMemo(() => {
+    const grad = degradado();
+    const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2) });
+    // contorno: salto brusco de profundidad (en una superficie plana da cero)
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthTest: false, depthWrite: false,
+      uniforms: { d: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, near: { value: 0.05 }, far: { value: 700 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: `varying vec2 vUv; uniform sampler2D d; uniform vec2 px; uniform float near, far;
+        float w(vec2 o){ float z = texture2D(d, vUv + o * px).x; return (far - z * (far - near)) / (near * far); }
+        float borde(float k){ float c = w(vec2(0.0));
+          float l = abs(w(vec2(-k,0.0)) + w(vec2(k,0.0)) - 2.0*c) + abs(w(vec2(0.0,-k)) + w(vec2(0.0,k)) - 2.0*c);
+          return smoothstep(0.018, 0.04, l / c) * step(1.0 / 38.0, c); }
+        void main(){
+          float e = max(borde(1.5), borde(3.5));
+          gl_FragColor = vec4(0.07, 0.04, 0.09, e);
+        }`,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    quad.frustumCulled = false;
+    const sc = new THREE.Scene();
+    sc.add(quad);
+    return { grad, rt, mat, sc, cam: new THREE.OrthographicCamera(), hechos: new WeakMap<THREE.Material, THREE.Material>() };
+  }, []);
+
+  useFrame(({ gl, scene, camera }) => {
+    gl.toneMapping = THREE.NeutralToneMapping;
+    gl.toneMappingExposure = 0.95;
+    if (scene.fog) (scene.fog as THREE.Fog).color.set("#a9d3f2");
+    scene.traverse((o) => {
+      const luz = o as THREE.DirectionalLight;
+      if (luz.isLight) {
+        // luz más blanca y algo más baja: que no queme ni tiña de naranja
+        if (!luz.userData.comic) {
+          luz.userData.comic = true;
+          luz.color.lerp(new THREE.Color("#ffffff"), 0.6);
+          luz.userData.base = luz.intensity;
+        }
+        luz.intensity = luz.userData.base * 0.72;
+        return;
+      }
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mm = m.material as any;
+      if (mm.isShaderMaterial) {
+        if (!mm.userData.azul && mm.fragmentShader.includes("vec3 hor")) {
+          mm.userData.azul = true;
+          mm.fragmentShader = mm.fragmentShader
+            .replace(/vec3 hor = vec3\([^)]*\)/, "vec3 hor = vec3(0.66, 0.84, 0.96)")
+            .replace(/vec3 mid = vec3\([^)]*\)/, "vec3 mid = vec3(0.33, 0.64, 0.93)")
+            .replace(/vec3 top = vec3\([^)]*\)/, "vec3 top = vec3(0.10, 0.37, 0.80)")
+            .replace(/vec3 low = vec3\([^)]*\)/, "vec3 low = vec3(0.50, 0.68, 0.80)");
+          mm.needsUpdate = true;
+        }
+        return;
+      }
+      if (!mm.isMeshStandardMaterial || mm.userData.comic) return;
+      let nuevo = r.hechos.get(mm) as THREE.MeshToonMaterial | undefined;
+      if (!nuevo) {
+        const geo = m.geometry as THREE.PlaneGeometry;
+        const suelo = geo.type === "PlaneGeometry" && mm.map && geo.parameters.width > 15 && geo.parameters.height > 15;
+        const color = mm.color.clone();
+        const hsl = { h: 0, s: 0, l: 0 };
+        color.getHSL(hsl);
+        if (!suelo && hsl.s > 0.08) color.setHSL(hsl.h, Math.min(1, hsl.s * 1.12), hsl.l);
+        nuevo = new THREE.MeshToonMaterial({
+          color, gradientMap: r.grad, map: suelo ? cesped(mm.map, geo.parameters.width < 100) : mm.map,
+          alphaMap: mm.alphaMap, transparent: mm.transparent, opacity: mm.opacity, side: mm.side,
+          vertexColors: mm.vertexColors, depthWrite: mm.depthWrite,
+          polygonOffset: mm.polygonOffset, polygonOffsetFactor: mm.polygonOffsetFactor, polygonOffsetUnits: mm.polygonOffsetUnits,
+        });
+        nuevo.userData.comic = true;
+        r.hechos.set(mm, nuevo);
+      }
+      m.material = nuevo;
+    });
+    const s = gl.getDrawingBufferSize(new THREE.Vector2());
+    if (r.rt.width !== s.x || r.rt.height !== s.y) r.rt.setSize(s.x, s.y);
+    const cam = camera as THREE.PerspectiveCamera;
+    r.mat.uniforms.px.value.set(1 / s.x, 1 / s.y);
+    r.mat.uniforms.near.value = cam.near;
+    r.mat.uniforms.far.value = cam.far;
+    gl.setRenderTarget(r.rt);
+    gl.render(scene, camera);
+    gl.setRenderTarget(null);
+    gl.render(scene, camera);
+    const auto = gl.autoClear;
+    gl.autoClear = false;
+    gl.render(r.sc, r.cam);
+    gl.autoClear = auto;
+  }, 1);
+  return null;
+};
+
+export const EstiloComic: React.FC = () => ((getInputProps() as { estilo?: string }).estilo === "comic" ? <Activo /> : null);
