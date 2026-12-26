@@ -117,8 +117,15 @@ const Activo: React.FC = () => {
     r.mat.uniforms.px.value.set(1 / s.x, 1 / s.y);
     r.mat.uniforms.near.value = cam.near;
     r.mat.uniforms.far.value = cam.far;
+    // las redes, brillos y demás piezas transparentes no llevan contorno
+    const ocultos: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && m.visible && (m.material as THREE.Material).transparent) { m.visible = false; ocultos.push(m); }
+    });
     gl.setRenderTarget(r.rt);
     gl.render(scene, camera);
+    ocultos.forEach((o) => (o.visible = true));
     gl.setRenderTarget(null);
     gl.render(scene, camera);
     const auto = gl.autoClear;
