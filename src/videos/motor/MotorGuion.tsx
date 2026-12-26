@@ -67,6 +67,10 @@ export type MotorPersonaje = {
   expresion?: Expr;
   /** nombre de una mirada del encuadre con nombre (p. ej. "tele" o "campo") */
   mira_a?: string;
+  /** segunda animación a partir del segundo `en`; `yaw` = hacia dónde se gira al empezarla */
+  luego?: { animacion: string; en: number; yaw?: number };
+  /** segundo a partir del cual la animación se queda quieta en esa pose */
+  congelar?: number;
   /** objeto que sujeta con las dos manos delante del pecho (solo personajes sentados) */
   sostiene?: "camiseta16" | "movil" | "movil_pasa";
 };
@@ -107,6 +111,9 @@ export type MotorDecision = {
   pregunta: string;
   duracion?: number; // 3-4 s (por defecto 3.5)
   riesgo?: { A?: number; B?: number };
+  /** datos clave bajo cada opción (1-2 líneas cortas) */
+  detalle_A?: string[];
+  detalle_B?: string[];
   efectos?: { A?: Record<string, number>; B?: Record<string, number> };
   miniatura_A?: { de_plano: number; en: number };
   miniatura_B?: { de_plano: number; en: number };
@@ -267,6 +274,7 @@ const yawHacia = (desde: Vec3, hacia: Vec3) => Math.atan2(-(hacia[0] - desde[0])
 
 type Resuelto = {
   nombre: string; animacion: string; expresion?: Expr; sostiene?: "camiseta16" | "movil" | "movil_pasa";
+  luego?: MotorPersonaje["luego"]; congelar?: number;
   posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number;
 };
 
@@ -288,7 +296,7 @@ const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
       yaw = yawHacia(slot.posicion, obj);
     }
     return {
-      nombre: c.nombre, animacion: c.animacion, expresion: c.expresion, sostiene: c.sostiene,
+      nombre: c.nombre, animacion: c.animacion, expresion: c.expresion, sostiene: c.sostiene, luego: c.luego, congelar: c.congelar,
       posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento, lineal: slot.lineal, desfase: slot.desfase,
     };
   });
@@ -621,7 +629,12 @@ const Escena3D: React.FC<{
         if (!cfg) throw new Error(`Personaje desconocido en el motor: ${p.nombre}`);
         const pos = posEnPlano(p, u);
         const continuaClip = !!shot.continua_chute && p.nombre === muestraPara && animacionPrevia === p.animacion;
-        const fPersonaje = fa + (continuaClip ? contactFrame + 1 : 0);
+        const fBase = fa + (continuaClip ? contactFrame + 1 : 0);
+        const fPersonaje = p.congelar != null ? Math.min(fBase, Math.round(p.congelar * FPS)) : fBase;
+        const desde = p.luego ? Math.round(p.luego.en * FPS) : 0;
+        const giro = p.luego?.yaw != null ? Math.max(0, Math.min(1, (fa - desde) / 10)) : 0;
+        const yawBase = p.yaw ?? 0;
+        const delta = p.luego?.yaw != null ? Math.atan2(Math.sin(p.luego.yaw - yawBase), Math.cos(p.luego.yaw - yawBase)) : 0;
         const conPies = p.nombre === muestraPara;
         const onPies = conPies
           ? (f: number, pies: PiesPose) => {
@@ -643,7 +656,8 @@ const Escena3D: React.FC<{
           <React.Fragment key={i}>
             {luz}
             <PersonajeAnimado cfg={cfg} clip={p.animacion} expr={p.expresion}
-              position={pos} yaw={p.yaw} frame={fPersonaje + (p.desfase ?? 0)} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
+              position={pos} yaw={yawBase + delta * giro} luego={p.luego ? { clip: p.luego.animacion, desde } : undefined}
+              frame={fPersonaje + (p.desfase ?? 0)} onPies={onPies} framesMuestra={framesMuestra} onListo={onListo} />
           </React.Fragment>
         );
       })}
@@ -1007,8 +1021,8 @@ const Decision: React.FC<{
     throw new Error("Decisión sin miniaturas generadas: el motor debe crear miniatura_A/B antes de renderizar");
   }
   const tarjetas = [
-    { letra: "A", texto: decision.A, imagen: decision.imagen_A, color: "#22c55e", glow: "34,197,94", desde: -130, delay: 0, fase: 0 },
-    { letra: "B", texto: decision.B, imagen: decision.imagen_B, color: "#ef4444", glow: "239,68,68", desde: 130, delay: 9, fase: 1.7 },
+    { letra: "A", texto: decision.A, detalle: decision.detalle_A, imagen: decision.imagen_A, color: "#22c55e", glow: "34,197,94", desde: -130, delay: 0, fase: 0 },
+    { letra: "B", texto: decision.B, detalle: decision.detalle_B, imagen: decision.imagen_B, color: "#ef4444", glow: "239,68,68", desde: 130, delay: 9, fase: 1.7 },
   ];
   const fsp = decision.pregunta.length <= 18 ? 74 : decision.pregunta.length <= 30 ? 60 : decision.pregunta.length <= 42 ? 50 : 44;
   return (
@@ -1055,7 +1069,7 @@ const Decision: React.FC<{
                   <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%)" }} />
                 </div>
               </div>
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: "20px 34px 20px 6px" }}>
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: "20px 30px 20px 6px" }}>
                 <div style={{
                   width: 162, height: 162, borderRadius: 999, background: tc.color, display: "flex", alignItems: "center", justifyContent: "center",
                   fontFamily: SANS_BLACK, fontWeight: 900, fontSize: 114, color: "#fff", lineHeight: 1, paddingBottom: 10,
@@ -1066,6 +1080,14 @@ const Decision: React.FC<{
                 <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: fs, color: "#fff", textAlign: "center", lineHeight: 1.14, letterSpacing: 0.3 }}>
                   {tc.texto}
                 </div>
+                {tc.detalle?.map((d, k) => (
+                  <div key={k} style={{
+                    fontFamily: SANS, fontWeight: 800, fontSize: 38, lineHeight: 1.12, textAlign: "center", color: "#fff",
+                    background: `rgba(${tc.glow},0.28)`, border: `3px solid ${tc.color}`, borderRadius: 18, padding: "12px 16px", alignSelf: "stretch",
+                  }}>
+                    {d}
+                  </div>
+                ))}
               </div>
             </div>
           );

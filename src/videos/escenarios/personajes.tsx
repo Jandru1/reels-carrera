@@ -129,20 +129,22 @@ export const PersonajeAnimado: React.FC<{
   framesMuestra?: number[];
   /** aviso al padre cuando el actor termina de cargar (para recalcular el balón en el mismo render) */
   onListo?: () => void;
-}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, cabezaYaw = 0, frame = 0, escala = 1, onPies, framesMuestra, onListo }) => {
+  /** segunda animación que arranca en el frame `desde`, fundida con la primera */
+  luego?: { clip: string; desde: number };
+}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, cabezaYaw = 0, frame = 0, escala = 1, onPies, framesMuestra, onListo, luego }) => {
   const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
   const [actor, setActor] = useState<MixamoActor | null>(null);
 
   useEffect(() => {
     let alive = true;
-    loadMixamoLibrary([clip], { cfg, expr })
+    loadMixamoLibrary(luego ? [clip, luego.clip] : [clip], { cfg, expr })
       .then(({ actor }) => { if (alive) { setActor(actor); onListo?.(); } })
       .catch((e) => {
         console.error("PersonajeAnimado load error", e);
         if (alive) cancelRender(new Error(`Escenarios: fallo al cargar '${clip}' de ${cfg.nombre}: ${e instanceof Error ? e.message : String(e)}`));
       });
     return () => { alive = false; };
-  }, [cfg, clip, expr, onListo]);
+  }, [cfg, clip, luego?.clip, expr, onListo]);
 
   if (actor) {
     const opts = {
@@ -153,7 +155,16 @@ export const PersonajeAnimado: React.FC<{
       expr,
       gaze: { x: 0, y: -0.003 },
     };
-    actor.apply(frame, clip, opts);
+    const posar = () => {
+      actor.apply(frame, clip, opts);
+      if (!luego || frame < luego.desde) return;
+      const peso = Math.min(1, (frame - luego.desde + 1) / 8);
+      const antes = new Map<string, THREE.Quaternion>();
+      if (peso < 1) actor.bones.forEach((b, n) => antes.set(n, b.quaternion.clone()));
+      actor.apply(frame, luego.clip, { ...opts, startFrame: luego.desde });
+      if (peso < 1) actor.bones.forEach((b, n) => { const a = antes.get(n); if (a) b.quaternion.slerp(a, 1 - peso); });
+    };
+    posar();
     actor.container.visible = true;
     if (onPies) {
       onPies(frame, leerPies(actor));
@@ -162,7 +173,7 @@ export const PersonajeAnimado: React.FC<{
         actor.apply(sf, clip, opts);
         onPies(sf, leerPies(actor));
       }
-      actor.apply(frame, clip, opts);
+      posar();
     }
     actor.girarCabeza(cabezaYaw);
   }

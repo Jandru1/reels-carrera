@@ -123,6 +123,7 @@ animación en ambos planos y la coherencia entre `continua_chute` y `ruleta.resu
 | `pregunta` | texto | sí | Pregunta que locuta el narrador en la pantalla final (p. ej. `"¿Qué haces con los ojeadores?"`); la voz debe caber en `duracion + 0,05 s` |
 | `A`, `B` | texto | sí | Textos cortos de las dos opciones (se muestran en las tarjetas; idea: ≤ 25 caracteres). **Coherencia obligatoria**: A y B salen de lo que acaba de pasar en el episodio (p. ej. tras ver a los ojeadores: A «Hablas con los ojeadores» / B «Te vas sin mirarles») |
 | `duracion` | número (s) | no | 3-4 s (por defecto 3,5) |
+| `detalle_A`, `detalle_B` | lista de 1-2 textos | no | Datos clave de cada opción (≤ 30 caracteres), bajo su nombre. Con detalles, `duracion` de 5 s |
 | `miniatura_A`, `miniatura_B` | objeto | no | `{ "de_plano": N, "en": s }`: fotograma 3D del plano N del propio guion que se usa como miniatura. Por defecto: A = primer plano 3D al 50 %, B = último plano 3D al 50 % |
 | `riesgo` | objeto | no | `{ "A": 2, "B": 1 }`: nivel de riesgo de cada opción para la regla de empate (`scripts/registrar_voto.py`) |
 | `efectos` | objeto | no | `{ "A": { "media": 3 }, "B": { "moral": -10 } }`: cambios seguros al ganar esa opción (claves: `media`, `moral`, `ritmo`, `tiro`, `pase`, `regate`, `fisico`, `defensa`; reglas en `BIBLIA.md` §5) (se aplican en `estado.json` al registrar la votación) |
@@ -149,6 +150,8 @@ y el texto «Comenta A o B» con «Vota en comentarios · 24 h». No hay subtít
 La pantalla usa como fondo el **último plano congelado y desenfocado** con un zoom lento, rótulo
 «Modo Carrera», el texto `grande` en mayúsculas con entrada y flotación suaves, y el texto `pequeno` en
 una caja redonda oscura, ambos locutados por el narrador. No hay subtítulos en esta pantalla.
+
+Un personaje de pie admite `luego` (`{"animacion", "en", "yaw"?}`: segunda animación desde ese segundo, con giro opcional) y `congelar` (segundo en el que se queda quieto).
 
 `sostiene` admite además `"movil"` (lo mira con la cabeza baja) y `"movil_pasa"` (igual, con un gesto de "me da igual").
 

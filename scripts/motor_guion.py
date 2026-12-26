@@ -58,7 +58,7 @@ MAX_PALABRAS_CLAVE = 3  # como máximo tres palabras clave por episodio (solo la
 INTRO_MIN, INTRO_MAX, INTRO_ESTIMADA = 1.0, 1.5, 1.4   # resumen inicial: 1-1,5 s sobre el primer plano
 INTRO_SPEED = 1.2      # el resumen inicial es corto: voz algo más rápida (y atempo si no cabe)
 RULETA_DUR_DEF, RULETA_DUR_MIN, RULETA_DUR_MAX = 3.0, 2.0, 4.0
-DECISION_DUR_DEF, DECISION_DUR_MIN, DECISION_DUR_MAX = 3.5, 3.0, 4.0
+DECISION_DUR_DEF, DECISION_DUR_MIN, DECISION_DUR_MAX = 3.5, 3.0, 5.0
 CIERRE_DUR_DEF, CIERRE_DUR_MIN, CIERRE_DUR_MAX = 2.5, 2.0, 3.0
 
 
@@ -166,6 +166,11 @@ def validar(guion, personajes_ok, anims_ok):
             if "duracion" in decision and (not es_num(decision["duracion"])
                                            or not (DECISION_DUR_MIN <= decision["duracion"] <= DECISION_DUR_MAX)):
                 err(f"'decision.duracion' debe estar entre {DECISION_DUR_MIN} y {DECISION_DUR_MAX} s (pantalla A/B)")
+            for k in ("detalle_A", "detalle_B"):
+                d = decision.get(k)
+                if d is not None and not (isinstance(d, list) and 1 <= len(d) <= 2
+                                          and all(isinstance(x, str) and 0 < len(x) <= 30 for x in d)):
+                    err(f"'decision.{k}' debe ser una lista de 1-2 textos de 30 caracteres como mucho")
             if "riesgo" in decision:
                 r = decision["riesgo"]
                 if not isinstance(r, dict):

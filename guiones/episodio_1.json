@@ -3,7 +3,7 @@
   "titulo": "Dos ofertas",
   "episodio": 1,
   "prueba": false,
-  "duracion_objetivo": 42.89,
+  "duracion_objetivo": 44.39,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Chutas a portería.",
@@ -26,12 +26,18 @@
         {
           "nombre": "tu",
           "animacion": "chutar_derecha",
-          "expresion": "concentrado"
+          "expresion": "concentrado",
+          "luego": {
+            "animacion": "celebrar_2_vitorea",
+            "en": 1.35,
+            "yaw": 2.0
+          }
         },
         {
           "nombre": "portero",
           "animacion": "portero_estirada_izquierda",
-          "expresion": "sorpresa"
+          "expresion": "sorpresa",
+          "congelar": 1.7
         }
       ],
       "balon": "chute",
@@ -330,7 +336,7 @@
     "A": "Atlético Miraflor",
     "B": "UD Robledal",
     "pregunta": "¿Qué haces?",
-    "duracion": 3.5,
+    "duracion": 5,
     "riesgo": {
       "A": 2,
       "B": 1
@@ -342,7 +348,15 @@
     "miniatura_B": {
       "de_plano": 7,
       "en": 1.0
-    }
+    },
+    "detalle_A": [
+      "40 % de ser suplente",
+      "Más exigencia"
+    ],
+    "detalle_B": [
+      "Titular garantizado",
+      "Menos exigencia"
+    ]
   },
   "cierre": null
 }

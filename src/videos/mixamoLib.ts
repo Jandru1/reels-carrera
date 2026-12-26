@@ -49,7 +49,7 @@ export class MixamoActor {
   private actions: Map<string, THREE.AnimationAction> = new Map();
   private curClip: string | null = null;
   private refSkeleton: THREE.Group; // esqueleto de referencia (T-pose) para holders
-  private bones: Map<string, THREE.Bone> = new Map();
+  readonly bones: Map<string, THREE.Bone> = new Map();
   private restInv3: Map<string, THREE.Matrix4> = new Map();
   private restPos: Map<string, THREE.Vector3> = new Map();
   private pelvisJoint: THREE.Group;
