@@ -1,5 +1,5 @@
 // PRUEBA de estilo "cómic" (colores planos y vivos + línea de contorno). Solo se activa con la
-// propiedad de entrada estilo="comic"; sin ella no hace nada y los vídeos salen como siempre.
+// propiedad de entrada estilo="comic" (campo de tierra) o "comic-cesped"; sin ella no hace nada y los vídeos salen como siempre.
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { getInputProps } from "remotion";
@@ -34,7 +34,7 @@ const cesped = (tex: THREE.Texture, franjas: boolean) => {
   return t;
 };
 
-const Activo: React.FC = () => {
+const Activo: React.FC<{ verde: boolean }> = ({ verde }) => {
   const r = useMemo(() => {
     const grad = degradado();
     const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2) });
@@ -63,7 +63,7 @@ const Activo: React.FC = () => {
   useFrame(({ gl, scene, camera }) => {
     gl.toneMapping = THREE.NeutralToneMapping;
     gl.toneMappingExposure = 0.95;
-    if (scene.fog) (scene.fog as THREE.Fog).color.set("#a9d3f2");
+    if (verde && scene.fog) (scene.fog as THREE.Fog).color.set("#a9d3f2");
     scene.traverse((o) => {
       const luz = o as THREE.DirectionalLight;
       if (luz.isLight) {
@@ -80,7 +80,7 @@ const Activo: React.FC = () => {
       if (!m.isMesh) return;
       const mm = m.material as any;
       if (mm.isShaderMaterial) {
-        if (!mm.userData.azul && mm.fragmentShader.includes("vec3 hor")) {
+        if (verde && !mm.userData.azul && mm.fragmentShader.includes("vec3 hor")) {
           mm.userData.azul = true;
           mm.fragmentShader = mm.fragmentShader
             .replace(/vec3 hor = vec3\([^)]*\)/, "vec3 hor = vec3(0.66, 0.84, 0.96)")
@@ -101,7 +101,7 @@ const Activo: React.FC = () => {
         color.getHSL(hsl);
         if (!suelo && hsl.s > 0.08) color.setHSL(hsl.h, Math.min(1, hsl.s * 1.12), hsl.l);
         nuevo = new THREE.MeshToonMaterial({
-          color, gradientMap: r.grad, map: suelo ? cesped(mm.map, geo.parameters.width < 100) : mm.map,
+          color, gradientMap: r.grad, map: suelo && verde ? cesped(mm.map, geo.parameters.width < 100) : mm.map,
           alphaMap: mm.alphaMap, transparent: mm.transparent, opacity: mm.opacity, side: mm.side,
           vertexColors: mm.vertexColors, depthWrite: mm.depthWrite,
           polygonOffset: mm.polygonOffset, polygonOffsetFactor: mm.polygonOffsetFactor, polygonOffsetUnits: mm.polygonOffsetUnits,
@@ -136,4 +136,7 @@ const Activo: React.FC = () => {
   return null;
 };
 
-export const EstiloComic: React.FC = () => ((getInputProps() as { estilo?: string }).estilo === "comic" ? <Activo /> : null);
+export const EstiloComic: React.FC = () => {
+  const estilo = (getInputProps() as { estilo?: string }).estilo;
+  return estilo?.startsWith("comic") ? <Activo verde={estilo === "comic-cesped"} /> : null;
+};
