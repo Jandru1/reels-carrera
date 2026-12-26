@@ -14,7 +14,8 @@ y termina con un cierre. Se prepara ahora y se publica el día del lanzamiento, 
 fija en el perfil.
 
 Estilo: muñecos 3D sencillos tipo juguete hechos por código (muñeco V4 en `src/videos/variantes/`) dentro
-de escenarios 3D (three.js + Remotion), con viñetas de cómic estáticas en momentos clave. Animaciones:
+de escenarios 3D (three.js + Remotion), con viñetas de cómic estáticas en momentos clave. Aspecto de cómic
+(contorno negro, colores planos y vivos; `src/videos/motor/EstiloComic.tsx`), con el campo de tierra. Animaciones:
 Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para lo simple.
 
 ## Herramientas y comandos
@@ -98,8 +99,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 - Piezas del episodio 0 reutilizables: `SalaPrensa`, `hermano_prensa`, `camiseta16`, tele con la presentación, cara `sonrisa`, `diaPartido`, `exposicion` por plano, vecinos V4 (`assets/escenarios/vecinos.json`, campo `vecinos`), `GradaPueblo.hueco_familia` (**sin carteles**), `lineal`/`desfase` en encuadres.
 - **Aprobado**: episodio 0 completo (25-12-2026), fase 5 (24-12-2026), fase 4, fase 3, hojas de reparto y personajes, ojeadores y escena de la tele. Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - Pruebas: `guiones/prueba_formato.json` → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` → `out/prueba_ruleta.mp4`. Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
-- **Muñeco mejorado aprobado y en los vídeos** (25-12-2026, `muneco.ts` + `piezas.ts`). Episodio 0 con él **aprobado el 26-12-2026** en `out/episodio_0.mp4` (el anterior: `out/episodio_0_anterior.mp4`).
-- **Estilo cómic en prueba** (contorno y colores vivos, sin aprobar): `motor/EstiloComic.tsx`, solo con la entrada `estilo="comic"`; el usuario prefiere probar con campo de tierra (`comic`; césped = `comic-cesped`): `out/episodio_0_comic.mp4`, pendiente de decisión. La tele se deja como está.
+- **Aspecto oficial (aprobado 26-12-2026)**: muñeco mejorado + estilo cómic sobre campo de tierra. `out/episodio_0.mp4` es esa versión, aprobada (anteriores: `episodio_0_sin_comic.mp4`, `episodio_0_anterior.mp4`).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST; subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

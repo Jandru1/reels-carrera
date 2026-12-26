@@ -1,5 +1,5 @@
-// PRUEBA de estilo "cómic" (colores planos y vivos + línea de contorno). Solo se activa con la
-// propiedad de entrada estilo="comic" (campo de tierra) o "comic-cesped"; sin ella no hace nada y los vídeos salen como siempre.
+// Estilo oficial de los vídeos: "cómic" (colores planos y vivos + línea de contorno) sobre el campo de tierra.
+// Con la propiedad de entrada estilo="comic-cesped" el campo sale verde; con estilo="clasico", el aspecto anterior.
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { getInputProps } from "remotion";
@@ -138,5 +138,5 @@ const Activo: React.FC<{ verde: boolean }> = ({ verde }) => {
 
 export const EstiloComic: React.FC = () => {
   const estilo = (getInputProps() as { estilo?: string }).estilo;
-  return estilo?.startsWith("comic") ? <Activo verde={estilo === "comic-cesped"} /> : null;
+  return estilo === "clasico" ? null : <Activo verde={estilo === "comic-cesped"} />;
 };
