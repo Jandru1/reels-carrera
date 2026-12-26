@@ -7,7 +7,8 @@ import { AbsoluteFill, Still, registerRoot } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EstiloComic } from "../videos/motor/EstiloComic";
-import { buildMuneco, PROTAGONISTA } from "../videos/variantes/muneco";
+import { buildMuneco, MunecoConfig, PROTAGONISTA } from "../videos/variantes/muneco";
+import hermano from "../../assets/reparto/hermano_madrid.json";
 
 const TINTA = "#171019", COLOR_A = "#1f9e52", COLOR_B = "#e8344e";
 const FUENTE = "'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif";
@@ -117,8 +118,43 @@ const Portada: React.FC<PortadaProps> = ({ ep, pregunta, a, b }) => (
   </AbsoluteFill>
 );
 
+// Retrato de cabeza y hombros (fondo transparente) para la tarjeta de jugador del motor:
+//   npx remotion still src/perfil/index.tsx Retrato public/tarjeta/tu.png --props='{"quien":"tu"}'
+const RETRATOS = { tu: PROTAGONISTA, hermano: hermano as unknown as MunecoConfig };
+
+const Cabeza: React.FC<{ quien: keyof typeof RETRATOS }> = ({ quien }) => {
+  const obj = useMemo(() => {
+    const root = buildMuneco(RETRATOS[quien], "neutral").root;
+    const grupo = new THREE.Group();
+    grupo.add(root);
+    grupo.updateMatrixWorld(true);
+    const caja = new THREE.Box3().setFromObject(root);
+    const k = 17 / (caja.max.y - caja.min.y);
+    grupo.scale.setScalar(k);
+    grupo.rotation.y = -0.18;
+    grupo.position.y = 3.05 - caja.max.y * k; // la coronilla queda cerca del borde superior
+    return grupo;
+  }, [quien]);
+  return <primitive object={obj} />;
+};
+
+const Retrato: React.FC<{ quien: keyof typeof RETRATOS }> = ({ quien }) => (
+  <AbsoluteFill>
+    <ThreeCanvas width={600} height={600} dpr={2} gl={{ antialias: true, alpha: true }}
+      camera={{ fov: (2 * Math.atan(3.2 / 24) * 180) / Math.PI, position: [0, 0, 24], near: 1, far: 200 }}>
+      <Camara />
+      <hemisphereLight args={["#fffaf1", "#b7b0a6", 1.6]} />
+      <directionalLight position={[-4, 6, 9]} intensity={2.2} color="#fff3e0" />
+      <directionalLight position={[6, 3, -8]} intensity={1.8} color="#ffffff" />
+      <Cabeza quien={quien} />
+      <EstiloComic />
+    </ThreeCanvas>
+  </AbsoluteFill>
+);
+
 const Root: React.FC = () => (
   <>
+    <Still id="Retrato" component={Retrato} width={600} height={600} defaultProps={{ quien: "tu" as const }} />
     <Still id="FotoPerfil" component={FotoPerfil} width={1080} height={1080} defaultProps={{ fondo: "azul" as const }} />
     <Still id="Portada" component={Portada} width={1080} height={1920}
       defaultProps={{ ep: 1, pregunta: "¿Qué harías tú?", a: "Arriesgar", b: "Esperar" }} />

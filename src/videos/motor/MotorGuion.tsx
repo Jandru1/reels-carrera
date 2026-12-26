@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { EstiloComic } from "./EstiloComic";
+import { MotorTarjeta, Tarjeta } from "./Tarjeta";
 import { useThree } from "@react-three/fiber";
 import { CampoPueblo } from "../escenarios/CampoPueblo";
 import { GradaPueblo } from "../escenarios/GradaPueblo";
@@ -95,6 +96,8 @@ export type MotorPlano = {
   palabras_clave?: string[];
   /** exposición de la luz de este plano (1.12 por defecto); baja para primeros planos contra el sol */
   exposicion?: number;
+  /** tarjeta de jugador superpuesta (cara, media y club) */
+  tarjeta?: MotorTarjeta;
 };
 
 export type MotorDecision = {
@@ -1282,6 +1285,7 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
             {esVineta
               ? <Vineta imagen={shot.vineta?.imagen ?? ""} frames={frames} />
               : <Escena3D shot={shot} frames={visualFrames[i]} offset={conIntro ? introFrames : 0} prev={i > 0 ? planos[i - 1] : null} />}
+            {shot.tarjeta && <Tarjeta tarjeta={shot.tarjeta} />}
             {conIntro
               ? <Sequence from={introFrames} durationInFrames={frames}>{capasAudio}</Sequence>
               : capasAudio}

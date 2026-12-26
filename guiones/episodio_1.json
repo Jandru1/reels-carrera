@@ -1,0 +1,325 @@
+{
+  "formato": "reel-carrera-guion/1",
+  "titulo": "Dos ofertas",
+  "episodio": 1,
+  "prueba": false,
+  "duracion_objetivo": 40.1,
+  "voz": "config/voz.json",
+  "gancho": {
+    "que_se_ve": "Chutas a portería.",
+    "que_se_dice": "Este disparo te puede sacar del pueblo."
+  },
+  "musica": "musica_tension",
+  "resultado_anterior": null,
+  "ruleta": null,
+  "planos": [
+    {
+      "duracion": 2.8,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.porteria",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "penalti",
+          "expresion": "concentrado",
+          "mira_a": "porteria"
+        }
+      ],
+      "balon": "chute",
+      "narrador": "Este disparo te puede sacar del pueblo.",
+      "sfx": [
+        {
+          "nombre": "chute",
+          "en": 0.47
+        }
+      ],
+      "vineta": null,
+      "locucion": "[tense, hushed] Este disparo... te puede sacar del pueblo."
+    },
+    {
+      "duracion": 2.8,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_aplaudir",
+          "expresion": "alegre",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_aplaudir",
+          "expresion": "concentrado",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "Gol. Y dos ojeadores apuntan tu nombre.",
+      "sfx": [
+        {
+          "nombre": "aplauso",
+          "en": 0.1,
+          "volumen": 0.5
+        }
+      ],
+      "vineta": null,
+      "locucion": "[excited] ¡Gol! Y dos ojeadores apuntan tu nombre."
+    },
+    {
+      "duracion": 2.6,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.tu_primer_plano",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.12
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "hablar_1",
+          "expresion": "concentrado",
+          "mira_a": "camara"
+        }
+      ],
+      "balon": null,
+      "narrador": "Tu media es de cincuenta y dos.",
+      "sfx": [],
+      "vineta": null,
+      "exposicion": 0.6,
+      "tarjeta": {
+        "quien": "tu",
+        "media": 52
+      }
+    },
+    {
+      "duracion": 2.8,
+      "escenario": {
+        "nombre": "SalaPrensa",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "SalaPrensa.plano_medio",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.08
+      },
+      "personajes": [
+        {
+          "nombre": "hermano_prensa",
+          "animacion": "sentado_hablar_2",
+          "expresion": "sonrisa",
+          "mira_a": "camara",
+          "sostiene": "camiseta16"
+        }
+      ],
+      "balon": null,
+      "narrador": "La de tu hermano, de ochenta y tres.",
+      "sfx": [],
+      "vineta": null,
+      "tarjeta": {
+        "quien": "hermano",
+        "media": 83
+      },
+      "palabra_clave": "hermano"
+    },
+    {
+      "duracion": 6.6,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_primer_plano",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_hablar_2",
+          "expresion": "concentrado",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_hablar",
+          "expresion": "neutral",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "Te llegan dos ofertas. Atlético Miraflor: más nivel, pero un cuarenta por ciento de ser suplente.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 3.0,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.25
+      },
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_hablar",
+          "expresion": "neutral",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_hablar_2",
+          "expresion": "alegre",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "UD Robledal: titular desde el primer día.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 2.8,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.sofa_mirando_tele",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "padre",
+          "animacion": "sentado",
+          "expresion": "neutral",
+          "mira_a": "tele"
+        },
+        {
+          "nombre": "madre",
+          "animacion": "sentado",
+          "expresion": "preocupacion",
+          "mira_a": "tele"
+        }
+      ],
+      "balon": null,
+      "narrador": "Se lo cuentas a tu padre. Ni te mira.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 5.0,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.sofa_mirando_tele",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.4
+      },
+      "personajes": [
+        {
+          "nombre": "padre",
+          "animacion": "sentado",
+          "expresion": "neutral",
+          "mira_a": "tele"
+        },
+        {
+          "nombre": "madre",
+          "animacion": "sentado",
+          "expresion": "preocupacion",
+          "mira_a": "tele"
+        }
+      ],
+      "balon": null,
+      "narrador": "«Los dos son muy malos. A tu edad, tu hermano ya estaba en el Atleti.»",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[flat, bored, indifferent] «Los dos son muy malos. A tu edad, tu hermano ya estaba en el Atleti.»"
+    },
+    {
+      "duracion": 4.4,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.tu_balon",
+      "camara": "seguimiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "correr_2_alta_calidad",
+          "expresion": "ambicion"
+        }
+      ],
+      "balon": "pie",
+      "narrador": "Elijas lo que elijas, tu media subirá. Cuánto, depende de ti.",
+      "sfx": [],
+      "vineta": null,
+      "palabra_clave": "media"
+    },
+    {
+      "duracion": 3.8,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.tu_final",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.25
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "quieto_ofensivo",
+          "expresion": "preocupacion"
+        }
+      ],
+      "balon": null,
+      "narrador": "Pelear por un puesto, o jugar desde el primer día.",
+      "sfx": [],
+      "vineta": null
+    }
+  ],
+  "decision": {
+    "A": "Atlético Miraflor",
+    "B": "UD Robledal",
+    "pregunta": "¿Qué haces?",
+    "duracion": 3.5,
+    "riesgo": {
+      "A": 2,
+      "B": 1
+    },
+    "miniatura_A": {
+      "de_plano": 5,
+      "en": 1.0
+    },
+    "miniatura_B": {
+      "de_plano": 6,
+      "en": 1.0
+    }
+  },
+  "cierre": null
+}

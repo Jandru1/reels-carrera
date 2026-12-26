@@ -402,6 +402,14 @@ def validar(guion, personajes_ok, anims_ok):
                     elif bdef.get("desde") not in nombres_plano:
                         err(f"{pref} el balón del encuadre '{enc}' se ancla a '{bdef.get('desde')}', que no está en personajes")
 
+        if "tarjeta" in p:
+            tj = p["tarjeta"]
+            if not isinstance(tj, dict) or tj.get("quien") not in ("tu", "hermano") \
+                    or not isinstance(tj.get("media"), int) or isinstance(tj.get("media"), bool) or not (1 <= tj["media"] <= 99):
+                err(f'{pref} \'tarjeta\' debe ser {{ "quien": "tu" o "hermano", "media": 1-99 }}')
+            elif not os.path.exists(os.path.join(ROOT, "public", "tarjeta", tj["quien"] + ".png")):
+                err(f"{pref} falta el retrato public/tarjeta/{tj['quien']}.png")
+
         narrador = p.get("narrador", "")
         if not isinstance(narrador, str):
             err(f"{pref} 'narrador' debe ser texto")
