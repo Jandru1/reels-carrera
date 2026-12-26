@@ -40,7 +40,7 @@ SENTADO = [
     "sentado", "sentado_hablar", "sentado_hablar_2", "sentado_hablar_2_espejo",
     "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
 ]
-SOSTIENE = ["camiseta16"]
+SOSTIENE = ["camiseta16", "movil", "movil_pasa"]
 EXPRESIONES = [
     "triste", "concentrado", "neutral", "alegre", "celebracion",
     "ambicion", "preocupacion", "sorpresa", "enfado", "ilusion", "chuleria", "sonrisa",

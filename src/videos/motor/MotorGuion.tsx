@@ -68,7 +68,7 @@ export type MotorPersonaje = {
   /** nombre de una mirada del encuadre con nombre (p. ej. "tele" o "campo") */
   mira_a?: string;
   /** objeto que sujeta con las dos manos delante del pecho (solo personajes sentados) */
-  sostiene?: "camiseta16";
+  sostiene?: "camiseta16" | "movil" | "movil_pasa";
 };
 
 export type MotorSfx = { nombre: string; en?: number; volumen?: number };
@@ -213,7 +213,7 @@ const SENTADO = new Set([
 
 /** `lineal`: avanza a velocidad constante (para que los pasos no patinen). `desfase`: fotogramas de adelanto de la animación */
 type Slot = { posicion: Vec3; hasta?: Vec3; yaw?: number; asiento?: number; lineal?: boolean; desfase?: number };
-type BalonDef = { modo: "pie" | "chute" | "ambos"; desde: string; contacto?: number; vuelo?: number; objetivo?: Vec3 };
+type BalonDef = { modo: "pie" | "chute" | "ambos"; desde: string; contacto?: number; vuelo?: number; objetivo?: Vec3; /** pie que golpea (si falta, el más adelantado) */ pie?: "left" | "right" };
 type EncuadreDef = {
   descripcion?: string;
   posicion: Vec3;
@@ -266,7 +266,7 @@ const posEnPlano = (p: P, u: number): Vec3 => {
 const yawHacia = (desde: Vec3, hacia: Vec3) => Math.atan2(-(hacia[0] - desde[0]), -(hacia[2] - desde[2]));
 
 type Resuelto = {
-  nombre: string; animacion: string; expresion?: Expr; sostiene?: "camiseta16";
+  nombre: string; animacion: string; expresion?: Expr; sostiene?: "camiseta16" | "movil" | "movil_pasa";
   posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number;
 };
 
@@ -533,7 +533,7 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     // en un plano que continúa el chute el plano anterior acabó en su último fotograma (u = 1)
     const uContacto = shot.continua_chute || frames <= 1 ? 1 : smoothstep(contactFrame / (frames - 1));
     const posContacto = posEnPlano(p, uContacto);
-    const lead = pieAdelantado(muestra, posContacto, yaw);
+    const lead = cfg.pie ? muestra[cfg.pie] : pieAdelantado(muestra, posContacto, yaw);
     const wc = pieMundo(lead, yaw, posContacto, new THREE.Vector3());
     const K: Vec3 = [wc.x + fwdX * 0.17, 0.11, wc.z + fwdZ * 0.17];
 

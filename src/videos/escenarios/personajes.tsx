@@ -8,6 +8,7 @@ import { useFrame } from "@react-three/fiber";
 import { buildMuneco, Expr, MunecoConfig } from "../variantes/muneco";
 import { MixamoActor, loadMixamoLibrary } from "../mixamoLib";
 import { buildCamiseta16, sostenerCamiseta } from "./camiseta";
+import { buildMovil, sostenerMovil } from "./movil";
 
 export type ClipSentado =
   | "sentado" | "sentado_hablar" | "sentado_hablar_2" | "sentado_hablar_2_espejo"
@@ -183,11 +184,11 @@ export const PersonajeSentado: React.FC<{
   cfg: MunecoConfig; clip: ClipSentado; expr?: Expr;
   position: [number, number, number]; yaw?: number; cabezaYaw?: number; seatTop: number; frame?: number; escala?: number; onListo?: () => void;
   /** Objeto que sujeta con las dos manos delante del pecho (pose de brazos por código sobre el clip) */
-  sostiene?: "camiseta16";
+  sostiene?: "camiseta16" | "movil" | "movil_pasa";
 }> = ({ cfg, clip, expr = "alegre", position, yaw = 0, cabezaYaw = 0, seatTop, frame = 0, escala = 1, onListo, sostiene }) => {
   const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
   const [actor, setActor] = useState<MixamoActor | null>(null);
-  const prop = useMemo(() => (sostiene === "camiseta16" ? buildCamiseta16() : null), [sostiene]);
+  const prop = useMemo(() => (sostiene === "camiseta16" ? buildCamiseta16() : sostiene ? buildMovil() : null), [sostiene]);
 
   useEffect(() => {
     let alive = true;
@@ -214,7 +215,8 @@ export const PersonajeSentado: React.FC<{
     });
     actor.container.visible = true;
     actor.girarCabeza(cabezaYaw);
-    if (prop) sostenerCamiseta(actor, prop, frame, yaw);
+    if (prop && sostiene === "camiseta16") sostenerCamiseta(actor, prop, frame, yaw);
+    else if (prop) sostenerMovil(actor, prop, frame, sostiene === "movil_pasa");
   }
 
   return (

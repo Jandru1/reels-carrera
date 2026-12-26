@@ -158,3 +158,5 @@ Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 * Cámara que acerca: revisar el ÚLTIMO fotograma de cada plano (personajes y rótulos de la tele enteros) y el primero en primeros planos (cabeza entera, sin texto encima).
 * Animaciones de correr, trotar o desplazarse: el personaje tiene que avanzar de verdad (`hasta` con `lineal`, a la velocidad de sus pasos; trotar ≈ 2,3 m/s). Nunca piernas moviéndose en el sitio ni patinando.
 * Peinados: contenidos (sobresalen poco desde cualquier lado) y distintos entre personajes. Los de «tú» y tu hermano, y la cara esbelta del hermano, están aprobados: no se tocan.
+* Opciones y actitudes de personajes en pantalla: ver guiones/FORMATO.md («Reglas de guion»).
+* Chutes: el balón sale del pie que golpea y en el fotograma del golpeo (campos `pie` y `contacto` del encuadre), con portero delante si es a portería.

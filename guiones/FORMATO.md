@@ -150,6 +150,8 @@ La pantalla usa como fondo el **último plano congelado y desenfocado** con un z
 «Modo Carrera», el texto `grande` en mayúsculas con entrada y flotación suaves, y el texto `pequeno` en
 una caja redonda oscura, ambos locutados por el narrador. No hay subtítulos en esta pantalla.
 
+`sostiene` admite además `"movil"` (lo mira con la cabeza baja) y `"movil_pasa"` (igual, con un gesto de "me da igual").
+
 Las frases de más de 5 palabras salen en el subtítulo en trozos cortos (lo hace el motor).
 
 ## Encuadres con nombre (`assets/escenarios/encuadres.json`)
@@ -171,6 +173,10 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 | `GradaPueblo.tu_primer_plano` | `tu` (solo, de frente a cámara; pensado para `acercamiento`: empieza a 3 m de su cara y con `zoom` 1.4 acaba a ~2,1 m, con la cara entera en cuadro) | `camara` | — |
 | `GradaPueblo.tu_mira_grada` | `tu` (visto desde la grada, cámara por encima y de frente: mira hacia arriba a la grada) | `camara` | — |
 | `GradaPueblo.ojeadores_plano_medio` | `ojeador1`, `ojeador2` | `campo` | — |
+| `GradaPueblo.ojeador_robledal` | `ojeador1` (primer plano; pareja de `ojeadores_primer_plano`, donde se ve `ojeador2`) | `campo` | — |
+| `CampoPueblo.porteria_portero` | `tu` (usar `chutar_derecha`), `portero` (usar `portero_estirada_izquierda`) | `porteria` | `chute` con el pie derecho (contacto 0.433 s) |
+| `CasaFamiliar.padre_contigo` | `tu` (de espaldas, hablándole), `padre` | — | — |
+| `CasaFamiliar.padre_primer_plano` | `padre` (primer plano) | — | — |
 | `GradaPueblo.ojeadores_primer_plano` | `ojeador1`, `ojeador2` | `campo` | — |
 | `CasaFamiliar.sofa_mirando_tele` | `padre`, `madre` | `tele` | — |
 | `CasaFamiliar.tele` | — | — | — |
@@ -211,7 +217,10 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 - **Ritmo**: ningún plano puede estar sin voz más de 1,5 s salvo que lleve `motivo_sin_voz`.
 - **Cierre**: `cierre` solo en episodios sin votación (episodio 0); `decision` y `cierre` son excluyentes.
 
-## Reglas de guion (BIBLIA.md + skills)
+## Reglas de guion
+
+- **Si dos opciones se presentan a la vez, se enseñan igual:** mismo tipo de plano para cada una.
+- **Lo que hace un personaje se ve:** si el narrador habla de su actitud, hay una escena con esa acción; no se reutiliza una pose de otro momento. (BIBLIA.md + skills)
 
 - Narración siempre en segunda persona: el protagonista es «tú», el hermano es «tu hermano», nunca tienen nombre.
 - Para pruebas, mantener la narración total en 150 caracteres o menos (ahorro de ElevenLabs; el motor avisa).

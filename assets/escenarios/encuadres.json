@@ -1,350 +1,895 @@
 {
-  "CampoPueblo": {
-    "carrera_lateral": {"descripcion": "Perfil lateral del campo de tierra siguiendo a tu personaje mientras conduce el balón hacia la portería; un compañero de equipo corre a su derecha y un rival lo persigue por detrás a la izquierda.", "posicion": [1.8, 1.55, -5.6], "objetivo": [2.2, 1.0, -1.0], "fov": 45, "personajes": {"tu": {"posicion": [1.0, 0, -1.0], "hasta": [14.5, 0.0, -1.0], "yaw": -1.5708, "lineal": true}, "companero1": {"posicion": [-0.6, 0, 1.4], "hasta": [12.9, 0.0, 1.4], "yaw": -1.5708, "lineal": true, "desfase": 7}, "rival": {"posicion": [1.45, 0, 1.7], "hasta": [14.95, 0.0, 1.7], "yaw": -1.5708, "lineal": true, "desfase": 13}}, "balon": {"modo": "pie", "desde": "tu"}},
-    "porteria": {
-      "descripcion": "Plano desde el lado del campo: tu personaje delante de la portería; con balón \"chute\" chuta y el balón vuela hasta la portería al fondo, y con balón \"pie\" espera con el balón a sus pies.",
-      "posicion": [
-        4.8,
-        2.0,
-        -1.6
-      ],
-      "objetivo": [15.0, 1.05, 2.1],
-      "fov": 52,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            10.2,
-            0,
-            0.45
-          ],
-          "yaw": -1.5249
-        }
-      },
-      "miradas": {
-        "porteria": [
-          20,
-          1.22,
-          0
-        ]
-      },
-      "balon": {
-        "modo": "ambos",
-        "desde": "tu",
-        "contacto": 0.467,
-        "vuelo": 0.85,
-        "objetivo": [
-          20.02,
-          1.5,
-          1.5
-        ]
-      }
+ "CampoPueblo": {
+  "carrera_lateral": {
+   "descripcion": "Perfil lateral del campo de tierra siguiendo a tu personaje mientras conduce el balón hacia la portería; un compañero de equipo corre a su derecha y un rival lo persigue por detrás a la izquierda.",
+   "posicion": [
+    1.8,
+    1.55,
+    -5.6
+   ],
+   "objetivo": [
+    2.2,
+    1.0,
+    -1.0
+   ],
+   "fov": 45,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      1.0,
+      0,
+      -1.0
+     ],
+     "hasta": [
+      14.5,
+      0.0,
+      -1.0
+     ],
+     "yaw": -1.5708,
+     "lineal": true
     },
-    "calentamiento": {"descripcion": "Calentamiento antes del partido: tú y dos compañeros trotáis de frente hacia la cámara, tú delante en el centro y ellos detrás, uno a cada lado; la cámara retrocede a vuestro ritmo. Banquillo, petos, botellas y conos de día de partido; luz cálida de atardecer.", "posicion": [6.0, 1.5, 3.8], "objetivo": [6.0, 1.0, 9.0], "fov": 42, "diaPartido": true, "personajes": {"tu": {"posicion": [6.0, 0, 9.0], "hasta": [6.0, 0.0, 1.35], "yaw": 0, "lineal": true}, "companero1": {"posicion": [6.95, 0, 11.0], "hasta": [6.95, 0.0, 3.35], "yaw": 0, "lineal": true, "desfase": 9}, "companero2": {"posicion": [5.05, 0, 11.2], "hasta": [5.05, 0.0, 3.55], "yaw": 0, "lineal": true, "desfase": 17}}},
-    "tu_balon": {"descripcion": "Plano sencillo de tu personaje solo en el campo de tierra del pueblo: conduce el balón hacia la portería con toques (el balón rueda por el suelo delante de sus pies) mientras la cámara lo sigue de cerca en tres cuartos; sin compañeros ni rivales; luz cálida de atardecer, con el pueblo, los árboles y el sol al fondo y, en la banda, el banquillo, las bolsas y los conos del día de partido.", "posicion": [4.7, 1.5, -4.9], "objetivo": [4.0, 1.0, -1.0], "fov": 45, "diaPartido": true, "personajes": {"tu": {"posicion": [4.0, 0, -1.0], "hasta": [11.64, 0.0, -1.0], "yaw": -1.5708, "lineal": true}}, "balon": {"modo": "pie", "desde": "tu"}}
-  },
-  "GradaPueblo": {
-    "hueco_familia": {"descripcion": "La grada de piedra de frente: en el centro de la primera fila, dos sitios vacíos, y vecinos pegados a los dos lados y detrás. La cámara se acerca despacio.", "posicion": [0, 2.2, 9.2], "objetivo": [0, 0.95, 15.3], "fov": 56, "personajes": {}, "vecinos": [[0, -1.02], [0, 1.02], [1, -0.72], [1, 0.72], [0, -1.66], [0, 1.66], [1, -1.5], [1, 1.5], [2, -1.05], [2, 1.05]]},
-    "ojeadores_plano_medio": {"descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.", "posicion": [0.22, 1.8, 8.8], "objetivo": [-0.03, 1.2, 15.8], "fov": 42, "personajes": {"ojeador1": {"posicion": [-0.85, 0, 15.01], "asiento": 0.48}, "ojeador2": {"posicion": [0.55, 0, 15.96], "asiento": 0.9}}, "miradas": {"campo": [12, 1.0, -1.0]}, "vecinos": [[2, -1.5], [2, -0.25], [2, 1.25], [1, -1.95], [1, 1.75], [0, 1.7], [2, 0.5]]},
-    "ojeadores_primer_plano": {
-      "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
-      "posicion": [
-        0.75,
-        1.45,
-        13.0
-      ],
-      "objetivo": [
-        0.5,
-        1.27,
-        15.8
-      ],
-      "fov": 36,
-      "personajes": {
-        "ojeador1": {
-          "posicion": [
-            -0.85,
-            0,
-            15.01
-          ],
-          "asiento": 0.48
-        },
-        "ojeador2": {
-          "posicion": [
-            0.55,
-            0,
-            15.96
-          ],
-          "asiento": 0.9
-        }
-      },
-      "miradas": {
-        "campo": [
-          12,
-          1.0,
-          -1.0
-        ]
-      }
+    "companero1": {
+     "posicion": [
+      -0.6,
+      0,
+      1.4
+     ],
+     "hasta": [
+      12.9,
+      0.0,
+      1.4
+     ],
+     "yaw": -1.5708,
+     "lineal": true,
+     "desfase": 7
     },
-    "tu_final": {"descripcion": "Plano final de tu personaje de frente a cámara, bien iluminado por la luz cálida del atardecer; detrás quedan la grada de piedra, el pueblo y el sol. La cámara está en el campo mirando hacia el pueblo.", "posicion": [-2.0, 1.5, 4.2], "objetivo": [-2.0, 1.05, 8.5], "fov": 42, "personajes": {"tu": {"posicion": [-2.0, 0, 8.5], "yaw": 0}}, "vecinos": [[0, -3.25], [0, -0.75], [1, -2.7], [1, -1.25], [2, -3.4], [2, -0.55], [0, -3.95], [0, -0.05]]},
-    "tu_mira_grada": {
-      "descripcion": "Visto desde la grada de piedra: tu personaje en el campo, de frente y mirando hacia arriba a la cámara (a la grada), con gesto de contrariedad porque su familia no ha venido. Luz cálida de atardecer de frente.",
-      "posicion": [
-        -1.5,
-        1.95,
-        12.3
-      ],
-      "objetivo": [
-        -2.45,
-        1.02,
-        8.6
-      ],
-      "fov": 40,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            -2.5,
-            0,
-            8.6
-          ],
-          "yaw": 0
-        }
-      }
-    },
-    "tu_primer_plano": {"descripcion": "Primer plano del rostro completo de tu personaje, de frente y mirando a cámara, con gesto de enfado y decisión (cejas muy fruncidas hacia dentro, ojos entrecerrados, labios apretados con las comisuras caídas); la cámara empieza a 3 m de su cara y se acerca despacio hasta los 2,1 m, a la altura de los ojos, con la grada de piedra, el pueblo y el sol del atardecer al fondo.", "posicion": [-2.0, 1.56, 5.5], "objetivo": [-2.0, 1.55, 8.5], "fov": 28, "personajes": {"tu": {"posicion": [-2.0, 0, 8.5], "yaw": 0}}, "vecinos": [[0, -3.25], [0, -0.75], [1, -2.7], [1, -1.25], [2, -3.4], [2, -0.55], [0, -3.95], [0, -0.05]]}
-  },
-  "CasaFamiliar": {
-    "sofa_mirando_tele": {
-      "descripcion": "Salón de casa: tus padres sentados en el borde delantero de los cojines del sofá (KayKit couch_pillows), de frente a la televisión; la espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo.",
-      "posicion": [
-        -2.8,
-        1.5,
-        -3.38
-      ],
-      "objetivo": [
-        -0.56,
-        0.92,
-        1.07
-      ],
-      "fov": 52,
-      "personajes": {
-        "padre": {
-          "posicion": [
-            -0.456,
-            0,
-            0.681
-          ],
-          "asiento": 0.4
-        },
-        "madre": {
-          "posicion": [
-            -0.662,
-            0,
-            1.454
-          ],
-          "asiento": 0.4
-        }
-      },
-      "miradas": {
-        "tele": [
-          -2.45,
-          1.3,
-          0.56
-        ]
-      }
-    },
-    "tele": {
-      "descripcion": "Plano fijo de la televisión del salón, centrada y completa, emitiendo el partido de tu hermano.",
-      "posicion": [
-        0.7,
-        1.4,
-        -1.1
-      ],
-      "objetivo": [
-        -2.45,
-        1.3,
-        0.57
-      ],
-      "fov": 44,
-      "personajes": {}
-    },
-    "tele_prensa": {
-      "descripcion": "Plano de la televisión del salón, de frente y cercano, emitiendo la rueda de prensa de presentación de tu hermano (canal de televisión con sus rótulos, sin escudos reales).",
-      "posicion": [
-        1.04,
-        1.38,
-        1.5
-      ],
-      "objetivo": [
-        -2.44,
-        1.3,
-        0.57
-      ],
-      "fov": 46,
-      "tele": "prensa",
-      "personajes": {}
-    },
-    "sofa_mirando_tele_prensa": {
-      "descripcion": "Salón de casa en ángulo de tres cuartos desde atrás y a la izquierda del sofá: tus padres sentados en el borde delantero de los cojines (KayKit couch_pillows) se ven de perfil-tres cuartos mirando hacia la derecha del plano, donde está la televisión encendida emitiendo la rueda de prensa de presentación de tu hermano (se ve la pantalla con tu hermano y la camiseta del 16). La espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo.",
-      "posicion": [
-        0.95,
-        1.7,
-        -1.2
-      ],
-      "objetivo": [
-        -0.83,
-        1.15,
-        0.41
-      ],
-      "fov": 72,
-      "tele": "prensa",
-      "personajes": {
-        "padre": {
-          "posicion": [
-            -0.456,
-            0,
-            0.681
-          ],
-          "asiento": 0.4
-        },
-        "madre": {
-          "posicion": [
-            -0.662,
-            0,
-            1.454
-          ],
-          "asiento": 0.4
-        }
-      },
-      "miradas": {
-        "tele": [
-          -2.45,
-          1.3,
-          0.56
-        ]
-      }
+    "rival": {
+     "posicion": [
+      1.45,
+      0,
+      1.7
+     ],
+     "hasta": [
+      14.95,
+      0.0,
+      1.7
+     ],
+     "yaw": -1.5708,
+     "lineal": true,
+     "desfase": 13
     }
+   },
+   "balon": {
+    "modo": "pie",
+    "desde": "tu"
+   }
   },
-  "Vestuario": {
-    "banco": {
-      "descripcion": "Vestuario: banco de madera delante de las taquillas, con sitio para dos personajes sentados.",
-      "posicion": [
-        0.75,
-        1.45,
-        -2.7
-      ],
-      "objetivo": [
-        0.0,
-        1.05,
-        1.05
-      ],
-      "fov": 48,
-      "personajes": {
-        "tu": {
-          "posicion": [
-            0.35,
-            0,
-            0.99
-          ],
-          "asiento": 0.42
-        },
-        "entrenador": {
-          "posicion": [
-            -0.55,
-            0,
-            0.99
-          ],
-          "asiento": 0.42
-        }
-      }
+  "porteria": {
+   "descripcion": "Plano desde el lado del campo: tu personaje delante de la portería; con balón \"chute\" chuta y el balón vuela hasta la portería al fondo, y con balón \"pie\" espera con el balón a sus pies.",
+   "posicion": [
+    4.8,
+    2.0,
+    -1.6
+   ],
+   "objetivo": [
+    15.0,
+    1.05,
+    2.1
+   ],
+   "fov": 52,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      10.2,
+      0,
+      0.45
+     ],
+     "yaw": -1.5249
     }
+   },
+   "miradas": {
+    "porteria": [
+     20,
+     1.22,
+     0
+    ]
+   },
+   "balon": {
+    "modo": "ambos",
+    "desde": "tu",
+    "contacto": 0.467,
+    "vuelo": 0.85,
+    "objetivo": [
+     20.02,
+     1.5,
+     1.5
+    ]
+   }
   },
-  "EstadioGrande": {
-    "centro_campo": {
-      "descripcion": "Estadio grande de noche: tu hermano en el centro del campo con el balón, con las gradas llenas al fondo.",
-      "posicion": [
-        0.9,
-        1.45,
-        -8.2
-      ],
-      "objetivo": [
-        0.45,
-        1.05,
-        -2.7
-      ],
-      "fov": 44,
-      "personajes": {
-        "hermano_madrid": {
-          "posicion": [
-            0.45,
-            0,
-            -2.7
-          ],
-          "yaw": 0.12
-        }
-      },
-      "balon": {
-        "modo": "pie",
-        "desde": "hermano_madrid"
-      }
-    }
-  },
-  "SalaPrensa": {
-    "plano_medio": {
-      "descripcion": "Sala de prensa de la presentación: tu hermano (hermano_prensa, camiseta blanca con el 16) sentado tras la mesa con mantel blanco roto, micrófonos y botellas de agua, levantando su nueva camiseta con las dos manos delante del pecho. Fondo azul marino con rayas diagonales tenues.",
-      "posicion": [
-        0,
-        1.42,
-        -2.0
-      ],
-      "objetivo": [
-        0,
-        1.0,
-        0.45
-      ],
-      "fov": 36,
-      "personajes": {
-        "hermano_prensa": {
-          "posicion": [
-            0,
-            0,
-            0.55
-          ],
-          "asiento": 0.45
-        }
-      },
-      "miradas": {
-        "camara": [
-          0,
-          1.42,
-          -2.0
-        ]
-      }
+  "calentamiento": {
+   "descripcion": "Calentamiento antes del partido: tú y dos compañeros trotáis de frente hacia la cámara, tú delante en el centro y ellos detrás, uno a cada lado; la cámara retrocede a vuestro ritmo. Banquillo, petos, botellas y conos de día de partido; luz cálida de atardecer.",
+   "posicion": [
+    6.0,
+    1.5,
+    3.8
+   ],
+   "objetivo": [
+    6.0,
+    1.0,
+    9.0
+   ],
+   "fov": 42,
+   "diaPartido": true,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      6.0,
+      0,
+      9.0
+     ],
+     "hasta": [
+      6.0,
+      0.0,
+      1.35
+     ],
+     "yaw": 0,
+     "lineal": true
     },
-    "primer_plano": {
-      "descripcion": "Primer plano de tu hermano en la sala de prensa: cara sonriente y camiseta blanca con el 16 sostenida delante del pecho, con los micrófonos de mesa en primer término.",
-      "posicion": [
-        0.12,
-        1.38,
-        -1.5
-      ],
-      "objetivo": [0, 1.22, 0.5],
-      "fov": 42,
-      "personajes": {
-        "hermano_prensa": {
-          "posicion": [
-            0,
-            0,
-            0.55
-          ],
-          "asiento": 0.45
-        }
-      },
-      "miradas": {
-        "camara": [
-          0.12,
-          1.38,
-          -1.5
-        ]
-      }
+    "companero1": {
+     "posicion": [
+      6.95,
+      0,
+      11.0
+     ],
+     "hasta": [
+      6.95,
+      0.0,
+      3.35
+     ],
+     "yaw": 0,
+     "lineal": true,
+     "desfase": 9
+    },
+    "companero2": {
+     "posicion": [
+      5.05,
+      0,
+      11.2
+     ],
+     "hasta": [
+      5.05,
+      0.0,
+      3.55
+     ],
+     "yaw": 0,
+     "lineal": true,
+     "desfase": 17
     }
+   }
+  },
+  "tu_balon": {
+   "descripcion": "Plano sencillo de tu personaje solo en el campo de tierra del pueblo: conduce el balón hacia la portería con toques (el balón rueda por el suelo delante de sus pies) mientras la cámara lo sigue de cerca en tres cuartos; sin compañeros ni rivales; luz cálida de atardecer, con el pueblo, los árboles y el sol al fondo y, en la banda, el banquillo, las bolsas y los conos del día de partido.",
+   "posicion": [
+    4.7,
+    1.5,
+    -4.9
+   ],
+   "objetivo": [
+    4.0,
+    1.0,
+    -1.0
+   ],
+   "fov": 45,
+   "diaPartido": true,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      4.0,
+      0,
+      -1.0
+     ],
+     "hasta": [
+      11.64,
+      0.0,
+      -1.0
+     ],
+     "yaw": -1.5708,
+     "lineal": true
+    }
+   },
+   "balon": {
+    "modo": "pie",
+    "desde": "tu"
+   }
+  },
+  "porteria_portero": {
+   "descripcion": "Penalti visto desde el lado de la pierna derecha: tú chutas (golpeo en el fotograma 13 de chutar_derecha) y el portero se lanza sin llegar.",
+   "posicion": [
+    4.3,
+    1.9,
+    3.1
+   ],
+   "objetivo": [
+    15.0,
+    0.8,
+    -0.5
+   ],
+   "fov": 50,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      10.2,
+      0,
+      0.45
+     ],
+     "yaw": -1.5249
+    },
+    "portero": {
+     "posicion": [
+      19.3,
+      0,
+      -0.5
+     ],
+     "yaw": 1.5708
+    }
+   },
+   "miradas": {
+    "porteria": [
+     20,
+     1.22,
+     0
+    ]
+   },
+   "balon": {
+    "modo": "chute",
+    "desde": "tu",
+    "contacto": 0.433,
+    "vuelo": 0.8,
+    "objetivo": [
+     20.02,
+     1.2,
+     2.4
+    ],
+    "pie": "right"
+   }
   }
+ },
+ "GradaPueblo": {
+  "hueco_familia": {
+   "descripcion": "La grada de piedra de frente: en el centro de la primera fila, dos sitios vacíos, y vecinos pegados a los dos lados y detrás. La cámara se acerca despacio.",
+   "posicion": [
+    0,
+    2.2,
+    9.2
+   ],
+   "objetivo": [
+    0,
+    0.95,
+    15.3
+   ],
+   "fov": 56,
+   "personajes": {},
+   "vecinos": [
+    [
+     0,
+     -1.02
+    ],
+    [
+     0,
+     1.02
+    ],
+    [
+     1,
+     -0.72
+    ],
+    [
+     1,
+     0.72
+    ],
+    [
+     0,
+     -1.66
+    ],
+    [
+     0,
+     1.66
+    ],
+    [
+     1,
+     -1.5
+    ],
+    [
+     1,
+     1.5
+    ],
+    [
+     2,
+     -1.05
+    ],
+    [
+     2,
+     1.05
+    ]
+   ]
+  },
+  "ojeadores_plano_medio": {
+   "descripcion": "Plano medio de los dos ojeadores sentados en la grada de piedra, mirando hacia el campo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
+   "posicion": [
+    0.22,
+    1.8,
+    8.8
+   ],
+   "objetivo": [
+    -0.03,
+    1.2,
+    15.8
+   ],
+   "fov": 42,
+   "personajes": {
+    "ojeador1": {
+     "posicion": [
+      -0.85,
+      0,
+      15.01
+     ],
+     "asiento": 0.48
+    },
+    "ojeador2": {
+     "posicion": [
+      0.55,
+      0,
+      15.96
+     ],
+     "asiento": 0.9
+    }
+   },
+   "miradas": {
+    "campo": [
+     12,
+     1.0,
+     -1.0
+    ]
+   },
+   "vecinos": [
+    [
+     2,
+     -1.5
+    ],
+    [
+     2,
+     -0.25
+    ],
+    [
+     2,
+     1.25
+    ],
+    [
+     1,
+     -1.95
+    ],
+    [
+     1,
+     1.75
+    ],
+    [
+     0,
+     1.7
+    ],
+    [
+     2,
+     0.5
+    ]
+   ]
+  },
+  "ojeadores_primer_plano": {
+   "descripcion": "Primer plano de un ojeador en la grada (sentado en la fila de atrás), con el pueblo al fondo. Cadera sobre la losa del escalón y piernas por delante del borde, sin tocar la piedra.",
+   "posicion": [
+    0.75,
+    1.45,
+    13.0
+   ],
+   "objetivo": [
+    0.5,
+    1.39,
+    15.8
+   ],
+   "fov": 36,
+   "personajes": {
+    "ojeador1": {
+     "posicion": [
+      -0.85,
+      0,
+      15.01
+     ],
+     "asiento": 0.48
+    },
+    "ojeador2": {
+     "posicion": [
+      0.55,
+      0,
+      15.96
+     ],
+     "asiento": 0.9
+    }
+   },
+   "miradas": {
+    "campo": [
+     12,
+     1.0,
+     -1.0
+    ]
+   }
+  },
+  "tu_final": {
+   "descripcion": "Plano final de tu personaje de frente a cámara, bien iluminado por la luz cálida del atardecer; detrás quedan la grada de piedra, el pueblo y el sol. La cámara está en el campo mirando hacia el pueblo.",
+   "posicion": [
+    -2.0,
+    1.5,
+    4.2
+   ],
+   "objetivo": [
+    -2.0,
+    1.05,
+    8.5
+   ],
+   "fov": 42,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      -2.0,
+      0,
+      8.5
+     ],
+     "yaw": 0
+    }
+   },
+   "vecinos": [
+    [
+     0,
+     -3.25
+    ],
+    [
+     0,
+     -0.75
+    ],
+    [
+     1,
+     -2.7
+    ],
+    [
+     1,
+     -1.25
+    ],
+    [
+     2,
+     -3.4
+    ],
+    [
+     2,
+     -0.55
+    ],
+    [
+     0,
+     -3.95
+    ],
+    [
+     0,
+     -0.05
+    ]
+   ]
+  },
+  "tu_mira_grada": {
+   "descripcion": "Visto desde la grada de piedra: tu personaje en el campo, de frente y mirando hacia arriba a la cámara (a la grada), con gesto de contrariedad porque su familia no ha venido. Luz cálida de atardecer de frente.",
+   "posicion": [
+    -1.5,
+    1.95,
+    12.3
+   ],
+   "objetivo": [
+    -2.45,
+    1.02,
+    8.6
+   ],
+   "fov": 40,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      -2.5,
+      0,
+      8.6
+     ],
+     "yaw": 0
+    }
+   }
+  },
+  "tu_primer_plano": {
+   "descripcion": "Primer plano del rostro completo de tu personaje, de frente y mirando a cámara, con gesto de enfado y decisión (cejas muy fruncidas hacia dentro, ojos entrecerrados, labios apretados con las comisuras caídas); la cámara empieza a 3 m de su cara y se acerca despacio hasta los 2,1 m, a la altura de los ojos, con la grada de piedra, el pueblo y el sol del atardecer al fondo.",
+   "posicion": [
+    -2.0,
+    1.56,
+    5.5
+   ],
+   "objetivo": [
+    -2.0,
+    1.55,
+    8.5
+   ],
+   "fov": 28,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      -2.0,
+      0,
+      8.5
+     ],
+     "yaw": 0
+    }
+   },
+   "vecinos": [
+    [
+     0,
+     -3.25
+    ],
+    [
+     0,
+     -0.75
+    ],
+    [
+     1,
+     -2.7
+    ],
+    [
+     1,
+     -1.25
+    ],
+    [
+     2,
+     -3.4
+    ],
+    [
+     2,
+     -0.55
+    ],
+    [
+     0,
+     -3.95
+    ],
+    [
+     0,
+     -0.05
+    ]
+   ]
+  },
+  "ojeador_robledal": {
+   "descripcion": "Primer plano del ojeador 1 (pelo blanco), con la misma distancia y ángulo que el del ojeador 2.",
+   "posicion": [
+    -0.65,
+    1.03,
+    12.05
+   ],
+   "objetivo": [
+    -0.9,
+    0.97,
+    14.85
+   ],
+   "fov": 36,
+   "personajes": {
+    "ojeador1": {
+     "posicion": [
+      -0.85,
+      0,
+      15.01
+     ],
+     "asiento": 0.48
+    }
+   },
+   "miradas": {
+    "campo": [
+     12,
+     1.0,
+     -1.0
+    ]
+   }
+  }
+ },
+ "CasaFamiliar": {
+  "sofa_mirando_tele": {
+   "descripcion": "Salón de casa: tus padres sentados en el borde delantero de los cojines del sofá (KayKit couch_pillows), de frente a la televisión; la espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo.",
+   "posicion": [
+    -2.8,
+    1.5,
+    -3.38
+   ],
+   "objetivo": [
+    -0.56,
+    0.92,
+    1.07
+   ],
+   "fov": 52,
+   "personajes": {
+    "padre": {
+     "posicion": [
+      -0.456,
+      0,
+      0.681
+     ],
+     "asiento": 0.4
+    },
+    "madre": {
+     "posicion": [
+      -0.662,
+      0,
+      1.454
+     ],
+     "asiento": 0.4
+    }
+   },
+   "miradas": {
+    "tele": [
+     -2.45,
+     1.3,
+     0.56
+    ]
+   }
+  },
+  "tele": {
+   "descripcion": "Plano fijo de la televisión del salón, centrada y completa, emitiendo el partido de tu hermano.",
+   "posicion": [
+    0.7,
+    1.4,
+    -1.1
+   ],
+   "objetivo": [
+    -2.45,
+    1.3,
+    0.57
+   ],
+   "fov": 44,
+   "personajes": {}
+  },
+  "tele_prensa": {
+   "descripcion": "Plano de la televisión del salón, de frente y cercano, emitiendo la rueda de prensa de presentación de tu hermano (canal de televisión con sus rótulos, sin escudos reales).",
+   "posicion": [
+    1.04,
+    1.38,
+    1.5
+   ],
+   "objetivo": [
+    -2.44,
+    1.3,
+    0.57
+   ],
+   "fov": 46,
+   "tele": "prensa",
+   "personajes": {}
+  },
+  "sofa_mirando_tele_prensa": {
+   "descripcion": "Salón de casa en ángulo de tres cuartos desde atrás y a la izquierda del sofá: tus padres sentados en el borde delantero de los cojines (KayKit couch_pillows) se ven de perfil-tres cuartos mirando hacia la derecha del plano, donde está la televisión encendida emitiendo la rueda de prensa de presentación de tu hermano (se ve la pantalla con tu hermano y la camiseta del 16). La espalda queda separada del respaldo para que las piernas cuelguen por delante del borde del cojín y los pies apoyen en el suelo.",
+   "posicion": [
+    0.95,
+    1.7,
+    -1.2
+   ],
+   "objetivo": [
+    -0.83,
+    1.15,
+    0.41
+   ],
+   "fov": 72,
+   "tele": "prensa",
+   "personajes": {
+    "padre": {
+     "posicion": [
+      -0.456,
+      0,
+      0.681
+     ],
+     "asiento": 0.4
+    },
+    "madre": {
+     "posicion": [
+      -0.662,
+      0,
+      1.454
+     ],
+     "asiento": 0.4
+    }
+   },
+   "miradas": {
+    "tele": [
+     -2.45,
+     1.3,
+     0.56
+    ]
+   }
+  },
+  "padre_contigo": {
+   "descripcion": "Tú de pie, de espaldas en tres cuartos, contándoselo a tu padre, que mira el móvil en el sofá.",
+   "posicion": [
+    -2.8,
+    1.75,
+    -1.3
+   ],
+   "objetivo": [
+    -0.6,
+    0.95,
+    0.25
+   ],
+   "fov": 50,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      -1.3,
+      0,
+      -0.45
+     ],
+     "yaw": -2.52
+    },
+    "padre": {
+     "posicion": [
+      -0.456,
+      0,
+      0.681
+     ],
+     "asiento": 0.4,
+     "yaw": 1.31
+    }
+   },
+   "miradas": {}
+  },
+  "padre_primer_plano": {
+   "descripcion": "Primer plano de tu padre en el sofá, mirando el móvil.",
+   "posicion": [
+    -2.1,
+    1.32,
+    0.12
+   ],
+   "objetivo": [
+    -0.6,
+    0.98,
+    0.66
+   ],
+   "fov": 47,
+   "personajes": {
+    "padre": {
+     "posicion": [
+      -0.456,
+      0,
+      0.681
+     ],
+     "asiento": 0.4,
+     "yaw": 1.31
+    }
+   },
+   "miradas": {}
+  }
+ },
+ "Vestuario": {
+  "banco": {
+   "descripcion": "Vestuario: banco de madera delante de las taquillas, con sitio para dos personajes sentados.",
+   "posicion": [
+    0.75,
+    1.45,
+    -2.7
+   ],
+   "objetivo": [
+    0.0,
+    1.05,
+    1.05
+   ],
+   "fov": 48,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      0.35,
+      0,
+      0.99
+     ],
+     "asiento": 0.42
+    },
+    "entrenador": {
+     "posicion": [
+      -0.55,
+      0,
+      0.99
+     ],
+     "asiento": 0.42
+    }
+   }
+  }
+ },
+ "EstadioGrande": {
+  "centro_campo": {
+   "descripcion": "Estadio grande de noche: tu hermano en el centro del campo con el balón, con las gradas llenas al fondo.",
+   "posicion": [
+    0.9,
+    1.45,
+    -8.2
+   ],
+   "objetivo": [
+    0.45,
+    1.05,
+    -2.7
+   ],
+   "fov": 44,
+   "personajes": {
+    "hermano_madrid": {
+     "posicion": [
+      0.45,
+      0,
+      -2.7
+     ],
+     "yaw": 0.12
+    }
+   },
+   "balon": {
+    "modo": "pie",
+    "desde": "hermano_madrid"
+   }
+  }
+ },
+ "SalaPrensa": {
+  "plano_medio": {
+   "descripcion": "Sala de prensa de la presentación: tu hermano (hermano_prensa, camiseta blanca con el 16) sentado tras la mesa con mantel blanco roto, micrófonos y botellas de agua, levantando su nueva camiseta con las dos manos delante del pecho. Fondo azul marino con rayas diagonales tenues.",
+   "posicion": [
+    0,
+    1.42,
+    -2.0
+   ],
+   "objetivo": [
+    0,
+    1.0,
+    0.45
+   ],
+   "fov": 36,
+   "personajes": {
+    "hermano_prensa": {
+     "posicion": [
+      0,
+      0,
+      0.55
+     ],
+     "asiento": 0.45
+    }
+   },
+   "miradas": {
+    "camara": [
+     0,
+     1.42,
+     -2.0
+    ]
+   }
+  },
+  "primer_plano": {
+   "descripcion": "Primer plano de tu hermano en la sala de prensa: cara sonriente y camiseta blanca con el 16 sostenida delante del pecho, con los micrófonos de mesa en primer término.",
+   "posicion": [
+    0.12,
+    1.38,
+    -1.5
+   ],
+   "objetivo": [
+    0,
+    1.22,
+    0.5
+   ],
+   "fov": 42,
+   "personajes": {
+    "hermano_prensa": {
+     "posicion": [
+      0,
+      0,
+      0.55
+     ],
+     "asiento": 0.45
+    }
+   },
+   "miradas": {
+    "camara": [
+     0.12,
+     1.38,
+     -1.5
+    ]
+   }
+  }
+ }
 }

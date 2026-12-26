@@ -3,7 +3,7 @@
   "titulo": "Dos ofertas",
   "episodio": 1,
   "prueba": false,
-  "duracion_objetivo": 42.35,
+  "duracion_objetivo": 43.15,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Chutas a portería.",
@@ -20,14 +20,18 @@
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CampoPueblo.porteria",
+      "encuadre": "CampoPueblo.porteria_portero",
       "camara": "fijo",
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "penalti",
-          "expresion": "concentrado",
-          "mira_a": "porteria"
+          "animacion": "chutar_derecha",
+          "expresion": "concentrado"
+        },
+        {
+          "nombre": "portero",
+          "animacion": "portero_estirada_izquierda",
+          "expresion": "sorpresa"
         }
       ],
       "balon": "chute",
@@ -35,7 +39,12 @@
       "sfx": [
         {
           "nombre": "chute",
-          "en": 0.47
+          "en": 0.43
+        },
+        {
+          "nombre": "red",
+          "en": 1.22,
+          "volumen": 0.6
         }
       ],
       "vineta": null,
@@ -138,14 +147,14 @@
       "palabra_clave": "hermano"
     },
     {
-      "duracion": 7.0,
+      "duracion": 2.2,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "GradaPueblo.ojeadores_primer_plano",
-      "camara": "acercamiento",
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "camara": "fijo",
       "personajes": [
         {
           "nombre": "ojeador1",
@@ -161,7 +170,29 @@
         }
       ],
       "balon": null,
-      "narrador": "Te llegan dos ofertas. Atlético Miraflor: más nivel, pero un cuarenta por ciento de ser suplente.",
+      "narrador": "Te llegan dos ofertas.",
+      "sfx": [],
+      "vineta": null
+    },
+    {
+      "duracion": 5.6,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_primer_plano",
+      "camara": "acercamiento",
+      "personajes": [
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_hablar",
+          "expresion": "neutral",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "Atlético Miraflor: más nivel, pero un cuarenta por ciento de ser suplente.",
       "sfx": [],
       "vineta": null,
       "exposicion": 1.25,
@@ -176,7 +207,7 @@
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "encuadre": "GradaPueblo.ojeador_robledal",
       "camara": "acercamiento",
       "camara_parametros": {
         "zoom": 1.25
@@ -185,12 +216,6 @@
         {
           "nombre": "ojeador1",
           "animacion": "sentado_hablar",
-          "expresion": "neutral",
-          "mira_a": "campo"
-        },
-        {
-          "nombre": "ojeador2",
-          "animacion": "sentado_hablar_2",
           "expresion": "alegre",
           "mira_a": "campo"
         }
@@ -198,7 +223,8 @@
       "balon": null,
       "narrador": "UD Robledal: titular desde el primer día.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "exposicion": 1.25
     },
     {
       "duracion": 2.95,
@@ -207,20 +233,19 @@
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CasaFamiliar.sofa_mirando_tele",
+      "encuadre": "CasaFamiliar.padre_contigo",
       "camara": "fijo",
       "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "hablar_1",
+          "expresion": "ilusion"
+        },
         {
           "nombre": "padre",
           "animacion": "sentado",
           "expresion": "neutral",
-          "mira_a": "tele"
-        },
-        {
-          "nombre": "madre",
-          "animacion": "sentado",
-          "expresion": "preocupacion",
-          "mira_a": "tele"
+          "sostiene": "movil"
         }
       ],
       "balon": null,
@@ -235,23 +260,17 @@
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CasaFamiliar.sofa_mirando_tele",
+      "encuadre": "CasaFamiliar.padre_primer_plano",
       "camara": "acercamiento",
       "camara_parametros": {
-        "zoom": 1.4
+        "zoom": 1.15
       },
       "personajes": [
         {
           "nombre": "padre",
           "animacion": "sentado",
           "expresion": "neutral",
-          "mira_a": "tele"
-        },
-        {
-          "nombre": "madre",
-          "animacion": "sentado",
-          "expresion": "preocupacion",
-          "mira_a": "tele"
+          "sostiene": "movil_pasa"
         }
       ],
       "balon": null,
@@ -317,12 +336,12 @@
       "B": 1
     },
     "miniatura_A": {
-      "de_plano": 5,
+      "de_plano": 6,
       "en": 1.0
     },
     "miniatura_B": {
-      "de_plano": 6,
-      "en": 3.4
+      "de_plano": 7,
+      "en": 1.0
     }
   },
   "cierre": null
