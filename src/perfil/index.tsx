@@ -80,10 +80,13 @@ const Escena: React.FC<{ w: number; h: number; altura: number; base: number; gir
   </ThreeCanvas>
 );
 
-const rayos = "repeating-conic-gradient(from 0deg at 50% 50%, #ffc928 0deg 9deg, #ffb200 9deg 18deg)";
+// pares de tonos del fondo de rayos; el pelo es rubio, así que se evitan los amarillos
+const FONDOS = { azul: ["#2a7de8", "#1c66cc"], verde: ["#2fae5a", "#23944a"], morado: ["#7a4be0", "#6537c4"] };
+const rayos = (nombre: keyof typeof FONDOS) =>
+  `repeating-conic-gradient(from 0deg at 50% 50%, ${FONDOS[nombre][0]} 0deg 9deg, ${FONDOS[nombre][1]} 9deg 18deg)`;
 
-const FotoPerfil: React.FC = () => (
-  <AbsoluteFill style={{ background: rayos }}>
+const FotoPerfil: React.FC<{ fondo: keyof typeof FONDOS }> = ({ fondo }) => (
+  <AbsoluteFill style={{ background: rayos(fondo) }}>
     {/* plano de busto: Instagram recorta en círculo */}
     <Escena w={1080} h={1080} altura={19.5} base={-14.6} giro={Math.PI - 0.14} />
   </AbsoluteFill>
@@ -105,7 +108,7 @@ const Opcion: React.FC<{ letra: string; texto: string; color: string; izq: numbe
 
 // Todo lo importante queda dentro del recorte central de la cuadrícula del perfil (1080x1440: y de 240 a 1680)
 const Portada: React.FC<PortadaProps> = ({ ep, pregunta, a, b }) => (
-  <AbsoluteFill style={{ background: rayos }}>
+  <AbsoluteFill style={{ background: rayos("azul") }}>
     <Escena w={1080} h={1920} altura={11.2} base={-7.3} giro={Math.PI - 0.14} />
     <div style={{ ...texto, position: "absolute", top: 270, left: 70, background: TINTA, fontSize: 70, padding: "6px 30px", borderRadius: 18, WebkitTextStroke: "0" }}>EP. {ep}</div>
     <div style={{ ...texto, position: "absolute", top: 385, left: 50, width: 980, fontSize: 118, lineHeight: 1.02 }}>{pregunta}</div>
@@ -116,7 +119,7 @@ const Portada: React.FC<PortadaProps> = ({ ep, pregunta, a, b }) => (
 
 const Root: React.FC = () => (
   <>
-    <Still id="FotoPerfil" component={FotoPerfil} width={1080} height={1080} />
+    <Still id="FotoPerfil" component={FotoPerfil} width={1080} height={1080} defaultProps={{ fondo: "azul" as const }} />
     <Still id="Portada" component={Portada} width={1080} height={1920}
       defaultProps={{ ep: 1, pregunta: "¿Qué harías tú?", a: "Arriesgar", b: "Esperar" }} />
   </>

@@ -33,11 +33,10 @@ El arco completo del hermano se irá decidiendo; la regla fija es que alcanzarle
 ### Trasfondo en cada episodio
 
 Cada episodio lleva un detalle corto (una frase de tu padre, tu madre, tu hermano o alguien del pueblo) que
-da personalidad a tu historia y marca la distancia con tu hermano. Ejemplo, episodio 1, tu padre: "¿Esos dos
-equipos? A tu edad, a tu hermano ya lo había fichado el filial del Atlético de Madrid". Lo que se cuente del
+da personalidad a tu historia y marca la distancia con tu hermano. Lo que se cuente del
 pasado queda fijo y no se contradice. La frase dura unos 4 segundos y puede decirla el narrador.
 
-- Tu padre: te compara con tu hermano, casi sin darse cuenta.
+- Tu padre: completa indiferencia contigo; solo se anima al hablar de tu hermano.
 - Tu madre: te defiende, pero se preocupa.
 - Tu hermano: te quiere, pero está lejos y ocupado.
 - El pueblo: te llama "el pequeño".
@@ -46,7 +45,7 @@ Frases de la temporada 1:
 
 | Ep. | Momento | Frase |
 |---|---|---|
-| 1 | Las dos ofertas | Padre: "¿Esos dos equipos? A tu edad, a tu hermano ya lo había fichado el filial del Atleti." |
+| 1 | Las dos ofertas | Padre, sin mirarte: "Elige el que quieras, los dos son muy malos. A tu edad, tu hermano ya estaba en el Atleti." |
 | 2 | Antes de elegir posición | Entrenador: "¿Vienes a ser delantero, como tu hermano?" |
 | 3 | La fiesta | Madre: "Tu hermano no iba a fiestas... o eso nos decía." |
 | 4 | El penalti | Narrador: "Tu padre no ha venido. Hoy juega tu hermano en la tele." |
