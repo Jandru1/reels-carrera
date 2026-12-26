@@ -9,7 +9,8 @@ Qué hace:
   1. Lee la decisión A/B del guion (textos, riesgos y efectos por opción).
   2. Compara los votos. Si hay empate gana la opción más arriesgada ('decision.riesgo');
      si el riesgo también empata se usa '--empate' (o A por defecto) y se anota en el historial.
-  3. Aplica los efectos de la opción ganadora a los atributos de estado.json (0-100).
+  3. Aplica los efectos de la opción ganadora (BIBLIA.md §5): 'media', 'moral' o un atributo
+     (ritmo, tiro, pase, regate, fisico, defensa). La media se recalcula desde los atributos.
   4. Añade la decisión al historial con el resultado ganador y guarda el archivo.
 
 Opciones:
@@ -17,6 +18,7 @@ Opciones:
   --empate A|B     desempate manual cuando hay empate y el riesgo también empata
   --estado RUTA    ruta del estado (por defecto estado.json en la raíz del proyecto)
   --fecha AAAA-MM-DD  fecha del resultado (por defecto, hoy)
+  --efectos JSON   efectos a aplicar en vez de los del guion (p. ej. tras una ruleta: '{"media": 5}')
   --sin-guardar    no escribe el archivo (solo muestra el resultado)
 """
 import argparse
@@ -26,7 +28,51 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ATRIBUTOS_MIN, ATRIBUTOS_MAX = 0, 100
+PRINCIPALES = {
+    "extremo": ("ritmo", "regate", "tiro"),
+    "delantero": ("tiro", "fisico", "ritmo"),
+    "mediapunta": ("pase", "regate", "tiro"),
+}
+SECUNDARIO = {"extremo": "pase", "delantero": "regate", "mediapunta": "ritmo"}
+DE_ATAQUE = ("ritmo", "tiro", "pase", "regate", "fisico")
+ATRIBUTOS = DE_ATAQUE + ("defensa",)
+
+
+def acotar(v, minimo, maximo):
+    return max(minimo, min(maximo, v))
+
+
+def calcular_media(estado):
+    claves = PRINCIPALES.get(estado.get("posicion"), DE_ATAQUE)
+    return round(sum(estado["atributos"][k] for k in claves) / len(claves))
+
+
+def aplicar(estado, cambios):
+    """Aplica los efectos al estado y devuelve {clave: {antes, cambio, despues}} de lo que ha variado."""
+    malas = [k for k in cambios if k not in ATRIBUTOS + ("media", "moral")]
+    if malas:
+        raise SystemExit(f"ERROR: efectos desconocidos: {', '.join(malas)} (válidos: media, moral, {', '.join(ATRIBUTOS)})")
+    pos = estado.get("posicion")
+    if pos is not None and pos not in PRINCIPALES:
+        raise SystemExit(f"ERROR: posición desconocida en el estado: {pos}")
+    at = estado["atributos"]
+    antes = dict(at, moral=estado["moral"], media=calcular_media(estado))
+    puntos = int(cambios.get("media", 0))
+    if puntos:
+        for k in PRINCIPALES.get(pos, DE_ATAQUE):
+            at[k] = acotar(at[k] + puntos, 1, 99)
+        if pos and puntos > 0:  # el secundario sube 1 por cada 2 puntos de media
+            total = estado.get("puntos_secundario", 0) + puntos
+            at[SECUNDARIO[pos]] = acotar(at[SECUNDARIO[pos]] + total // 2, 1, 99)
+            estado["puntos_secundario"] = total % 2
+    for k, v in cambios.items():
+        if k in ATRIBUTOS:
+            at[k] = acotar(at[k] + v, 1, 99)
+    estado["moral"] = acotar(estado["moral"] + cambios.get("moral", 0), 0, 100)
+    estado["media"] = calcular_media(estado)
+    despues = dict(at, moral=estado["moral"], media=estado["media"])
+    return {k: {"antes": antes[k], "cambio": despues[k] - antes[k], "despues": despues[k]}
+            for k in despues if despues[k] != antes[k]}
 
 
 def cargar(ruta):
@@ -60,6 +106,7 @@ def main():
     ap.add_argument("--empate", choices=["A", "B"], default=None)
     ap.add_argument("--estado", default=os.path.join(ROOT, "estado.json"))
     ap.add_argument("--fecha", default=None)
+    ap.add_argument("--efectos", type=json.loads, default=None)
     ap.add_argument("--sin-guardar", action="store_true")
     args = ap.parse_args()
 
@@ -87,16 +134,8 @@ def main():
             ganadora = args.empate or "A"
             desempate = "indicada" if args.empate else "sin_diferencia_de_riesgo"
 
-    cambios = efectos_opcion(decision, ganadora)
-    atributos = estado.setdefault("atributos", {})
-    aplicados = {}
-    for k, v in cambios.items():
-        antes = atributos.get(k, 50)
-        if not isinstance(antes, (int, float)) or isinstance(antes, bool):
-            antes = 50
-        despues = max(ATRIBUTOS_MIN, min(ATRIBUTOS_MAX, antes + v))
-        atributos[k] = despues
-        aplicados[k] = {"antes": antes, "cambio": v, "despues": despues}
+    cambios = args.efectos if args.efectos is not None else efectos_opcion(decision, ganadora)
+    aplicados = aplicar(estado, cambios)
 
     fecha = args.fecha or datetime.date.today().isoformat()
     resultado = f"Ganó la {ganadora}: {texto_opcion(decision, ganadora)}"
@@ -114,7 +153,9 @@ def main():
         "plazo_votacion_horas": estado.get("plazo_votacion_horas", 24),
         "resultado": resultado,
         "cambios": aplicados,
-        "atributos": dict(atributos),
+        "media": estado["media"],
+        "moral": estado["moral"],
+        "atributos": dict(estado["atributos"]),
     }
     historial = estado.setdefault("historial", [])
     historial.append(entrada)

@@ -250,13 +250,12 @@
     },
     "efectos": {
       "A": {
-        "confianza": 6,
-        "nivel": 3,
-        "relacion_hermano": -2
+        "moral": 6,
+        "media": 3
       },
       "B": {
-        "confianza": -3,
-        "nivel": 1
+        "moral": -3,
+        "media": 1
       }
     },
     "miniatura_A": {

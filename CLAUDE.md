@@ -5,8 +5,8 @@
 Serie de Reels (vertical 1080x1920, 30 fps, 30-45 s) sobre la carrera de un futbolista ficticio de 16 años
 (tú). Vives a la sombra de tu hermano (21 años), que acaba de fichar por el Real Madrid. Cada episodio
 termina con una decisión A/B que vota el público ("Comenta A o B"). El protagonista no tiene nombre
-(siempre "tú"); el hermano tampoco (siempre "tu hermano"). Clubes y jugadores ficticios, salvo el Real
-Madrid del hermano.
+(siempre "tú"); el hermano tampoco (siempre "tu hermano"). Jugadores ficticios; los clubes pueden llevar su
+nombre real (`BIBLIA.md` §4).
 
 Excepción, episodio 0: el episodio 0 es una presentación sin votación: presenta al protagonista, su
 entorno, su familia y a su hermano, explica que desde el episodio 1 el público decide en los comentarios
@@ -95,7 +95,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 6 siguiente (control desde el móvil, por decidir). **Episodio 0 aprobado el 25-12-2026** (`guiones/episodio_0.json` → `out/episodio_0.mp4`, 45,6 s; previews `previews/episodio_0_*`); se publica el día del lanzamiento junto al episodio 1. Siguiente contenido: episodio 1. **Instagram `mi.carrera` conectado a Metricool (26-12-2026, plan gratis, marca `optimal.grow`)**; falta probar un borrador (aún no se ha subido nada). Hoja de ruta en `BIBLIA.md` §14; ficha y temporada 1 en `PROPUESTA_CARRERA.md` (pendiente).
+- **Fase**: 6 siguiente (control desde el móvil, por decidir). **Episodio 0 aprobado el 25-12-2026** (`guiones/episodio_0.json` → `out/episodio_0.mp4`, 45,6 s; previews `previews/episodio_0_*`); se publica el día del lanzamiento junto al episodio 1. Siguiente contenido: episodio 1. **Instagram `mi.carrera` conectado a Metricool (26-12-2026, plan gratis, marca `optimal.grow`)**; falta probar un borrador (aún no se ha subido nada). Hoja de ruta en `BIBLIA.md` §14; ficha, reglas y temporadas 1-2 en `BIBLIA.md`; `estado.json` adaptado (ruletas y balance de temporada, a mano).
 - Piezas del episodio 0 reutilizables: `SalaPrensa`, `hermano_prensa`, `camiseta16`, tele con la presentación, cara `sonrisa`, `diaPartido`, `exposicion` por plano, vecinos V4 (`assets/escenarios/vecinos.json`, campo `vecinos`), `GradaPueblo.hueco_familia` (**sin carteles**), `lineal`/`desfase` en encuadres.
 - **Aprobado**: episodio 0 completo (25-12-2026), fase 5 (24-12-2026), fase 4, fase 3, hojas de reparto y personajes, ojeadores y escena de la tele. Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - Pruebas: `guiones/prueba_formato.json` → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` → `out/prueba_ruleta.mp4`. Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.

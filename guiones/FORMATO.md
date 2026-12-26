@@ -124,7 +124,7 @@ animación en ambos planos y la coherencia entre `continua_chute` y `ruleta.resu
 | `duracion` | número (s) | no | 3-4 s (por defecto 3,5) |
 | `miniatura_A`, `miniatura_B` | objeto | no | `{ "de_plano": N, "en": s }`: fotograma 3D del plano N del propio guion que se usa como miniatura. Por defecto: A = primer plano 3D al 50 %, B = último plano 3D al 50 % |
 | `riesgo` | objeto | no | `{ "A": 2, "B": 1 }`: nivel de riesgo de cada opción para la regla de empate (`scripts/registrar_voto.py`) |
-| `efectos` | objeto | no | `{ "A": { "confianza": 6, ... }, "B": { ... } }`: cambios de atributos al ganar esa opción (se aplican en `estado.json` al registrar la votación) |
+| `efectos` | objeto | no | `{ "A": { "media": 3 }, "B": { "moral": -10 } }`: cambios seguros al ganar esa opción (claves: `media`, `moral`, `ritmo`, `tiro`, `pase`, `regate`, `fisico`, `defensa`; reglas en `BIBLIA.md` §5) (se aplican en `estado.json` al registrar la votación) |
 
 La pantalla final usa como fondo el **último plano congelado y desenfocado** con un zoom lento, rótulo
 «Decisión final» y la `pregunta` en grande (la locuta el narrador); debajo, dos tarjetas apiladas (A con
@@ -235,11 +235,11 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 
 ## Estado de la carrera (`estado.json` + `scripts/registrar_voto.py`)
 
-`estado.json` (raíz del proyecto) guarda el estado de la serie: `episodio_actual`, `atributos`
-(`confianza`, `nivel`, `relacion_hermano`, `fama`, valores 0-100), `regla_empate`
-(`"mas_arriesgada"`), `plazo_votacion_horas` (24) y `historial` (una entrada por votación con
-opciones, riesgos, votos, ganadora, empate, cómo se desempató, resultado, cambios de atributos y
-atributos resultantes).
+`estado.json` (raíz del proyecto) guarda el estado de la serie: `episodio_actual`, `temporada`, `edad`,
+`club`, `posicion` (`extremo`, `delantero`, `mediapunta` o `null`), `titular`, `media`, `atributos`, `moral`,
+`media_hermano`, `puntos_secundario`, `regla_empate`, `plazo_votacion_horas` e `historial` (una entrada por
+votación). Qué significa cada dato y cómo cambia: `BIBLIA.md` §5. `club`, `posicion`, `titular`, `temporada`,
+`edad` y `media_hermano` se actualizan a mano; el balance de temporada y las ruletas tampoco se calculan solos.
 
 Para registrar una votación:
 
@@ -250,7 +250,8 @@ python3 scripts/registrar_voto.py guiones/prueba_formato.json --votos-a 120 --vo
 - Lee la decisión A/B y los `riesgo`/`efectos` del guion.
 - Si hay empate, gana la opción más arriesgada (`riesgo` mayor). Si el riesgo también empata, se usa
   `--empate A|B` (o A por defecto) y se anota en el historial.
-- Aplica los `efectos` de la opción ganadora a los atributos (limitados a 0-100), añade la entrada al
-  `historial` y avanza `episodio_actual`.
+- Aplica los `efectos` de la opción ganadora (atributos 1-99, moral 0-100), recalcula la media, añade la
+  entrada al `historial` y avanza `episodio_actual`. Si hubo ruleta, pasa su resultado con
+  `--efectos '{"media": 5}'`.
 - Opciones: `--episodio N`, `--empate A|B`, `--estado RUTA`, `--fecha AAAA-MM-DD`, `--sin-guardar`.
 - Imprime el resultado y sugiere el `resultado_anterior` para el siguiente guion (`"Ganó la A: <texto de la opción>"`).

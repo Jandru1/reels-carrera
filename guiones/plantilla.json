@@ -55,10 +55,10 @@
     },
     "efectos": {
       "A": {
-        "confianza": 5
+        "moral": 5
       },
       "B": {
-        "confianza": -2
+        "moral": -2
       }
     },
     "miniatura_A": {

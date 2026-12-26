@@ -1,15 +1,26 @@
 {
   "serie": "Modo Carrera",
-  "version": 1,
+  "version": 2,
   "episodio_actual": 0,
+  "temporada": 1,
+  "edad": 16,
+  "club": null,
+  "posicion": null,
+  "titular": null,
+  "media": 52,
   "atributos": {
-    "confianza": 45,
-    "nivel": 50,
-    "relacion_hermano": 35,
-    "fama": 10
+    "ritmo": 54,
+    "tiro": 52,
+    "pase": 54,
+    "regate": 50,
+    "fisico": 50,
+    "defensa": 35
   },
+  "moral": 50,
+  "media_hermano": 83,
+  "puntos_secundario": 0,
   "regla_empate": "mas_arriesgada",
   "plazo_votacion_horas": 24,
-  "ultima_actualizacion": "2026-12-24",
+  "ultima_actualizacion": "2026-12-26",
   "historial": []
 }
