@@ -1014,9 +1014,9 @@ const Decision: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden", alignItems: "center", paddingTop: 120 }}>
       <AbsoluteFill style={{ transform: `scale(${1.0 + 0.05 * u})` }}>
-        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} offset={fondoOffset} prev={fondoPrev} blur={18} brillo={0.42} escala={1.12} />
+        <FondoPlano shot={fondoShot} frames={fondoFrames} frameOverride={fondoFrames - 1} offset={fondoOffset} prev={fondoPrev} blur={18} brillo={0.6} escala={1.12} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,10,22,0.72) 0%, rgba(14,10,22,0.50) 45%, rgba(14,10,22,0.78) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,10,22,0.64) 0%, rgba(14,10,22,0.40) 45%, rgba(14,10,22,0.70) 100%)" }} />
       <div style={{ zIndex: 2, textAlign: "center", opacity: Math.min(1, 0.55 + head * 0.45), transform: `translateY(${(1 - head) * 30}px)`, maxWidth: 980, paddingLeft: 30, paddingRight: 30 }}>
         <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 800, letterSpacing: 7, color: "#ffd166", textTransform: "uppercase", marginBottom: 10, textShadow: "0 3px 12px rgba(0,0,0,0.9)" }}>
           Decisión final

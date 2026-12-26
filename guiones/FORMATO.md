@@ -150,6 +150,8 @@ La pantalla usa como fondo el **último plano congelado y desenfocado** con un z
 «Modo Carrera», el texto `grande` en mayúsculas con entrada y flotación suaves, y el texto `pequeno` en
 una caja redonda oscura, ambos locutados por el narrador. No hay subtítulos en esta pantalla.
 
+Las frases de más de 5 palabras salen en el subtítulo en trozos cortos (lo hace el motor).
+
 ## Encuadres con nombre (`assets/escenarios/encuadres.json`)
 
 Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicion`, `objetivo`, `fov`),

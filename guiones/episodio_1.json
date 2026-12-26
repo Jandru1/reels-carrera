@@ -3,7 +3,7 @@
   "titulo": "Dos ofertas",
   "episodio": 1,
   "prueba": false,
-  "duracion_objetivo": 40.1,
+  "duracion_objetivo": 42.35,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Chutas a portería.",
@@ -14,7 +14,7 @@
   "ruleta": null,
   "planos": [
     {
-      "duracion": 2.8,
+      "duracion": 3.4,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
@@ -42,7 +42,7 @@
       "locucion": "[tense, hushed] Este disparo... te puede sacar del pueblo."
     },
     {
-      "duracion": 2.8,
+      "duracion": 3.55,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -77,7 +77,7 @@
       "locucion": "[excited] ¡Gol! Y dos ojeadores apuntan tu nombre."
     },
     {
-      "duracion": 2.6,
+      "duracion": 2.3,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -100,14 +100,14 @@
       "narrador": "Tu media es de cincuenta y dos.",
       "sfx": [],
       "vineta": null,
-      "exposicion": 0.6,
+      "exposicion": 0.55,
       "tarjeta": {
         "quien": "tu",
         "media": 52
       }
     },
     {
-      "duracion": 2.8,
+      "duracion": 2.55,
       "escenario": {
         "nombre": "SalaPrensa",
         "hora": "atardecer",
@@ -138,14 +138,14 @@
       "palabra_clave": "hermano"
     },
     {
-      "duracion": 6.6,
+      "duracion": 7.0,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
         "publico": false
       },
       "encuadre": "GradaPueblo.ojeadores_primer_plano",
-      "camara": "fijo",
+      "camara": "acercamiento",
       "personajes": [
         {
           "nombre": "ojeador1",
@@ -163,10 +163,14 @@
       "balon": null,
       "narrador": "Te llegan dos ofertas. Atlético Miraflor: más nivel, pero un cuarenta por ciento de ser suplente.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "exposicion": 1.25,
+      "camara_parametros": {
+        "zoom": 1.25
+      }
     },
     {
-      "duracion": 3.0,
+      "duracion": 3.55,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -197,7 +201,7 @@
       "vineta": null
     },
     {
-      "duracion": 2.8,
+      "duracion": 2.95,
       "escenario": {
         "nombre": "CasaFamiliar",
         "hora": "atardecer",
@@ -225,7 +229,7 @@
       "vineta": null
     },
     {
-      "duracion": 5.0,
+      "duracion": 4.6,
       "escenario": {
         "nombre": "CasaFamiliar",
         "hora": "atardecer",
@@ -257,7 +261,7 @@
       "locucion": "[flat, bored, indifferent] «Los dos son muy malos. A tu edad, tu hermano ya estaba en el Atleti.»"
     },
     {
-      "duracion": 4.4,
+      "duracion": 5.05,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
@@ -279,7 +283,7 @@
       "palabra_clave": "media"
     },
     {
-      "duracion": 3.8,
+      "duracion": 3.9,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -318,7 +322,7 @@
     },
     "miniatura_B": {
       "de_plano": 6,
-      "en": 1.0
+      "en": 3.4
     }
   },
   "cierre": null

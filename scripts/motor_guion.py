@@ -596,13 +596,34 @@ def validar(guion, personajes_ok, anims_ok):
     return errores, avisos
 
 
+MAX_PALABRAS_SUB = 5   # las frases largas se muestran en trozos, para que el subtítulo no tape la imagen
+
+
 def con_frases(palabras):
-    """Añade índice de frase a cada palabra (cambia al terminar en . ! ? …)."""
-    out, sid = [], 0
+    """Añade índice de frase (trozo de subtítulo) a cada palabra: cambia al terminar en . ! ? … y,
+    en frases largas, cada pocas palabras (antes en una coma o dos puntos)."""
+    frases, actual = [], []
     for w in palabras:
-        out.append({**w, "sentence": sid})
+        actual.append(w)
         if w["word"].rstrip('"»)]').endswith((".", "!", "?", "…")):
-            sid += 1
+            frases.append(actual)
+            actual = []
+    if actual:
+        frases.append(actual)
+    out, sid = [], 0
+    for frase in frases:
+        # trozos del mismo tamaño (6 palabras -> 3 + 3, no 5 + 1)
+        trozo = math.ceil(len(frase) / math.ceil(len(frase) / MAX_PALABRAS_SUB))
+        n = 0
+        for k, w in enumerate(frase):
+            out.append({**w, "sentence": sid})
+            n += 1
+            quedan = len(frase) - k - 1
+            pausa = w["word"].rstrip('"»)]').endswith((",", ":", ";"))
+            if quedan >= 2 and ((pausa and n >= 3) or n >= trozo):
+                sid += 1
+                n = 0
+        sid += 1
     return out
 
 
