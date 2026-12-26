@@ -3,7 +3,7 @@
   "titulo": "Dos ofertas",
   "episodio": 1,
   "prueba": false,
-  "duracion_objetivo": 43.15,
+  "duracion_objetivo": 42.89,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Chutas a portería.",
@@ -48,7 +48,7 @@
         }
       ],
       "vineta": null,
-      "locucion": "[tense, hushed] Este disparo... te puede sacar del pueblo."
+      "locucion": "[calm, serious, storytelling] Este disparo te puede sacar del pueblo."
     },
     {
       "duracion": 3.55,
@@ -147,7 +147,7 @@
       "palabra_clave": "hermano"
     },
     {
-      "duracion": 2.2,
+      "duracion": 2.09,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -175,7 +175,7 @@
       "vineta": null
     },
     {
-      "duracion": 5.6,
+      "duracion": 5.45,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",

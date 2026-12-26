@@ -973,7 +973,7 @@ def main():
     r = subprocess.run([
         "npx", "remotion", "render", "MotorGuion", out_path,
         f"--props={props_path}", "--codec=h264", "--crf=16", "--pixel-format=yuv420p",
-        "--timeout=120000",
+        "--timeout=300000", "--concurrency=3",
     ], cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         print("\n".join((r.stderr or r.stdout).strip().splitlines()[-25:]))
