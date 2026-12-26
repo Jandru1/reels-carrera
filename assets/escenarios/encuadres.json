@@ -252,6 +252,42 @@
     ],
     "pie": "right"
    }
+  },
+  "antes_chute": {
+   "descripcion": "La espera antes del chute: tú de frente, quieto y concentrado, con el balón en los pies.",
+   "posicion": [
+    14.1,
+    1.45,
+    1.8
+   ],
+   "objetivo": [
+    10.2,
+    1.08,
+    0.42
+   ],
+   "fov": 36,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      10.2,
+      0,
+      0.45
+     ],
+     "yaw": -1.85
+    }
+   },
+   "balon": {
+    "modo": "chute",
+    "desde": "tu",
+    "contacto": 99,
+    "vuelo": 0.8,
+    "objetivo": [
+     20.02,
+     1.3,
+     1.9
+    ],
+    "pie": "right"
+   }
   }
  },
  "GradaPueblo": {
@@ -590,6 +626,75 @@
      -1.0
     ]
    }
+  },
+  "ojeadores_expectantes": {
+   "descripcion": "Los dos ojeadores, más cerca y algo de lado, pendientes del chute.",
+   "posicion": [
+    -1.0,
+    1.7,
+    9.4
+   ],
+   "objetivo": [
+    -0.1,
+    1.2,
+    15.5
+   ],
+   "fov": 38,
+   "personajes": {
+    "ojeador1": {
+     "posicion": [
+      -0.85,
+      0,
+      15.01
+     ],
+     "asiento": 0.48
+    },
+    "ojeador2": {
+     "posicion": [
+      0.55,
+      0,
+      15.96
+     ],
+     "asiento": 0.9
+    }
+   },
+   "miradas": {
+    "campo": [
+     12,
+     1.0,
+     -1.0
+    ]
+   },
+   "vecinos": [
+    [
+     2,
+     -1.5
+    ],
+    [
+     2,
+     -0.25
+    ],
+    [
+     2,
+     1.25
+    ],
+    [
+     1,
+     -1.95
+    ],
+    [
+     1,
+     1.75
+    ],
+    [
+     0,
+     1.7
+    ],
+    [
+     2,
+     0.5
+    ]
+   ]
   }
  },
  "CasaFamiliar": {
