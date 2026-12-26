@@ -173,7 +173,9 @@ Antes de presentarlo, un concepto no cambia ni aparece en pantalla.
 3. Consecuencias: escena 3D y cambios de atributos.
 4. Nueva situación: el problema o la oportunidad.
 5. Decisión A/B con el riesgo insinuado.
-6. Cierre: "Comenta A o B". Votación de 24 h por mayoría; en caso de empate, gana la opción más arriesgada.
+6. Cierre: "Comenta A o B". Votación de 24 h: publicamos nosotros dos comentarios, "A" y "B", y gana el que
+   tenga más "me gusta" (no se cuentan los comentarios sueltos); en caso de empate, gana la opción más
+   arriesgada. El guion y la pantalla siguen diciendo "comenta".
 
 ## 9. Estilo audiovisual
 

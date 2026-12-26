@@ -34,9 +34,15 @@ Modelo: Sonnet. Si no lo consigue, cambia a Opus.
 2. Revisa su lista y responde "adelante".
 3. Cuando te guste, di: "Apruebo el episodio N".
 
+## Al publicar
+
+1. Escribe dos comentarios desde la cuenta: uno "A" y otro "B".
+2. Fíjalos arriba, para que la gente los vea primero.
+
 ## Después de publicar (a las 24 h)
 
-1. Di: "Votos del episodio N: A <votos>, B <votos>".
+1. Mira los "me gusta" de tus dos comentarios.
+2. Di: "Votos del episodio N: A <me gusta>, B <me gusta>".
 
 ## Si algo falla
 
