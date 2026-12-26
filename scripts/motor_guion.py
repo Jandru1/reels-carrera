@@ -598,6 +598,17 @@ def con_frases(palabras):
     return out
 
 
+def _locucion(bloque, texto):
+    """Texto que se manda a la voz: 'locucion' (el mismo texto con [indicaciones] de emoción) o el texto."""
+    loc = (bloque.get("locucion") or "").strip()
+    if not loc:
+        return texto
+    solo = lambda t: "".join(c for c in re.sub(r"\[[^\]]*\]", " ", t).lower() if c.isalnum())
+    if solo(loc) != solo(texto):
+        raise SystemExit(f"ERROR: 'locucion' no dice lo mismo que el texto: «{texto}». No se ha renderizado nada.")
+    return loc
+
+
 def _voz(texto, ctx, speed=None):
     """Devuelve {"audio", "words", ...} para un texto, con caché por hash en assets/audio/motor_*.mp3."""
     cfg = open(os.path.join(ROOT, "config", "voz.json"), encoding="utf-8").read()
@@ -680,7 +691,7 @@ def generar_voces(guion, slug):
         ruleta = {**rul, "duracion": dur, "audio": "", "words": []}
         texto = (rul.get("narrador") or "").strip()
         if texto:
-            v = _voz(texto, "ruleta")
+            v = _voz(_locucion(rul, texto), "ruleta")
             fin = v["words"][-1]["end"] if v["words"] else 0.0
             if fin > dur + 0.05:
                 raise SystemExit(
@@ -702,7 +713,7 @@ def generar_voces(guion, slug):
                 )
             voces.append({"audio": "", "words": []})
             continue
-        v = _voz(texto, f"plano {i}")
+        v = _voz(_locucion(p, texto), f"plano {i}")
         palabras = v["words"]
         if palabras:
             fin = palabras[-1]["end"]
@@ -733,7 +744,7 @@ def generar_voces(guion, slug):
     if isinstance(dec, dict):
         dur = float(dec.get("duracion", DECISION_DUR_DEF))
         texto = dec["pregunta"].strip()
-        v = _voz(texto, "pregunta final")
+        v = _voz(_locucion(dec, texto), "pregunta final")
         fin = v["words"][-1]["end"] if v["words"] else 0.0
         if fin > dur + 0.05:
             raise SystemExit(
@@ -747,7 +758,7 @@ def generar_voces(guion, slug):
     if isinstance(cie, dict):
         dur = float(cie.get("duracion", CIERRE_DUR_DEF))
         texto = texto_cierre(cie)
-        v = _voz(texto, "cierre")
+        v = _voz(_locucion(cie, texto), "cierre")
         fin = v["words"][-1]["end"] if v["words"] else 0.0
         if fin > dur + 0.05:
             raise SystemExit(
@@ -917,6 +928,7 @@ def main():
     r = subprocess.run([
         "npx", "remotion", "render", "MotorGuion", out_path,
         f"--props={props_path}", "--codec=h264", "--crf=16", "--pixel-format=yuv420p",
+        "--timeout=120000",
     ], cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         print("\n".join((r.stderr or r.stdout).strip().splitlines()[-25:]))

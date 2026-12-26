@@ -53,13 +53,21 @@ def palabras_desde_alignment(a):
             actual["end"] = round(ends[i], 4)
     if actual:
         palabras.append(actual)
-    return palabras
+    # fuera las indicaciones de emoción: [excited, like breaking news]
+    limpias, dentro = [], False
+    for p in palabras:
+        dentro = dentro or p["word"].startswith("[")
+        if not dentro:
+            limpias.append(p)
+        elif p["word"].endswith("]"):
+            dentro = False
+    return limpias
 
 
 def generar(texto, nombre, speed=None):
     cfg = json.load(open(CONFIG, encoding="utf-8"))
     voice_settings = dict(cfg.get("voice_settings", {}))
-    if speed is not None:
+    if speed is not None and not cfg.get("model_id", "").startswith("eleven_v4"):
         voice_settings["speed"] = speed
     api_key = leer_env("ELEVENLABS_API_KEY")
     url = (

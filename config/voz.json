@@ -1,15 +1,12 @@
 {
-  "voice_id": "JBFqnCBsd6RMkjVDRZzb",
-  "name": "George",
+  "voice_id": "tPj27q4aRdkqwcZ2tKGY",
+  "name": "Luca",
   "provider": "elevenlabs",
-  "model_id": "eleven_multilingual_v2",
+  "model_id": "eleven_v4",
   "voice_settings": {
-    "stability": 0.55,
-    "similarity_boost": 0.8,
-    "style": 0.4,
-    "speed": 0.85,
-    "use_speaker_boost": true
+    "stability": 0.5,
+    "similarity_boost": 0.75
   },
   "output_format": "mp3_44100_128",
-  "notes": "Voz predeterminada de ElevenLabs (gratis). Deja de funcionar el 31-12-2026. Sustituir antes del lanzamiento por voz de plan Starter (ej. Luca tPj27q4aRdkqwcZ2tKGY u otra voz Infinity)."
+  "notes": "Voz oficial (plan Starter, con uso comercial). Eleven v4: la emoción se indica con etiquetas en inglés entre corchetes en el campo 'locucion' del guion; no admite speed ni style."
 }

@@ -86,7 +86,7 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Sonido
 
-- **Voz del narrador**: definida en `config/voz.json` (ID, modelo, voice_settings, output_format). Cambiar de voz = editar solo ese archivo. Actual: **George** (`JBFqnCBsd6RMkjVDRZzb`, premade ElevenLabs, gratis). **George deja de funcionar el 31-12-2026**: hay que sustituirla antes del lanzamiento (opción prevista: plan Starter y la voz Luca `tPj27q4aRdkqwcZ2tKGY` u otra voz Infinity).
+- **Voz del narrador**: definida en `config/voz.json`. Cambiar de voz = editar solo ese archivo. Actual: **Luca** (`tPj27q4aRdkqwcZ2tKGY`, modelo `eleven_v4`, plan Starter de ElevenLabs con uso comercial). La emoción va en el campo `locucion` del guion (ver `guiones/FORMATO.md`).
 - **Narrador con marcas de palabra**: `POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128`, parámetros desde `config/voz.json`. Respuesta JSON: `audio_base64` → `assets/audio/narrador.mp3`; `alignment` → `assets/audio/narrador_alignment.json`. Consumo = caracteres del texto (86 en la prueba).
 - **Script de voz reutilizable**: `python3 scripts/generar_voz.py "texto" nombre_salida` lee la voz y ajustes de `config/voz.json` y `ELEVENLABS_API_KEY` de `.env`, llama a ElevenLabs con timestamps y guarda `assets/audio/<nombre>.mp3` y `assets/audio/<nombre>_words.json` (`word`, `start`, `end`). Probado con "Tu hermano ya juega en el Real Madrid." (`prueba_voz_script`, 38 caracteres).
 - **Marcas de palabra**: `python3 scripts/gen_audio_prueba_sonido.py` convierte `narrador_alignment.json` en `src/videos/pruebaB3D/narrador_timings.json` (`word`, `start`, `end`, `sentence`).
@@ -95,11 +95,12 @@ Mixamo (FBX vía FBXLoader) para fútbol complejo; animación por código para l
 
 ## Estado actual
 
-- **Fase**: 6 siguiente (control desde el móvil, por decidir). **Episodio 0 aprobado el 25-12-2026** (`guiones/episodio_0.json` → `out/episodio_0.mp4`, 45,6 s; previews `previews/episodio_0_*`); se publica el día del lanzamiento junto al episodio 1. Siguiente contenido: episodio 1.
+- **Fase**: 6 siguiente (control desde el móvil, por decidir). **Episodio 0 aprobado el 25-12-2026** (`guiones/episodio_0.json` → `out/episodio_0.mp4`, 45,6 s; previews `previews/episodio_0_*`); se publica el día del lanzamiento junto al episodio 1. Siguiente contenido: episodio 1. **Instagram `mi.carrera` conectado a Metricool (26-12-2026, plan gratis, marca `optimal.grow`)**; falta probar un borrador (aún no se ha subido nada).
 - Piezas del episodio 0 reutilizables: `SalaPrensa`, `hermano_prensa`, `camiseta16`, tele con la presentación, cara `sonrisa`, `diaPartido`, `exposicion` por plano, vecinos V4 (`assets/escenarios/vecinos.json`, campo `vecinos`), `GradaPueblo.hueco_familia` (**sin carteles**), `lineal`/`desfase` en encuadres.
 - **Aprobado**: episodio 0 completo (25-12-2026), fase 5 (24-12-2026), fase 4, fase 3, hojas de reparto y personajes, ojeadores y escena de la tele. Sonido (fase 2) sin aprobar (`out/prueba_sonido.mp4`); catálogo sentado pendiente de revisar.
 - Pruebas: `guiones/prueba_formato.json` → `out/prueba_formato.mp4`; `guiones/prueba_ruleta.json` → `out/prueba_ruleta.mp4`. Estado de carrera: `estado.json` y `scripts/registrar_voto.py <guion> --votos-a N --votos-b N`.
 - **Aspecto oficial (aprobado 26-12-2026)**: muñeco mejorado + estilo cómic sobre campo de tierra. `out/episodio_0.mp4` es esa versión, aprobada (anteriores: `episodio_0_sin_comic.mp4`, `episodio_0_anterior.mp4`).
+- **Voz oficial (26-12-2026)**: Luca v4 con emociones. `out/episodio_0.mp4` rehecho con ella (39,1 s), **pendiente de aprobación** (anterior: `episodio_0_george.mp4`).
 - **Repo**: https://github.com/Jandru1/reels-carrera (público). Push normal falla 401 en el POST; subir con cabecera `http.extraheader` Basic del token de `gh auth token`.
 
 ## Biblia del proyecto

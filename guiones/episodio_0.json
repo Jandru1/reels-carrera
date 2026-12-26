@@ -3,7 +3,7 @@
   "titulo": "Este eres tú",
   "episodio": 0,
   "prueba": false,
-  "duracion_objetivo": 46.1,
+  "duracion_objetivo": 39.1,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Tu hermano, sentado en una rueda de prensa, levanta la camiseta blanca con el 16 mientras destellan los flashes.",
@@ -14,7 +14,7 @@
   "ruleta": null,
   "planos": [
     {
-      "duracion": 3.5,
+      "duracion": 2.95,
       "escenario": {
         "nombre": "SalaPrensa",
         "hora": "atardecer",
@@ -45,10 +45,11 @@
           "volumen": 0.4
         }
       ],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[excited, like breaking news] ¡Tu hermano acaba de fichar por el Real Madrid! [short pause]"
     },
     {
-      "duracion": 1.65,
+      "duracion": 2.25,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
@@ -66,10 +67,11 @@
       "balon": "pie",
       "narrador": "Y tú sigues aquí.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[lower, wistful] Y tú... sigues aquí."
     },
     {
-      "duracion": 4.05,
+      "duracion": 3.6,
       "escenario": {
         "nombre": "SalaPrensa",
         "hora": "atardecer",
@@ -92,10 +94,11 @@
       "balon": null,
       "narrador": "Veintiún años. El más talentoso de la familia.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[warm, admiring] Veintiún años. El más talentoso de la familia."
     },
     {
-      "duracion": 4.6,
+      "duracion": 3.32,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
@@ -123,10 +126,11 @@
       "balon": null,
       "narrador": "Tú tienes dieciséis. Juegas en el equipo de tu pueblo.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[calm, intimate] Tú tienes dieciséis. Juegas en el equipo de tu pueblo."
     },
     {
-      "duracion": 4.4,
+      "duracion": 4.08,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -150,10 +154,11 @@
       "palabra_clave": "ambiciones",
       "sfx": [],
       "vineta": null,
-      "exposicion": 0.6
+      "exposicion": 0.6,
+      "locucion": "[quietly] Un equipo pequeño. [determined, building intensity] Muchísimo más pequeño que tus ambiciones."
     },
     {
-      "duracion": 5.15,
+      "duracion": 4.4,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -184,10 +189,11 @@
       "narrador": "Hoy juegas tu partido. Corre el rumor: vienen dos ojeadores.",
       "palabra_clave": "ojeadores",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[energetic] Hoy juegas tu partido. [hushed, suspenseful] Corre el rumor: vienen dos ojeadores."
     },
     {
-      "duracion": 2.25,
+      "duracion": 1.7,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -203,10 +209,11 @@
       "vineta": null,
       "camara_parametros": {
         "zoom": 1.15
-      }
+      },
+      "locucion": "[sad, slow] Pero tu familia no ha venido."
     },
     {
-      "duracion": 2.7,
+      "duracion": 2.12,
       "escenario": {
         "nombre": "CasaFamiliar",
         "hora": "atardecer",
@@ -240,10 +247,11 @@
       "vineta": null,
       "camara_parametros": {
         "distancia": -0.6
-      }
+      },
+      "locucion": "Están en casa, viendo la tele."
     },
     {
-      "duracion": 3.3,
+      "duracion": 2.68,
       "escenario": {
         "nombre": "CasaFamiliar",
         "hora": "atardecer",
@@ -264,10 +272,11 @@
           "volumen": 0.45
         }
       ],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[bitter, softly] Y en la tele, la presentación de tu hermano."
     },
     {
-      "duracion": 4.6,
+      "duracion": 3.98,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
@@ -295,10 +304,11 @@
       "balon": "pie",
       "narrador": "Hoy juegas delante de dos ojeadores. Y sin los tuyos.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[tense, intense] Hoy juegas delante de dos ojeadores. [quiet, emotional] Y sin los tuyos."
     },
     {
-      "duracion": 2.65,
+      "duracion": 2.1,
       "escenario": {
         "nombre": "CampoPueblo",
         "hora": "atardecer",
@@ -320,10 +330,11 @@
       "balon": "pie",
       "narrador": "A partir de mañana, tú decides.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "locucion": "[confident, inviting] A partir de mañana, tú decides."
     },
     {
-      "duracion": 3.65,
+      "duracion": 2.9,
       "escenario": {
         "nombre": "GradaPueblo",
         "hora": "atardecer",
@@ -344,7 +355,8 @@
       "balon": null,
       "narrador": "Cada paso de esta carrera, en los comentarios.",
       "sfx": [],
-      "vineta": null
+      "vineta": null,
+      "locucion": "Cada paso de esta carrera, en los comentarios."
     }
   ],
   "decision": null,
@@ -352,6 +364,7 @@
     "grande": "Tu carrera empieza en el episodio 1",
     "pequeno": "Síguenos para decidir",
     "duracion": 3.0,
-    "narrador": "Tu carrera empieza en el episodio 1."
+    "narrador": "Tu carrera empieza en el episodio 1.",
+    "locucion": "[epic, powerful] ¡Tu carrera empieza en el episodio 1!"
   }
 }
