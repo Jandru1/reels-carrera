@@ -9,7 +9,7 @@ import { useThree } from "@react-three/fiber";
 import { EstiloComic } from "../videos/motor/EstiloComic";
 import { buildMuneco, PROTAGONISTA } from "../videos/variantes/muneco";
 
-const TINTA = "#171019", COLOR_A = "#e8344e", COLOR_B = "#1f6fe0";
+const TINTA = "#171019", COLOR_A = "#1f9e52", COLOR_B = "#e8344e";
 const FUENTE = "'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif";
 
 // Rótulo en la espalda, pegado a la camiseta (el protagonista no tiene nombre: es "TÚ")
