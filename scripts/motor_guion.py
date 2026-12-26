@@ -609,6 +609,22 @@ def _locucion(bloque, texto):
     return loc
 
 
+VOZ_MIN_DB = -23.0     # volumen medio mínimo de cada frase: las susurradas se suben para que se oigan
+
+
+def _nivelar(origen, destino):
+    """Copia la voz a `destino`, subiendo las frases que han salido demasiado bajas."""
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", origen, "-af", "volumedetect", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    medio = float(re.search(r"mean_volume: (-?[\d.]+) dB", r.stderr).group(1))
+    if medio >= VOZ_MIN_DB:
+        shutil.copyfile(origen, destino)
+        return
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", origen, "-af",
+                    f"volume={VOZ_MIN_DB - medio:.1f}dB,alimiter=limit=0.89:level=disabled",
+                    "-c:a", "libmp3lame", "-b:a", "128k", destino], check=True)
+
+
 def _voz(texto, ctx, speed=None):
     """Devuelve {"audio", "words", ...} para un texto, con caché por hash en assets/audio/motor_*.mp3."""
     cfg = open(os.path.join(ROOT, "config", "voz.json"), encoding="utf-8").read()
@@ -630,10 +646,10 @@ def _voz(texto, ctx, speed=None):
     else:
         print(f"Voz {ctx}: caché ({nombre})")
     dest = os.path.join(ROOT, "public", "audio", "motor", nombre + ".mp3")
-    shutil.copyfile(mp3, dest)
+    _nivelar(mp3, dest)
     data = json.load(open(wjson, encoding="utf-8"))
     palabras = con_frases(data.get("words", []))
-    return {"audio": f"audio/motor/{nombre}.mp3", "words": palabras, "mp3": mp3, "nombre": nombre}
+    return {"audio": f"audio/motor/{nombre}.mp3", "words": palabras, "mp3": dest, "nombre": nombre}
 
 
 def _acortar_voz(v, objetivo, ctx):

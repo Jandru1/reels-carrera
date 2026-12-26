@@ -147,6 +147,7 @@ Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 * Detalle al pedir diseños: ver CLAUDE.md (regla 13).
 * Personajes sentados (sofá, banco): ver guiones/FORMATO.md (tabla de encuadres y nota de `asiento`).
 * Parada de la ruleta: ver guiones/FORMATO.md («Notas de montaje»).
+* La voz del narrador se tiene que oír siempre: ver guiones/FORMATO.md («El narrador manda»). Comprobar el volumen en las frases suaves y donde haya aplausos o ambiente.
 * Sonido de la ruleta: tics y golpe de parada a volumen bajo (0,21 y 0,45); a 0,42 y 0,9 tapan la música.
 * Cámara `latigo`: solo si el guion pide un giro. Para presentar a un personaje justo después de un corte, empezar con `fijo` y enseñarlo desde el primer fotograma.
 * Sonidos: efectos reales de bibliotecas CC0 (BigSoundBank), no generados por código; créditos en `assets/audio/CREDITOS.md`.

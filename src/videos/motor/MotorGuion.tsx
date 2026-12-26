@@ -1259,7 +1259,19 @@ export const MotorGuion: React.FC<MotorGuionProps> = ({ guion, voces, intro, rul
               const from = Math.round((s.en ?? 0) * FPS);
               return (
                 <Sequence key={k} from={from} durationInFrames={90}>
-                  <Audio src={staticFile(def.file)} volume={s.volumen ?? def.vol} />
+                  <Audio
+                    src={staticFile(def.file)}
+                    volume={
+                      // el narrador manda: aplausos y ambiente casi desaparecen mientras habla
+                      s.nombre === "aplauso" || s.nombre === "ambiente_tele"
+                        ? (f: number) => {
+                            const tg = (inicioVisual[i] + from + f) / FPS;
+                            const habla = spans.some(([a, b]) => tg >= a - 0.2 && tg <= b + 0.2);
+                            return (s.volumen ?? def.vol) * (habla ? 0.12 : 0.6);
+                          }
+                        : s.volumen ?? def.vol
+                    }
+                  />
                 </Sequence>
               );
             })}

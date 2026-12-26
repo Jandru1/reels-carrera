@@ -203,6 +203,7 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
   `sentado_celebrar`, `sentado_gritar` (requieren que el sitio del encuadre tenga `asiento`).
 - **Música**: `musica_tension` (base rítmica a 90 BPM con percusión suave y bajo; bucle de 8 s sin cortes).
 - **Efectos**: `chute` (0.55), `red` (0.80), `destello` (0.35), `aplauso` (0.50), `ambiente_tele` (0.45) — volumen por defecto entre paréntesis.
+- **El narrador manda**: ningún sonido puede taparlo. El motor baja `aplauso` y `ambiente_tele` mientras habla y sube las frases de voz que salen demasiado bajas (susurros, tristeza).
 - **Viñetas**: como máximo 1 por episodio, solo en el momento clave; siempre generadas desde un plano 3D del propio guion (`vineta.tipo = "comic"`).
 - **Ritmo**: ningún plano puede estar sin voz más de 1,5 s salvo que lleve `motivo_sin_voz`.
 - **Cierre**: `cierre` solo en episodios sin votación (episodio 0); `decision` y `cierre` son excluyentes.
