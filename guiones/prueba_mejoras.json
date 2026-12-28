@@ -3,7 +3,7 @@
   "titulo": "Prueba de mejoras de imagen",
   "episodio": 1,
   "prueba": true,
-  "duracion_objetivo": 6.9,
+  "duracion_objetivo": 16.55,
   "voz": "config/voz.json",
   "gancho": {
     "que_se_ve": "Chutas a portería.",
@@ -111,6 +111,54 @@
       ],
       "vineta": null,
       "motivo_sin_voz": "El chute y la celebración se cuentan solos, con el golpe y la red."
+    },
+    {
+      "duracion": 4.6,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.padre_primer_plano",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.15
+      },
+      "personajes": [
+        {
+          "nombre": "padre",
+          "animacion": "sentado",
+          "expresion": "neutral",
+          "sostiene": "movil_pasa"
+        }
+      ],
+      "balon": null,
+      "narrador": "«Los dos son muy malos. A tu edad, tu hermano ya estaba en el Atleti.»",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[flat, bored, indifferent] «Los dos son muy malos. A tu edad, tu hermano ya estaba en el Atleti.»"
+    },
+    {
+      "duracion": 5.05,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.tu_balon",
+      "camara": "seguimiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "correr_2_alta_calidad",
+          "expresion": "ambicion"
+        }
+      ],
+      "balon": "pie",
+      "narrador": "Elijas lo que elijas, tu media subirá. Cuánto, depende de ti.",
+      "sfx": [],
+      "vineta": null,
+      "palabra_clave": "media"
     }
   ],
   "decision": null,

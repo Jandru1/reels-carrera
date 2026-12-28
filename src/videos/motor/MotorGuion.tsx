@@ -20,7 +20,7 @@ import { SalaPrensa } from "../escenarios/SalaPrensa";
 import { Vestuario } from "../escenarios/Vestuario";
 import { EstadioGrande } from "../escenarios/EstadioGrande";
 import { LuzPersonaje, PersonajeAnimado, PersonajeSentado, PiesPose, SOL_ESCENARIO } from "../escenarios/personajes";
-import { Color, Mejoras, hayMejoras } from "./Mejoras";
+import { Brillo, Color, Mejoras, hayMejoras } from "./Mejoras";
 import { Expr, MunecoConfig } from "../variantes/muneco";
 import encuadresJson from "../../../assets/escenarios/encuadres.json";
 import tu from "../../../assets/reparto/tu.json";
@@ -616,7 +616,7 @@ const Escena3D: React.FC<{
     : 0;
 
   return (
-    <>
+    <Envoltura activa={hayMejoras()}>
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
       {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
       {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
@@ -667,9 +667,15 @@ const Escena3D: React.FC<{
       {hayMejoras() && <Mejoras campo={escNom === "CampoPueblo"} foco={enc.objetivo} />}
       <EstiloComic />
     </ThreeCanvas>
-    {hayMejoras() && <Color exterior={escNom === "CampoPueblo" || escNom === "GradaPueblo"} />}
-    </>
+    {hayMejoras() && <Color exterior={escNom === "CampoPueblo" || escNom === "GradaPueblo"} frame={fa} />}
+    </Envoltura>
   );
+};
+
+const Envoltura: React.FC<{ activa: boolean; children: React.ReactNode }> = ({ activa, children }) => {
+  if (!activa) return <>{children}</>;
+  const [lienzo, ...encima] = React.Children.toArray(children);
+  return <><Brillo>{lienzo}</Brillo>{encima}</>;
 };
 
 const ESCENAS: Record<string, React.FC<{ hora?: "atardecer" | "noche"; publico?: boolean }>> = {
