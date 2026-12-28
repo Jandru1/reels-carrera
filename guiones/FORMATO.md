@@ -47,6 +47,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `resultado_anterior` | texto o `null` | no | Resumen inicial: si existe, el vídeo empieza con ese texto grande **sobre el primer plano, que ya está en movimiento**, durante 1-1,5 s como máximo, locutado por el narrador. Formato obligatorio `"Ganó la A: <texto de la opción ganadora>"` (p. ej. `"Ganó la A: aceptas la prueba"`); la validación falla si falta la opción. El plano 1 no puede ser viñeta. La voz se genera más rápida y se comprime para caber en 1,46 s; si no cabe, error |
 | `ruleta` | objeto o `null` | no | Ruleta animada determinista que se inserta tras el plano que decide (`despues_de_plano`). Ver «Ruleta» |
 | `planos` | lista | sí | Uno o más planos (ver abajo) |
+| `mejoras` | true/false | no | **En prueba**: sombras del sol, maleza y piedras en el campo y color de atardecer (`src/videos/motor/Mejoras.tsx`). Sin aprobar |
 | `decision` | objeto o `null` | no | Pantalla A/B final de 3-4 s con dos tarjetas apiladas y miniaturas 3D. Ver «Pantalla A/B y estado de la carrera». Excluyente con `cierre` |
 | `cierre` | objeto o `null` | no | Pantalla final de cierre de 2-3 s para episodios sin votación (texto grande y texto pequeño sobre el último plano desenfocado, locutados por el narrador). Excluyente con `decision`: un guion lleva uno de los dos. Ver «Pantalla de cierre» |
 
