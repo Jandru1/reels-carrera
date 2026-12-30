@@ -7,8 +7,9 @@
 // La voz se genera antes con scripts/generar_voz.py (lo hace scripts/motor_guion.py).
 import React, { useEffect, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, getInputProps } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
+import { Caras, type CambioCara } from "./Caras";
 import { EstiloComic } from "./EstiloComic";
 import { MotorTarjeta, Tarjeta } from "./Tarjeta";
 import { useThree } from "@react-three/fiber";
@@ -20,7 +21,7 @@ import { SalaPrensa } from "../escenarios/SalaPrensa";
 import { Vestuario } from "../escenarios/Vestuario";
 import { EstadioGrande } from "../escenarios/EstadioGrande";
 import { LuzPersonaje, PersonajeAnimado, PersonajeSentado, PiesPose, SOL_ESCENARIO } from "../escenarios/personajes";
-import { Brillo, Color, Mejoras, hayMejoras } from "./Mejoras";
+import { Mejoras, hayMejoras } from "./Mejoras";
 import { Expr, MunecoConfig } from "../variantes/muneco";
 import encuadresJson from "../../../assets/escenarios/encuadres.json";
 import tu from "../../../assets/reparto/tu.json";
@@ -72,6 +73,9 @@ export type MotorPersonaje = {
   luego?: { animacion: string; en: number; yaw?: number };
   /** segundo a partir del cual la animación se queda quieta en esa pose */
   congelar?: number;
+  /** personajes nuevos: cambios de cara dentro del plano y tramos en los que mueve la boca (segundos) */
+  caras?: CambioCara[];
+  habla?: Array<[number, number]>;
   /** objeto que sujeta con las dos manos delante del pecho (solo personajes sentados) */
   sostiene?: "camiseta16" | "movil" | "movil_pasa";
 };
@@ -616,7 +620,7 @@ const Escena3D: React.FC<{
     : 0;
 
   return (
-    <Envoltura activa={hayMejoras()}>
+    <>
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
       {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
       {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
@@ -664,18 +668,12 @@ const Escena3D: React.FC<{
         );
       })}
       <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={fa} frames={frames} u={u} />
-      {hayMejoras() && <Mejoras campo={escNom === "CampoPueblo"} foco={enc.objetivo} />}
-      <EstiloComic />
+      {hayMejoras() && escNom === "CampoPueblo" && <Mejoras foco={enc.objetivo} />}
+      <Caras personajes={shot.personajes ?? []} frame={fa} fps={FPS} />
+      <EstiloComic suave={!!(getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos} />
     </ThreeCanvas>
-    {hayMejoras() && <Color exterior={escNom === "CampoPueblo" || escNom === "GradaPueblo"} frame={fa} />}
-    </Envoltura>
+    </>
   );
-};
-
-const Envoltura: React.FC<{ activa: boolean; children: React.ReactNode }> = ({ activa, children }) => {
-  if (!activa) return <>{children}</>;
-  const [lienzo, ...encima] = React.Children.toArray(children);
-  return <><Brillo>{lienzo}</Brillo>{encima}</>;
 };
 
 const ESCENAS: Record<string, React.FC<{ hora?: "atardecer" | "noche"; publico?: boolean }>> = {

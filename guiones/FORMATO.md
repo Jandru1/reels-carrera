@@ -47,7 +47,8 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `resultado_anterior` | texto o `null` | no | Resumen inicial: si existe, el vídeo empieza con ese texto grande **sobre el primer plano, que ya está en movimiento**, durante 1-1,5 s como máximo, locutado por el narrador. Formato obligatorio `"Ganó la A: <texto de la opción ganadora>"` (p. ej. `"Ganó la A: aceptas la prueba"`); la validación falla si falta la opción. El plano 1 no puede ser viñeta. La voz se genera más rápida y se comprime para caber en 1,46 s; si no cabe, error |
 | `ruleta` | objeto o `null` | no | Ruleta animada determinista que se inserta tras el plano que decide (`despues_de_plano`). Ver «Ruleta» |
 | `planos` | lista | sí | Uno o más planos (ver abajo) |
-| `mejoras` | true/false | no | **En prueba**: sombras, maleza, piedras y textura del suelo, brillo, rayos con polvo y color de atardecer (`src/videos/motor/Mejoras.tsx`). Sin aprobar |
+| `mejoras` | true/false | no | **En prueba**: sombras del sol proyectadas. Sin aprobar |
+| `personajes_nuevos` | true/false | no | **En prueba**: diseño nuevo del reparto. Con él, cada personaje de un plano admite `caras` (`[{en, expresion}]`, cambia la cara en ese segundo; hay además `aburrido`) y `habla` (`[[desde, hasta]]`, mueve la boca). Parpadean solos |
 | `decision` | objeto o `null` | no | Pantalla A/B final de 3-4 s con dos tarjetas apiladas y miniaturas 3D. Ver «Pantalla A/B y estado de la carrera». Excluyente con `cierre` |
 | `cierre` | objeto o `null` | no | Pantalla final de cierre de 2-3 s para episodios sin votación (texto grande y texto pequeño sobre el último plano desenfocado, locutados por el narrador). Excluyente con `decision`: un guion lleva uno de los dos. Ver «Pantalla de cierre» |
 
@@ -77,7 +78,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `nombre` | texto | sí | Uno de `assets/reparto/*.json`: `tu`, `hermano_madrid`, `hermano_prensa` (tu hermano en la rueda de prensa, con el 16), `hermano_calle`, `ojeador1`, `ojeador2`, `madre`, `padre`, `entrenador`, `portero`, `rival`, `companero1` (compañero del pueblo: pelo rapado, dorsal 8), `companero2` (compañero del pueblo: tupe castaño, dorsal 5). Debe tener sitio en el encuadre elegido |
+| `nombre` | texto | sí | Uno de `assets/reparto/*.json`: `tu`, `hermano_madrid`, `hermano_prensa` (tu hermano; los dos llevan el 16, el 9 queda para mucho más adelante), `hermano_calle`, `ojeador1`, `ojeador2`, `madre`, `padre`, `entrenador`, `portero`, `rival`, `companero1` (compañero del pueblo: pelo rapado, dorsal 8), `companero2` (compañero del pueblo: tupe castaño, dorsal 5). Debe tener sitio en el encuadre elegido |
 | `animacion` | texto | sí | Clip de `assets/mixamo/biblioteca.json` (sin notas) |
 | `expresion` | texto | no | `alegre`, `sonrisa` (sonrisa enorme con dientes, ojos cerrados en arco de felicidad y cejas altas, nada fruncidas), `neutral`, `concentrado`, `preocupacion`, `sorpresa`, `enfado`, `triste`, `celebracion`, `ambicion`, `ilusion`, `chuleria` |
 | `sostiene` | texto | no | Solo con animaciones de sentado: `camiseta16` = sujeta con las dos manos la camiseta blanca del 16 delante del pecho (pose de brazos por código sobre el clip). Se levanta en los primeros 0,6 s del plano |

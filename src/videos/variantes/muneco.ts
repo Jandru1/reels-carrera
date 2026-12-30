@@ -2,10 +2,11 @@
 // cualquier personaje del reparto desde un JSON (assets/reparto/<nombre>.json).
 // Todo es geometría three.js por código (sin imágenes de IA).
 import * as THREE from "three";
+import { getInputProps } from "remotion";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rig, RigBuilder, ellipsoid, hairShell, limb, loftY, makeMats, smooth, tubeAlong } from "./rig";
 import { pelo as peloProta, mano as manoMuneco } from "./piezas";
-import { barbaVolumen, bigoteVolumen, caraNueva, trazo } from "./caraNueva";
+import { barbaVolumen, bigoteVolumen, montarCara, trazo } from "./caraNueva";
 import { peinadoNuevo } from "./peinadosNuevos";
 
 export type Expr =
@@ -183,7 +184,10 @@ export const geoDigito = (d: number, H: number) => {
   return geos;
 };
 
-export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze = {}): Rig => {
+export const buildMuneco = (cfgBase: MunecoConfig, expr: Expr = "alegre", gaze: Gaze = {}): Rig => {
+  // PRUEBA: con "personajes_nuevos" en el guion, todos se construyen con el estilo nuevo
+  const global = (getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos;
+  const cfg = global ? { ...cfgBase, nuevo: true } : cfgBase;
   const R = cfg.ropa;
   const b = new RigBuilder(makeMats({}, 0.54));
   const root = b.root;
@@ -270,7 +274,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   };
   const troncoRxs = (cfg.nuevo ? [
     // hombros caídos y algo de vuelo abajo, como un muñeco de plastilina
-    [-0.085, 0.188, 0.76], [-0.06, 0.196, 0.76], [-0.005, 0.186, 0.76], [0.05, 0.172, 0.75], [0.11, 0.166], [0.17, 0.168],
+    [-0.085, 0.19, 0.84], [-0.06, 0.2, 0.86], [-0.005, 0.192, 0.88], [0.05, 0.176, 0.86], [0.11, 0.166], [0.17, 0.168],
     [0.23, 0.172], [0.29, 0.176, 0.7], [0.34, 0.172, 0.7], [0.375, 0.158, 0.7], [0.405, 0.132, 0.7], [0.435, 0.092], [0.458, 0.064],
   ] : [
     [-0.055, 0.17, 0.76], [-0.04, 0.183, 0.76], [-0.005, 0.18, 0.76], [0.03, 0.171, 0.75], [0.07, 0.164], [0.11, 0.163], [0.17, 0.168],
@@ -399,7 +403,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   const cGrosor = rCejas.grosor ?? 1, cAltura = rCejas.altura ?? 0, cInclin = rCejas.inclinacion ?? 0;
 
   if (cfg.nuevo) {
-    caraNueva({ b, head, hz, mix: mixHex, piel: PIEL, iris: IRIS, ceja: mixHex(CEJA, PELO, 0.45), expr, gaze, grosorCeja: cGrosor, ojos: cfg.rasgos?.ojos, nariz: cfg.rasgos?.nariz, arrugas: ["#bcb9b3"].includes(PELO) || cfg.nombre.startsWith("ojeador"), mujer: cfg.nombre === "madre" || cfg.pelo.estilo === "media_melena" || cfg.pelo.estilo === "recogido" });
+    montarCara({ b, head, hz, mix: mixHex, piel: PIEL, iris: IRIS, ceja: mixHex(CEJA, PELO, 0.45), expr, gaze, grosorCeja: cGrosor, ojos: cfg.rasgos?.ojos, nariz: cfg.rasgos?.nariz, arrugas: ["#bcb9b3"].includes(PELO) || cfg.nombre.startsWith("ojeador"), mujer: cfg.nombre === "madre" || cfg.pelo.estilo === "media_melena" || cfg.pelo.estilo === "recogido" }, cfg.nombre);
   } else {
   // orejas, ojos, cejas y nariz
   for (const s of [1, -1] as const) {
@@ -760,7 +764,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     b.add(head, ellipsoid(0.178, 0.054, 0.184), R.gorra.color, [0.004, CY + 0.176, 0.004], [-0.08, 0, 0]);
     b.add(head, ellipsoid(0.148, 0.015, 0.095), R.gorra.visera, [0.004, CY + 0.148, 0.155], [-0.12, 0, 0]);
     b.add(head, ellipsoid(0.028, 0.013, 0.028), R.gorra.color, [0.004, CY + 0.226, 0.002]);
-    if (cfg.nuevo) head.children.slice(n0).forEach((o) => (o.position.y -= 0.024));
+    if (cfg.nuevo) head.children.slice(n0).forEach((o) => { o.position.y -= 0.01; o.scale.x *= 1.05; o.scale.z *= 1.05; o.scale.y *= 1.12; });
   }
 
   // ---- bufanda ----

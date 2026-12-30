@@ -384,6 +384,9 @@ def validar(guion, personajes_ok, anims_ok):
                 anim = c.get("animacion")
                 if anim not in anims_ok:
                     err(f"{cp2} animación desconocida '{anim}' (debe existir en assets/mixamo/biblioteca.json)")
+                for cambio in c.get("caras", []):
+                    if cambio.get("expresion") not in EXPRESIONES + ["aburrido"]:
+                        err(f"{cp2} expresión desconocida en 'caras': '{cambio.get('expresion')}'")
                 if "expresion" in c and c["expresion"] not in EXPRESIONES:
                     err(f"{cp2} expresión desconocida '{c['expresion']}' (válidas: {', '.join(EXPRESIONES)})")
                 if anim in SENTADO:

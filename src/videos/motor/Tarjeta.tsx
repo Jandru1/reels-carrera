@@ -2,7 +2,7 @@
 //   "tarjeta": { "quien": "tu", "media": 52 }
 // Las caras son retratos del propio muñeco (public/tarjeta/, se generan con src/perfil "Retrato").
 import React from "react";
-import { Img, spring, staticFile, useCurrentFrame } from "remotion";
+import { Img, getInputProps, spring, staticFile, useCurrentFrame } from "remotion";
 
 export type MotorTarjeta = { quien: "tu" | "hermano"; media: number };
 
@@ -34,7 +34,7 @@ export const Tarjeta: React.FC<{ tarjeta: MotorTarjeta }> = ({ tarjeta }) => {
         opacity: Math.min(1, ent * 2), transformOrigin: "0 0", transform: `scale(0.74) translateY(${(1 - ent) * 220}px) rotate(${-3 - (1 - ent) * 8}deg)`,
       }}
     >
-      <Img src={staticFile(`tarjeta/${tarjeta.quien}.png`)} style={{ position: "absolute", left: 72, top: 104, width: 350, height: 350 }} />
+      <Img src={staticFile(`tarjeta/${(getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos ? "nuevo_" : ""}${tarjeta.quien}.png`)} style={{ position: "absolute", left: 72, top: 104, width: 350, height: 350 }} />
       <div style={{ position: "absolute", left: 24, top: 18 }}>
         <div style={{ ...rotulo, fontSize: 150 }}>{media}</div>
         <div style={{ ...rotulo, fontSize: 40, letterSpacing: 2, WebkitTextStroke: `8px ${TINTA}` }}>Media</div>

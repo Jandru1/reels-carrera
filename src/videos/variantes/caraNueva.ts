@@ -26,7 +26,9 @@ export const trazo = (pts: V3[], radios: number[], seg = 20, lados = 8) => {
 
 // cierre = cuánto tapa el párpado; ladeo = inclinación del párpado; cejas = altura [interior, centro, exterior]
 type Cara = { cierre: number; ladeo: number; cejas: [number, number, number]; curva: number; abre: number; ancho: number };
-const CARAS: Record<Expr, Cara> = {
+export type NombreCara = Expr | "aburrido";
+const CARAS: Record<NombreCara, Cara> = {
+  aburrido: { cierre: 0.5, ladeo: 0, cejas: [-0.004, 0.002, -0.006], curva: -0.005, abre: 0, ancho: 0.03 },
   neutral: { cierre: 0.13, ladeo: 0, cejas: [0, 0.008, 0], curva: 0.006, abre: 0, ancho: 0.034 },
   alegre: { cierre: 0.1, ladeo: 0, cejas: [0.004, 0.015, 0.004], curva: 0.02, abre: 0.3, ancho: 0.046 },
   sonrisa: { cierre: 0.5, ladeo: 0, cejas: [0.012, 0.024, 0.01], curva: 0.022, abre: 0.6, ancho: 0.05 },
@@ -43,12 +45,13 @@ const CARAS: Record<Expr, Cara> = {
 
 export type Ctx = {
   b: RigBuilder; head: THREE.Object3D; hz: (x: number, y: number) => number; mix: (a: string, b: string, t: number) => string;
-  piel: string; iris: string; ceja: string; expr: Expr; gaze: { x?: number; y?: number }; grosorCeja: number; mujer?: boolean;
+  piel: string; iris: string; ceja: string; expr: NombreCara; parpadeo?: number; habla?: number; gaze: { x?: number; y?: number }; grosorCeja: number; mujer?: boolean;
   ojos?: { ancho?: number; alto?: number; sep?: number }; nariz?: { ancho?: number; largo?: number; punta?: number }; arrugas?: boolean;
 };
 
-export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, grosorCeja, mujer, ojos, nariz, arrugas }: Ctx) => {
-  const c = CARAS[expr];
+export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, grosorCeja, mujer, ojos, nariz, arrugas, parpadeo = 0, habla = 0 }: Ctx) => {
+  const base = CARAS[expr];
+  const c = { ...base, abre: habla > 0.15 ? Math.max(base.abre, habla * 0.55) : habla > 0 ? 0 : base.abre };
   const pestana = "#3a241f";
   for (const s of [1, -1] as const) {
     if (arrugas) {
@@ -68,9 +71,12 @@ export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, gros
     head.add(ojo);
     b.add(ojo, ellipsoid(ew, eh, ed), "#f6f2ea");
     const gx = gaze.x ?? 0, gy = (gaze.y ?? 0) - 0.002;
+    const cierre = c.cierre + (0.99 - c.cierre) * parpadeo;
+    if (cierre < 0.72) {
     b.add(ojo, ellipsoid(0.0172, 0.0182, 0.004), iris, [gx - 0.001 * s, gy, ed - 0.002]);
     b.add(ojo, ellipsoid(0.0092, 0.01, 0.003), "#15141c", [gx - 0.001 * s, gy, ed + 0.001]);
     b.add(ojo, ellipsoid(0.0042, 0.0045, 0.002), "#ffffff", [gx - 0.007, gy + 0.007, ed + 0.0035]);
+    }
     // párpados: casquetes de piel sobre el globo del ojo
     const parpado = (cierre: number, arriba: boolean, ladeo: number) => {
       const th = Math.acos(Math.max(-0.99, Math.min(0.99, (1 - 2 * cierre) / 1.13)));
@@ -86,7 +92,7 @@ export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, gros
       ]);
       b.add(lid, trazo(borde, arriba ? [0.0012, 0.0034, 0.0012] : [0.0006, 0.0012, 0.0006]), arriba ? pestana : mix(piel, "#a85a4c", 0.35));
     };
-    parpado(c.cierre, true, c.ladeo);
+    parpado(cierre, true, c.ladeo);
     parpado(0.1, false, 0);
     if (mujer) {
       for (const k of [0, 1, 2]) {
@@ -136,6 +142,23 @@ export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, gros
   for (const s of [1, -1]) b.add(head, trazo([enCara(s * w * 1.02, yb(w) + 0.006, 0.004), enCara(s * w * 1.1, yb(w) - 0.001, 0.004)], [0.0014, 0.0014], 4), mix(piel, "#8a4a3e", 0.4));
 };
 
+/** cara "viva": vive en su propio grupo y se puede repintar en cada fotograma (expresión, parpadeo, boca al hablar) */
+export const montarCara = (ctx: Ctx, quien: string) => {
+  const grupo = new THREE.Group();
+  ctx.head.add(grupo);
+  let firma = "";
+  const pinta = (expr: NombreCara = ctx.expr, parpadeo = 0, habla = 0) => {
+    const nueva = `${expr}|${parpadeo.toFixed(2)}|${habla.toFixed(2)}`;
+    if (nueva === firma) return;
+    firma = nueva;
+    grupo.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    grupo.clear();
+    caraNueva({ ...ctx, head: grupo, expr, parpadeo, habla });
+  };
+  pinta();
+  grupo.userData.cara = { quien, pinta };
+};
+
 const azar = (n: number) => () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
 
 /** peinado "plastilina": casco pegado al cráneo y mechones que siguen una misma dirección, igual para todos */
@@ -156,6 +179,7 @@ export const peloNuevo = (
     if (u.y * R.y < linea(phi) + 0.022) continue;
     // dirección del mechón, pegada a la superficie
     const base = flujo.raya === undefined ? d.clone() : new THREE.Vector3(u.x > flujo.raya ? 1 : -1, -0.15, 0.3).normalize();
+    if (flujo.puntas && u.z < -0.2) base.set(u.x * 0.3 + 0.2, -1, 0); // por detrás el pelo cae, sin trenzado
     const tg = base.add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.45));
     tg.addScaledVector(u, -tg.dot(u)).normalize();
     const frente = Math.max(0, u.z) * Math.max(0, u.y); // zona del tupé
