@@ -29,13 +29,7 @@
         {
           "nombre": "tu",
           "animacion": "quieto_ofensivo",
-          "expresion": "concentrado",
-          "caras": [
-            {
-              "en": 2.1,
-              "expresion": "ambicion"
-            }
-          ]
+          "expresion": "concentrado"
         }
       ],
       "balon": "chute",
@@ -61,15 +55,13 @@
           "nombre": "ojeador1",
           "animacion": "sentado",
           "expresion": "concentrado",
-          "mira_a": "campo",
-          "vista": "camara"
+          "mira_a": "campo"
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado",
           "expresion": "concentrado",
-          "mira_a": "campo",
-          "vista": "camara"
+          "mira_a": "campo"
         }
       ],
       "balon": null,
@@ -95,25 +87,13 @@
             "animacion": "celebrar_2_vitorea",
             "en": 1.35,
             "yaw": 2.0
-          },
-          "caras": [
-            {
-              "en": 1.35,
-              "expresion": "celebracion"
-            }
-          ]
+          }
         },
         {
           "nombre": "portero",
           "animacion": "portero_estirada_izquierda",
           "expresion": "sorpresa",
-          "congelar": 1.7,
-          "caras": [
-            {
-              "en": 1.6,
-              "expresion": "triste"
-            }
-          ]
+          "congelar": 1.7
         }
       ],
       "balon": "chute",
@@ -146,27 +126,13 @@
           "nombre": "ojeador1",
           "animacion": "sentado_aplaudir",
           "expresion": "alegre",
-          "mira_a": "campo",
-          "caras": [
-            {
-              "en": 2.2,
-              "expresion": "sonrisa"
-            }
-          ],
-          "vista": "camara"
+          "mira_a": "campo"
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado_aplaudir",
           "expresion": "concentrado",
-          "mira_a": "campo",
-          "caras": [
-            {
-              "en": 1.4,
-              "expresion": "ilusion"
-            }
-          ],
-          "vista": "camara"
+          "mira_a": "campo"
         }
       ],
       "balon": null,
@@ -198,18 +164,7 @@
           "nombre": "tu",
           "animacion": "hablar_1",
           "expresion": "concentrado",
-          "mira_a": "camara",
-          "caras": [
-            {
-              "en": 0,
-              "expresion": "neutral"
-            },
-            {
-              "en": 1.2,
-              "expresion": "preocupacion"
-            }
-          ],
-          "vista": "camara"
+          "mira_a": "camara"
         }
       ],
       "balon": null,
@@ -240,20 +195,7 @@
           "animacion": "sentado_hablar_2",
           "expresion": "sonrisa",
           "mira_a": "camara",
-          "sostiene": "camiseta16",
-          "caras": [
-            {
-              "en": 1.5,
-              "expresion": "chuleria"
-            }
-          ],
-          "habla": [
-            [
-              0.15,
-              1.3
-            ]
-          ],
-          "vista": "camara"
+          "sostiene": "camiseta16"
         }
       ],
       "balon": null,
@@ -280,33 +222,13 @@
           "nombre": "ojeador1",
           "animacion": "sentado_hablar_2",
           "expresion": "concentrado",
-          "mira_a": "campo",
-          "caras": [
-            {
-              "en": 1.0,
-              "expresion": "alegre"
-            }
-          ],
-          "habla": [
-            [
-              0.2,
-              1.4
-            ]
-          ],
-          "vista": "camara"
+          "mira_a": "campo"
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado_hablar",
           "expresion": "neutral",
-          "mira_a": "campo",
-          "habla": [
-            [
-              1.0,
-              1.9
-            ]
-          ],
-          "vista": "camara"
+          "mira_a": "campo"
         }
       ],
       "balon": null,
@@ -328,28 +250,7 @@
           "nombre": "ojeador2",
           "animacion": "sentado_hablar",
           "expresion": "neutral",
-          "mira_a": "campo",
-          "caras": [
-            {
-              "en": 1.8,
-              "expresion": "alegre"
-            },
-            {
-              "en": 3.0,
-              "expresion": "preocupacion"
-            },
-            {
-              "en": 4.4,
-              "expresion": "neutral"
-            }
-          ],
-          "habla": [
-            [
-              0.2,
-              5.0
-            ]
-          ],
-          "vista": "camara"
+          "mira_a": "campo"
         }
       ],
       "balon": null,
@@ -378,24 +279,7 @@
           "nombre": "ojeador1",
           "animacion": "sentado_hablar",
           "expresion": "alegre",
-          "mira_a": "campo",
-          "caras": [
-            {
-              "en": 1.9,
-              "expresion": "sonrisa"
-            },
-            {
-              "en": 2.8,
-              "expresion": "alegre"
-            }
-          ],
-          "habla": [
-            [
-              0.2,
-              3.0
-            ]
-          ],
-          "vista": "camara"
+          "mira_a": "campo"
         }
       ],
       "balon": null,
@@ -417,36 +301,13 @@
         {
           "nombre": "tu",
           "animacion": "hablar_1",
-          "expresion": "ilusion",
-          "caras": [
-            {
-              "en": 1.7,
-              "expresion": "sorpresa"
-            },
-            {
-              "en": 2.2,
-              "expresion": "triste"
-            }
-          ],
-          "habla": [
-            [
-              0.15,
-              1.5
-            ]
-          ],
-          "vista": "padre"
+          "expresion": "ilusion"
         },
         {
           "nombre": "padre",
           "animacion": "sentado",
           "expresion": "neutral",
-          "sostiene": "movil",
-          "caras": [
-            {
-              "en": 0,
-              "expresion": "aburrido"
-            }
-          ]
+          "sostiene": "movil"
         }
       ],
       "balon": null,
@@ -471,27 +332,7 @@
           "nombre": "padre",
           "animacion": "sentado",
           "expresion": "neutral",
-          "sostiene": "movil_pasa",
-          "caras": [
-            {
-              "en": 0,
-              "expresion": "aburrido"
-            },
-            {
-              "en": 2.2,
-              "expresion": "chuleria"
-            },
-            {
-              "en": 3.6,
-              "expresion": "aburrido"
-            }
-          ],
-          "habla": [
-            [
-              0.25,
-              4.2
-            ]
-          ]
+          "sostiene": "movil_pasa"
         }
       ],
       "balon": null,
@@ -513,17 +354,7 @@
         {
           "nombre": "tu",
           "animacion": "correr_2_alta_calidad",
-          "expresion": "ambicion",
-          "caras": [
-            {
-              "en": 1.6,
-              "expresion": "concentrado"
-            },
-            {
-              "en": 3.2,
-              "expresion": "ambicion"
-            }
-          ]
+          "expresion": "ambicion"
         }
       ],
       "balon": "pie",
@@ -559,7 +390,5 @@
       "Menos exigencia"
     ]
   },
-  "cierre": null,
-  "personajes_nuevos": true,
-  "mejoras": true
+  "cierre": null
 }
