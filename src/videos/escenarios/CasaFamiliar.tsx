@@ -4,7 +4,7 @@
 // del suelo, la altura exacta a la que el muñeco sentado apoya los pies en el suelo.
 // Parámetros: hora ("atardecer" | "noche": luz de la ventana y lámpara) y publico (sin efecto).
 import React, { useEffect, useMemo, useState } from "react";
-import { cancelRender, continueRender, delayRender, staticFile } from "remotion";
+import { cancelRender, continueRender, delayRender, staticFile, getInputProps } from "remotion";
 import * as THREE from "three";
 import { cv, EscenarioProps, emat, mat, rng, tex, ventanaCanvas } from "./comun";
 import { Mueble } from "./muebles";
@@ -85,7 +85,9 @@ export const CasaFamiliar: React.FC<EscenarioProps & { tele?: TelePrograma }> = 
   const noche = hora === "noche";
   const floorTex = useMemo(() => tex(maderaCanvas(), 4, 4), []);
   // textura de la tele: se carga el render del programa antes de dibujar (error claro si falta)
-  const archivo = tele === "prensa" ? "motor/tele_prensa.png" : "motor/tele_estadio.png";
+  // con personajes nuevos, la rueda de prensa usa su propia imagen (composición TelePrensa con el mismo campo en --props)
+  const nuevos = (getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos;
+  const archivo = tele === "prensa" ? `motor/${nuevos ? "nuevo_" : ""}tele_prensa.png` : "motor/tele_estadio.png";
   const [tvTex, setTvTex] = useState<THREE.Texture | null>(null);
   const [tvHandle] = useState(() => delayRender(`CasaFamiliar: tele (${archivo})`));
   useEffect(() => {

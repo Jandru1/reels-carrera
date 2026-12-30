@@ -28,7 +28,20 @@
           "animacion": "sentado_hablar_2",
           "expresion": "sonrisa",
           "mira_a": "camara",
-          "sostiene": "camiseta16"
+          "sostiene": "camiseta16",
+          "vista": "camara",
+          "habla": [
+            [
+              0.15,
+              2.6
+            ]
+          ],
+          "caras": [
+            {
+              "en": 1.7,
+              "expresion": "alegre"
+            }
+          ]
         }
       ],
       "balon": null,
@@ -61,7 +74,13 @@
         {
           "nombre": "tu",
           "animacion": "correr_2_alta_calidad",
-          "expresion": "alegre"
+          "expresion": "alegre",
+          "caras": [
+            {
+              "en": 1.0,
+              "expresion": "neutral"
+            }
+          ]
         }
       ],
       "balon": "pie",
@@ -88,7 +107,20 @@
           "animacion": "sentado_hablar_2",
           "expresion": "sonrisa",
           "mira_a": "camara",
-          "sostiene": "camiseta16"
+          "sostiene": "camiseta16",
+          "vista": "camara",
+          "habla": [
+            [
+              0.2,
+              3.2
+            ]
+          ],
+          "caras": [
+            {
+              "en": 2.0,
+              "expresion": "chuleria"
+            }
+          ]
         }
       ],
       "balon": null,
@@ -146,7 +178,24 @@
           "nombre": "tu",
           "animacion": "hablar_1",
           "expresion": "enfado",
-          "mira_a": "camara"
+          "mira_a": "camara",
+          "vista": "camara",
+          "habla": [
+            [
+              0.2,
+              3.8
+            ]
+          ],
+          "caras": [
+            {
+              "en": 0,
+              "expresion": "concentrado"
+            },
+            {
+              "en": 2.0,
+              "expresion": "ambicion"
+            }
+          ]
         }
       ],
       "balon": null,
@@ -176,13 +225,37 @@
           "nombre": "ojeador1",
           "animacion": "sentado_hablar_2",
           "expresion": "concentrado",
-          "mira_a": "campo"
+          "mira_a": "campo",
+          "vista": "camara",
+          "habla": [
+            [
+              0.2,
+              1.9
+            ]
+          ]
         },
         {
           "nombre": "ojeador2",
           "animacion": "sentado_hablar",
           "expresion": "preocupacion",
-          "mira_a": "campo"
+          "mira_a": "campo",
+          "vista": "camara",
+          "habla": [
+            [
+              2.1,
+              4.1
+            ]
+          ],
+          "caras": [
+            {
+              "en": 2.8,
+              "expresion": "sorpresa"
+            },
+            {
+              "en": 3.5,
+              "expresion": "preocupacion"
+            }
+          ]
         }
       ],
       "balon": null,
@@ -232,7 +305,13 @@
           "nombre": "madre",
           "animacion": "sentado",
           "expresion": "alegre",
-          "mira_a": "tele"
+          "mira_a": "tele",
+          "caras": [
+            {
+              "en": 1.0,
+              "expresion": "sonrisa"
+            }
+          ]
         }
       ],
       "balon": null,
@@ -288,7 +367,13 @@
         {
           "nombre": "tu",
           "animacion": "correr_1",
-          "expresion": "ambicion"
+          "expresion": "ambicion",
+          "caras": [
+            {
+              "en": 2.3,
+              "expresion": "preocupacion"
+            }
+          ]
         },
         {
           "nombre": "companero1",
@@ -324,7 +409,17 @@
           "nombre": "tu",
           "animacion": "quieto_2",
           "expresion": "ambicion",
-          "mira_a": "porteria"
+          "mira_a": "porteria",
+          "caras": [
+            {
+              "en": 0,
+              "expresion": "concentrado"
+            },
+            {
+              "en": 1.0,
+              "expresion": "ambicion"
+            }
+          ]
         }
       ],
       "balon": "pie",
@@ -349,7 +444,14 @@
         {
           "nombre": "tu",
           "animacion": "quieto_ofensivo",
-          "expresion": "ilusion"
+          "expresion": "ilusion",
+          "vista": "camara",
+          "caras": [
+            {
+              "en": 1.4,
+              "expresion": "sonrisa"
+            }
+          ]
         }
       ],
       "balon": null,
@@ -366,5 +468,7 @@
     "duracion": 3.0,
     "narrador": "Tu carrera empieza en el episodio 1.",
     "locucion": "[epic, powerful] ¡Tu carrera empieza en el episodio 1!"
-  }
+  },
+  "personajes_nuevos": true,
+  "mejoras": true
 }

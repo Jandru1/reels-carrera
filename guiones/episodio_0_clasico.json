@@ -1,0 +1,370 @@
+{
+  "formato": "reel-carrera-guion/1",
+  "titulo": "Este eres tú",
+  "episodio": 0,
+  "prueba": false,
+  "duracion_objetivo": 39.1,
+  "voz": "config/voz.json",
+  "gancho": {
+    "que_se_ve": "Tu hermano, sentado en una rueda de prensa, levanta la camiseta blanca con el 16 mientras destellan los flashes.",
+    "que_se_dice": "Tu hermano acaba de fichar por el Real Madrid."
+  },
+  "musica": "musica_tension",
+  "resultado_anterior": null,
+  "ruleta": null,
+  "planos": [
+    {
+      "duracion": 2.95,
+      "escenario": {
+        "nombre": "SalaPrensa",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "SalaPrensa.plano_medio",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "hermano_prensa",
+          "animacion": "sentado_hablar_2",
+          "expresion": "sonrisa",
+          "mira_a": "camara",
+          "sostiene": "camiseta16"
+        }
+      ],
+      "balon": null,
+      "narrador": "Tu hermano acaba de fichar por el Real Madrid.",
+      "sfx": [
+        {
+          "nombre": "destello",
+          "en": 0.0,
+          "volumen": 0.35
+        },
+        {
+          "nombre": "aplauso",
+          "en": 0.7,
+          "volumen": 0.4
+        }
+      ],
+      "vineta": null,
+      "locucion": "[excited, like breaking news] ¡Tu hermano acaba de fichar por el Real Madrid! [short pause]"
+    },
+    {
+      "duracion": 2.25,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.tu_balon",
+      "camara": "seguimiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "correr_2_alta_calidad",
+          "expresion": "alegre"
+        }
+      ],
+      "balon": "pie",
+      "narrador": "Y tú sigues aquí.",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[lower, wistful] Y tú... sigues aquí."
+    },
+    {
+      "duracion": 3.6,
+      "escenario": {
+        "nombre": "SalaPrensa",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "SalaPrensa.primer_plano",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.12
+      },
+      "personajes": [
+        {
+          "nombre": "hermano_prensa",
+          "animacion": "sentado_hablar_2",
+          "expresion": "sonrisa",
+          "mira_a": "camara",
+          "sostiene": "camiseta16"
+        }
+      ],
+      "balon": null,
+      "narrador": "Veintiún años. El más talentoso de la familia.",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[warm, admiring] Veintiún años. El más talentoso de la familia."
+    },
+    {
+      "duracion": 3.32,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.calentamiento",
+      "camara": "seguimiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "trotar_adelante",
+          "expresion": "ambicion"
+        },
+        {
+          "nombre": "companero1",
+          "animacion": "trotar_adelante",
+          "expresion": "neutral"
+        },
+        {
+          "nombre": "companero2",
+          "animacion": "trotar_adelante",
+          "expresion": "alegre"
+        }
+      ],
+      "balon": null,
+      "narrador": "Tú tienes dieciséis. Juegas en el equipo de tu pueblo.",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[calm, intimate] Tú tienes dieciséis. Juegas en el equipo de tu pueblo."
+    },
+    {
+      "duracion": 4.08,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.tu_primer_plano",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.4
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "hablar_1",
+          "expresion": "enfado",
+          "mira_a": "camara"
+        }
+      ],
+      "balon": null,
+      "narrador": "Un equipo pequeño. Muchísimo más pequeño que tus ambiciones.",
+      "palabra_clave": "ambiciones",
+      "sfx": [],
+      "vineta": null,
+      "exposicion": 0.6,
+      "locucion": "[quietly] Un equipo pequeño. [determined, building intensity] Muchísimo más pequeño que tus ambiciones."
+    },
+    {
+      "duracion": 4.4,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.ojeadores_plano_medio",
+      "camara": "descenso_esquina",
+      "camara_parametros": {
+        "barrido": 0.5,
+        "altura": 1.1,
+        "aleja": 0.12
+      },
+      "personajes": [
+        {
+          "nombre": "ojeador1",
+          "animacion": "sentado_hablar_2",
+          "expresion": "concentrado",
+          "mira_a": "campo"
+        },
+        {
+          "nombre": "ojeador2",
+          "animacion": "sentado_hablar",
+          "expresion": "preocupacion",
+          "mira_a": "campo"
+        }
+      ],
+      "balon": null,
+      "narrador": "Hoy juegas tu partido. Corre el rumor: vienen dos ojeadores.",
+      "palabra_clave": "ojeadores",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[energetic] Hoy juegas tu partido. [hushed, suspenseful] Corre el rumor: vienen dos ojeadores."
+    },
+    {
+      "duracion": 1.7,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.hueco_familia",
+      "camara": "acercamiento",
+      "personajes": [],
+      "balon": null,
+      "narrador": "Pero tu familia no ha venido.",
+      "palabra_clave": "familia",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.15
+      },
+      "locucion": "[sad, slow] Pero tu familia no ha venido."
+    },
+    {
+      "duracion": 2.12,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.sofa_mirando_tele_prensa",
+      "camara": "travelling lateral",
+      "personajes": [
+        {
+          "nombre": "padre",
+          "animacion": "sentado",
+          "expresion": "ilusion",
+          "mira_a": "tele"
+        },
+        {
+          "nombre": "madre",
+          "animacion": "sentado",
+          "expresion": "alegre",
+          "mira_a": "tele"
+        }
+      ],
+      "balon": null,
+      "narrador": "Están en casa, viendo la tele.",
+      "sfx": [
+        {
+          "nombre": "ambiente_tele",
+          "en": 0.0,
+          "volumen": 0.45
+        }
+      ],
+      "vineta": null,
+      "camara_parametros": {
+        "distancia": -0.6
+      },
+      "locucion": "Están en casa, viendo la tele."
+    },
+    {
+      "duracion": 2.68,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.tele_prensa",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.05
+      },
+      "personajes": [],
+      "balon": null,
+      "narrador": "Y en la tele, la presentación de tu hermano.",
+      "sfx": [
+        {
+          "nombre": "ambiente_tele",
+          "en": 0.0,
+          "volumen": 0.45
+        }
+      ],
+      "vineta": null,
+      "locucion": "[bitter, softly] Y en la tele, la presentación de tu hermano."
+    },
+    {
+      "duracion": 3.98,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.carrera_lateral",
+      "camara": "seguimiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "correr_1",
+          "expresion": "ambicion"
+        },
+        {
+          "nombre": "companero1",
+          "animacion": "correr_1",
+          "expresion": "neutral"
+        },
+        {
+          "nombre": "rival",
+          "animacion": "correr_1",
+          "expresion": "chuleria"
+        }
+      ],
+      "balon": "pie",
+      "narrador": "Hoy juegas delante de dos ojeadores. Y sin los tuyos.",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[tense, intense] Hoy juegas delante de dos ojeadores. [quiet, emotional] Y sin los tuyos."
+    },
+    {
+      "duracion": 2.1,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.porteria",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.12
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "quieto_2",
+          "expresion": "ambicion",
+          "mira_a": "porteria"
+        }
+      ],
+      "balon": "pie",
+      "narrador": "A partir de mañana, tú decides.",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "[confident, inviting] A partir de mañana, tú decides."
+    },
+    {
+      "duracion": 2.9,
+      "escenario": {
+        "nombre": "GradaPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "GradaPueblo.tu_final",
+      "camara": "acercamiento",
+      "camara_parametros": {
+        "zoom": 1.18
+      },
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "quieto_ofensivo",
+          "expresion": "ilusion"
+        }
+      ],
+      "balon": null,
+      "narrador": "Cada paso de esta carrera, en los comentarios.",
+      "sfx": [],
+      "vineta": null,
+      "locucion": "Cada paso de esta carrera, en los comentarios."
+    }
+  ],
+  "decision": null,
+  "cierre": {
+    "grande": "Tu carrera empieza en el episodio 1",
+    "pequeno": "Síguenos para decidir",
+    "duracion": 3.0,
+    "narrador": "Tu carrera empieza en el episodio 1.",
+    "locucion": "[epic, powerful] ¡Tu carrera empieza en el episodio 1!"
+  }
+}
