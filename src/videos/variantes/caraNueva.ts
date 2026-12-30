@@ -43,16 +43,25 @@ const CARAS: Record<Expr, Cara> = {
 
 export type Ctx = {
   b: RigBuilder; head: THREE.Object3D; hz: (x: number, y: number) => number; mix: (a: string, b: string, t: number) => string;
-  piel: string; iris: string; ceja: string; expr: Expr; gaze: { x?: number; y?: number }; grosorCeja: number;
+  piel: string; iris: string; ceja: string; expr: Expr; gaze: { x?: number; y?: number }; grosorCeja: number; mujer?: boolean;
+  ojos?: { ancho?: number; alto?: number; sep?: number }; nariz?: { ancho?: number; largo?: number; punta?: number }; arrugas?: boolean;
 };
 
-export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, grosorCeja }: Ctx) => {
+export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, grosorCeja, mujer, ojos, nariz, arrugas }: Ctx) => {
   const c = CARAS[expr];
   const pestana = "#3a241f";
   for (const s of [1, -1] as const) {
+    if (arrugas) {
+      const pliegue = mix(piel, "#8a4a3e", 0.28);
+      const q = (x: number, y: number): V3 => [s * x, y, hz(s * x, y) + 0.003];
+      b.add(head, trazo([q(0.098, 0.186), q(0.12, 0.196)], [0.0016, 0.0003], 6), pliegue);
+      b.add(head, trazo([q(0.098, 0.172), q(0.119, 0.166)], [0.0016, 0.0003], 6), pliegue);
+      b.add(head, trazo([q(0.035, 0.133), q(0.056, 0.116), q(0.062, 0.096)], [0.0004, 0.0018, 0.0003], 10), pliegue);
+    }
     b.add(head, ellipsoid(0.024, 0.044, 0.034), piel, [0.155 * s, 0.176, -0.006], [0, -0.2 * s, 0]);
     b.add(head, ellipsoid(0.01, 0.023, 0.012), mix(piel, "#c2705c", 0.28), [0.171 * s, 0.176, 0.004], [0, -0.2 * s, 0]);
-    const ex = 0.061 * s, ey = 0.184, ew = 0.031, eh = 0.033, ed = 0.019;
+    const v = (k: number | undefined) => 1 + ((k ?? 1) - 1) * 2.5; // los rasgos del reparto, exagerados para que se noten
+    const ex = 0.061 * s * v(ojos?.sep), ey = 0.184, ew = 0.031 * v(ojos?.ancho), eh = 0.033 * v(ojos?.alto), ed = 0.019;
     const ojo = new THREE.Group();
     ojo.position.set(ex, ey, hz(ex, ey) - 0.008);
     ojo.rotation.y = 0.22 * s;
@@ -79,20 +88,27 @@ export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, gros
     };
     parpado(c.cierre, true, c.ladeo);
     parpado(0.1, false, 0);
+    if (mujer) {
+      for (const k of [0, 1, 2]) {
+        const y = 0.02 - k * 0.011;
+        b.add(ojo, trazo([[s * (ew * 0.98), y, ed * 0.55], [s * (ew * 1.34), y + 0.012 - k * 0.003, ed * 0.5]], [0.0026, 0.0004], 6), pestana);
+      }
+    }
     // cejas finas, más gruesas por dentro
     const sube = expr === "chuleria" && s === 1 ? 0.014 : 0;
     const pts: V3[] = [0.022, 0.06, 0.1].map((x, i) => {
       const y = 0.239 + c.cejas[i] + sube;
       return [x * s, y, hz(x * s, y) + 0.006];
     });
-    b.add(head, trazo(pts, [0.0072 * grosorCeja, 0.0066 * grosorCeja, 0.0022]), ceja);
+    b.add(head, trazo(pts, (mujer ? [0.0044, 0.0042, 0.0016] : [0.0072, 0.0066, 0.0022]).map((v) => v * grosorCeja)), ceja);
   }
   // nariz redonda, algo sonrosada en la punta
-  b.add(head, ellipsoid(0.011, 0.028, 0.014), piel, [0, 0.166, hz(0, 0.166) - 0.001], [-0.3, 0, 0]);
-  b.add(head, ellipsoid(0.024, 0.022, 0.026), mix(piel, "#de7565", 0.14), [0, 0.143, hz(0, 0.143) + 0.008]);
+  const nz = (k: number | undefined) => 1 + ((k ?? 1) - 1) * 0.9;
+  b.add(head, ellipsoid(0.011 * nz(nariz?.ancho), 0.028 * nz(nariz?.largo), 0.014), piel, [0, 0.166, hz(0, 0.166) - 0.001], [-0.3, 0, 0]);
+  b.add(head, ellipsoid(0.024 * nz(nariz?.ancho) * nz(nariz?.punta), 0.022 * nz(nariz?.punta), 0.026 * nz(nariz?.largo)), mix(piel, "#de7565", 0.14), [0, 0.143, hz(0, 0.143) + 0.008]);
   // boca: una línea que sonríe o se preocupa; abierta, con dientes
   const y0 = 0.094, w = c.ancho;
-  const linea = mix(piel, "#4f201c", 0.72);
+  const linea = mix(piel, mujer ? "#8e2430" : "#4f201c", 0.72);
   const yb = (x: number) => y0 + c.curva * ((x / w) ** 2 - 0.45);
   const enCara = (x: number, y: number, d: number): V3 => [x, y, hz(x, y) + d];
   if (expr === "sorpresa") {
@@ -116,14 +132,14 @@ export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, gros
     b.add(head, ellipsoid(w * 0.42, alto * 0.24, 0.005), "#c65a5e", enCara(0, yb(0) - alto * 0.86, 0.004));
   }
   b.add(head, trazo([-w, -w / 2, 0, w / 2, w].map((x) => enCara(x, yb(x), 0.006)), [0.0016, 0.0038, 0.0042, 0.0038, 0.0016]), linea);
-  if (c.abre <= 0.1) b.add(head, ellipsoid(w * 0.46, 0.0052, 0.006), mix(piel, "#c4655a", 0.34), enCara(0, yb(0) - 0.012, 0.001));
+  if (c.abre <= 0.1) b.add(head, ellipsoid(w * 0.46, 0.0052, 0.006), mix(piel, "#c4404f", mujer ? 0.62 : 0.34), enCara(0, yb(0) - 0.012, 0.001));
   for (const s of [1, -1]) b.add(head, trazo([enCara(s * w * 1.02, yb(w) + 0.006, 0.004), enCara(s * w * 1.1, yb(w) - 0.001, 0.004)], [0.0014, 0.0014], 4), mix(piel, "#8a4a3e", 0.4));
 };
 
 const azar = (n: number) => () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
 
 /** peinado "plastilina": casco pegado al cráneo y mechones que siguen una misma dirección, igual para todos */
-export type Flujo = { dir: [number, number, number]; largo: number; alza: number; tupe: number; n: number; grueso: number; puntas?: boolean };
+export type Flujo = { dir: [number, number, number]; largo: number; alza: number; tupe: number; n: number; grueso: number; puntas?: boolean; raya?: number };
 export const peloNuevo = (
   b: RigBuilder, head: THREE.Object3D, color: string, claro: string, RX: number, RY: number, RZ: number, CY: number, CZ: number,
   linea: (phi: number) => number, flujo: Flujo,
@@ -139,7 +155,8 @@ export const peloNuevo = (
     const phi = Math.atan2(u.x, u.z);
     if (u.y * R.y < linea(phi) + 0.022) continue;
     // dirección del mechón, pegada a la superficie
-    const tg = d.clone().add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.45));
+    const base = flujo.raya === undefined ? d.clone() : new THREE.Vector3(u.x > flujo.raya ? 1 : -1, -0.15, 0.3).normalize();
+    const tg = base.add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.45));
     tg.addScaledVector(u, -tg.dot(u)).normalize();
     const frente = Math.max(0, u.z) * Math.max(0, u.y); // zona del tupé
     const largo = flujo.largo * (0.8 + r() * 0.4);
@@ -165,6 +182,40 @@ export const peloNuevo = (
       fin[1] += h * 0.55;
       b.add(head, trazo([base, medio, fin], [0.016, 0.021, 0.001], 16, 10), i % 3 === 1 ? claro : color);
     });
+  }
+};
+
+/** rizos: bolitas apretadas sobre el casco */
+export const rizos = (b: RigBuilder, head: THREE.Object3D, color: string, claro: string, RX: number, RY: number, RZ: number, CY: number, CZ: number, linea: (phi: number) => number) => {
+  b.add(head, hairShell(RX + 0.012, RY + 0.015, RZ + 0.013, 0, CY + 0.004, CZ, linea), color);
+  const r = azar(19);
+  for (let i = 0; i < 260; i++) {
+    const uy = 1 - (i / 260) * 1.5, rad = Math.sqrt(Math.max(0, 1 - uy * uy)), th = i * 2.39996;
+    const x = rad * Math.sin(th), z = rad * Math.cos(th);
+    if (uy * RY < linea(Math.atan2(x, z)) + 0.02) continue;
+    const g = 0.017 + r() * 0.008;
+    b.add(head, ellipsoid(g, g, g, 10, 8), i % 6 === 0 ? claro : color, [x * (RX + 0.02), CY + 0.004 + uy * (RY + 0.022), CZ + z * (RZ + 0.02)]);
+  }
+};
+
+/** melena: mechones largos que caen por los lados y la nuca */
+export const melena = (b: RigBuilder, head: THREE.Object3D, color: string, claro: string, RX: number, RY: number, RZ: number, CY: number, CZ: number) => {
+  const r = azar(53);
+  for (let i = 0; i < 64; i++) {
+    const phi = 1.3 + (i / 63) * (Math.PI * 2 - 2.6);
+    const sx = Math.sin(phi), cz = Math.cos(phi), y0 = CY + 0.09 + r() * 0.03;
+    const p = (k: number, y: number): V3 => [sx * (RX + k), y, CZ + cz * (RZ + k)];
+    const fin = CY - 0.12 - r() * 0.02;
+    b.add(head, trazo([p(-0.012, y0), p(0.026, CY - 0.02), p(0.02, fin + 0.035), p(-0.035, fin)], [0.018, 0.032, 0.03, 0.012], 16, 10), i % 6 === 0 ? claro : color);
+    b.add(head, ellipsoid(0.012, 0.012, 0.012, 8, 6), i % 6 === 0 ? claro : color, p(-0.035, fin));
+  }
+};
+
+/** bigote con volumen: dos mechones desde el centro */
+export const bigoteVolumen = (b: RigBuilder, head: THREE.Object3D, hz: (x: number, y: number) => number, color: string) => {
+  for (const s of [1, -1]) {
+    const p = (x: number, y: number, d: number): V3 => [s * x, y, hz(s * x, y) + d];
+    b.add(head, trazo([p(0.002, 0.118, 0.012), p(0.03, 0.115, 0.012), p(0.064, 0.097, 0.005)], [0.009, 0.01, 0.0015], 14, 8), color);
   }
 };
 
