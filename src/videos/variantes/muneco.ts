@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rig, RigBuilder, ellipsoid, hairShell, limb, loftY, makeMats, smooth, tubeAlong } from "./rig";
 import { pelo as peloProta, mano as manoMuneco } from "./piezas";
+import { barbaVolumen, caraNueva, mechones } from "./caraNueva";
 
 export type Expr =
   | "triste" | "concentrado" | "neutral" | "alegre" | "celebracion"
@@ -19,7 +20,7 @@ export type Rasgos = {
   nariz?: { ancho?: number; largo?: number; punta?: number };
   ojos?: { ancho?: number; alto?: number; sep?: number };
 };
-export type Barba = "ninguna" | "pocos_dias" | "bigote";
+export type Barba = "ninguna" | "pocos_dias" | "bigote" | "completa";
 export type Torso = "camiseta" | "chaqueta" | "cazadora" | "abrigo" | "sudadera";
 
 export type MunecoConfig = {
@@ -57,6 +58,7 @@ export type MunecoConfig = {
   cabeza?: { ancho: number; alto: number }; // forma de la cara (1 = normal)
   extras?: Array<"libreta" | "silbato">;
   rasgos?: Rasgos;
+  nuevo?: boolean; // PRUEBA sin aprobar: cara, pelo, barba y cuerpo "estilo plastilina"
 };
 
 export const PROTAGONISTA: MunecoConfig = {
@@ -237,7 +239,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     b.add(ankle, ellipsoid(0.032, 0.007, 0.008), suela, [0, -0.026, 0.094], [0.45, 0, 0]);
 
     // brazo
-    const sh = b.joint(`shoulder${S}`, spine, [0.192 * s * cfg.hombros, 0.355, 0]);
+    const sh = b.joint(`shoulder${S}`, spine, [0.192 * s * cfg.hombros * (cfg.nuevo ? 0.91 : 1), cfg.nuevo ? 0.34 : 0.355, 0]);
     b.add(sh, ellipsoid(0.07, 0.06, 0.068), R.colorTorso, [-0.022 * s, -0.008, 0]);
     if (larga) {
       b.add(sh, limb([[-0.028, 0.042], [0.0, 0.068], [0.05, 0.078], [0.115, 0.083], [0.2, 0.076], [0.27, 0.068], [0.3, 0.064]], 36), R.colorTorso);
@@ -265,10 +267,14 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     const m = y > 0.17 ? hf : 1;
     return { y, rx: rx * m, rz: rx * k * m };
   };
-  const troncoRxs = [
+  const troncoRxs = (cfg.nuevo ? [
+    // hombros caídos y algo de vuelo abajo, como un muñeco de plastilina
+    [-0.085, 0.188, 0.76], [-0.06, 0.196, 0.76], [-0.005, 0.186, 0.76], [0.05, 0.172, 0.75], [0.11, 0.166], [0.17, 0.168],
+    [0.23, 0.172], [0.29, 0.176, 0.7], [0.34, 0.172, 0.7], [0.375, 0.158, 0.7], [0.405, 0.132, 0.7], [0.435, 0.092], [0.458, 0.064],
+  ] : [
     [-0.055, 0.17, 0.76], [-0.04, 0.183, 0.76], [-0.005, 0.18, 0.76], [0.03, 0.171, 0.75], [0.07, 0.164], [0.11, 0.163], [0.17, 0.168],
     [0.23, 0.179], [0.29, 0.19, 0.7], [0.34, 0.196, 0.7], [0.375, 0.19, 0.7], [0.405, 0.164, 0.7], [0.435, 0.11], [0.458, 0.066],
-  ] as Array<[number, number, number?]>;
+  ]) as Array<[number, number, number?]>;
   // la ropa de abrigo añade algo de volumen al tronco
   const gr = ropaLarga ? 0.008 : 0;
   b.add(spine, loftY(troncoRxs.map(([y, rx, k]) => {
@@ -333,6 +339,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   b.add(neck, loftY([{ y: -0.045, rx: 0.07, rz: 0.064 }, { y: 0.02, rx: 0.06, rz: 0.057 }, { y: 0.075, rx: 0.058, rz: 0.058 }], 28), PIEL);
   const head = b.joint("head", neck, [0, 0.065, 0]);
   if (cfg.cabeza) head.scale.set(cfg.cabeza.ancho, cfg.cabeza.alto, 1);
+  if (cfg.nuevo) head.scale.multiplyScalar(1.13);
   const RX = 0.158, RY = 0.198, RZ = 0.17, CY = 0.175, CZ = 0.005;
   const g = new THREE.SphereGeometry(1, 56, 40);
   g.deleteAttribute("uv"); g.deleteAttribute("normal");
@@ -341,7 +348,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     let x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
     if (y < 0) {
       const t = -y;
-      x *= 1 - 0.3 * Math.pow(t, 1.6);
+      x *= 1 - (cfg.nuevo ? 0.22 : 0.3) * Math.pow(t, 1.6);
       z *= 1 - (z < 0 ? 0.36 : 0.11) * Math.pow(t, 1.6);
     }
     pa.setXYZ(i, x * RX, y * RY, z * RZ);
@@ -352,7 +359,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   b.add(head, hg, PIEL);
   const hz = (x: number, y: number) => {
     const ny = (y - CY) / RY, t = Math.max(0, -ny);
-    const fx = 1 - 0.3 * Math.pow(t, 1.6), fz = 1 - 0.11 * Math.pow(t, 1.6);
+    const fx = 1 - (cfg.nuevo ? 0.22 : 0.3) * Math.pow(t, 1.6), fz = 1 - 0.11 * Math.pow(t, 1.6);
     const q = 1 - ny * ny - Math.pow(x / (RX * fx), 2);
     return CZ + RZ * fz * Math.sqrt(Math.max(0, q));
   };
@@ -365,6 +372,9 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   const rCejas = cfg.rasgos?.cejas ?? {};
   const cGrosor = rCejas.grosor ?? 1, cAltura = rCejas.altura ?? 0, cInclin = rCejas.inclinacion ?? 0;
 
+  if (cfg.nuevo) {
+    caraNueva({ b, head, hz, mix: mixHex, piel: PIEL, iris: IRIS, ceja: CEJA, expr, gaze, grosorCeja: cGrosor });
+  } else {
   // orejas, ojos, cejas y nariz
   for (const s of [1, -1] as const) {
     b.add(head, ellipsoid(0.024, 0.046, 0.036), PIEL, [0.154 * s, 0.176, -0.006], [0, -0.2 * s, 0]);
@@ -530,8 +540,15 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     head.add(boca);
   }
 
+  }
+
+  if (cfg.nuevo && (cfg.barba === "pocos_dias" || cfg.barba === "completa")) {
+    const completa = cfg.barba === "completa";
+    barbaVolumen(b, head, hz, mixHex(cfg.barbaColor ?? PELO, PIEL, completa ? 0.05 : 0.34), completa);
+  }
+
   // ---- barba / bigote: sombra suave y uniforme (geometría ceñida a la cara + textura de opacidad) ----
-  if (cfg.barba === "pocos_dias" || cfg.barba === "bigote") {
+  if (!cfg.nuevo && (cfg.barba === "pocos_dias" || cfg.barba === "bigote")) {
     const kind = cfg.barba === "pocos_dias" ? "pocos_dias" : "bigote";
     const STUB = mixHex(cfg.barbaColor ?? PELO, PIEL, kind === "pocos_dias" ? 0.45 : 0.3);
     const tex = beardAlphaTex(kind);
@@ -579,6 +596,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   const protagonista = cfg.nombre === "tu" || cfg.nombre.startsWith("hermano");
   if (protagonista && (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado")) {
     head.add(peloProta(cfg.pelo.estilo, PELO, RX, RY, RZ, CY, CZ));
+    if (cfg.nuevo) mechones(b, head, PELO, mixHex(PELO, "#fff0b8", 0.35), RX, RY, RZ, CY, CZ);
   } else if (cfg.pelo.estilo === "crop") {
     b.add(head, hairShell(RX + 0.011, RY + 0.014, RZ + 0.012, 0, CY + 0.004, CZ, hlineCrop), PELO);
     b.add(head, ellipsoid(0.128, 0.058, 0.145), PELO, [0.014, CY + 0.166, -0.014], [-0.15, 0, 0.12]);

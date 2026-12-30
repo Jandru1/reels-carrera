@@ -5,9 +5,10 @@ import * as THREE from "three";
 import { getInputProps } from "remotion";
 import { useFrame } from "@react-three/fiber";
 
-const degradado = () => {
-  const t = new THREE.DataTexture(new Uint8Array([140, 190, 235, 235].flatMap((v) => [v, v, v, 255])), 4, 1, THREE.RGBAFormat);
-  t.minFilter = t.magFilter = THREE.NearestFilter;
+const degradado = (suave = false) => {
+  const niveles = suave ? [120, 138, 158, 180, 202, 220, 234, 242] : [140, 190, 235, 235];
+  const t = new THREE.DataTexture(new Uint8Array(niveles.flatMap((v) => [v, v, v, 255])), niveles.length, 1, THREE.RGBAFormat);
+  t.minFilter = t.magFilter = suave ? THREE.LinearFilter : THREE.NearestFilter;
   t.needsUpdate = true;
   return t;
 };
@@ -34,9 +35,9 @@ const cesped = (tex: THREE.Texture, franjas: boolean) => {
   return t;
 };
 
-const Activo: React.FC<{ verde: boolean }> = ({ verde }) => {
+const Activo: React.FC<{ verde: boolean; suave?: boolean }> = ({ verde, suave }) => {
   const r = useMemo(() => {
-    const grad = degradado();
+    const grad = degradado(suave);
     const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2) });
     // contorno: salto brusco de profundidad (en una superficie plana da cero)
     const mat = new THREE.ShaderMaterial({
@@ -49,7 +50,7 @@ const Activo: React.FC<{ verde: boolean }> = ({ verde }) => {
           float l = abs(w(vec2(-k,0.0)) + w(vec2(k,0.0)) - 2.0*c) + abs(w(vec2(0.0,-k)) + w(vec2(0.0,k)) - 2.0*c);
           return smoothstep(0.018, 0.04, l / c) * step(1.0 / 38.0, c); }
         void main(){
-          float e = max(borde(1.5), borde(3.5));
+          float e = ${suave ? "0.8 * borde(1.6)" : "max(borde(1.5), borde(3.5))"};
           gl_FragColor = vec4(0.07, 0.04, 0.09, e);
         }`,
     });
@@ -136,7 +137,7 @@ const Activo: React.FC<{ verde: boolean }> = ({ verde }) => {
   return null;
 };
 
-export const EstiloComic: React.FC = () => {
+export const EstiloComic: React.FC<{ suave?: boolean }> = ({ suave }) => {
   const estilo = (getInputProps() as { estilo?: string }).estilo;
-  return estilo === "clasico" ? null : <Activo verde={estilo === "comic-cesped"} />;
+  return estilo === "clasico" ? null : <Activo verde={estilo === "comic-cesped"} suave={suave} />;
 };
