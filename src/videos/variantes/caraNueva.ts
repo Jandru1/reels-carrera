@@ -1,6 +1,6 @@
 // PRUEBA (sin aprobar): cara, mechones y barba "estilo plastilina". Solo se usa si cfg.nuevo = true.
 import * as THREE from "three";
-import { RigBuilder, ellipsoid } from "./rig";
+import { RigBuilder, ellipsoid, hairShell } from "./rig";
 import type { Expr } from "./muneco";
 
 type V3 = [number, number, number];
@@ -122,30 +122,58 @@ export const caraNueva = ({ b, head, hz, mix, piel, iris, ceja, expr, gaze, gros
 
 const azar = (n: number) => () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
 
-/** mechones con volumen sobre el peinado (misma silueta, más relieve) */
-export const mechones = (b: RigBuilder, head: THREE.Object3D, color: string, claro: string, RX: number, RY: number, RZ: number, CY: number, CZ: number) => {
+/** peinado "plastilina": casco pegado al cráneo y mechones que siguen una misma dirección, igual para todos */
+export type Flujo = { dir: [number, number, number]; largo: number; alza: number; tupe: number; n: number; grueso: number; puntas?: boolean };
+export const peloNuevo = (
+  b: RigBuilder, head: THREE.Object3D, color: string, claro: string, RX: number, RY: number, RZ: number, CY: number, CZ: number,
+  linea: (phi: number) => number, flujo: Flujo,
+) => {
+  b.add(head, hairShell(RX + 0.008, RY + 0.01, RZ + 0.009, 0, CY + 0.004, CZ, linea), color);
   const r = azar(41);
-  const sobre = (th: number, ph: number, k: number): V3 => [
-    (RX + k) * Math.sin(th) * Math.sin(ph), CY + (RY + k) * Math.cos(th), CZ + (RZ + k) * Math.sin(th) * Math.cos(ph),
-  ];
-  for (let i = 0; i < 80; i++) {
-    const ph = -Math.PI + (i / 80) * Math.PI * 2 + r() * 0.2;
-    const frente = Math.cos(ph) > 0.35;
-    const th0 = 0.12 + r() * 0.45, th1 = th0 + 0.42 + r() * (frente ? 0.25 : 0.6);
-    const giro = 0.35 + r() * 0.2;
-    b.add(head, trazo(
-      [sobre(th0, ph - giro, 0.012), sobre((th0 + th1) / 2, ph, 0.024), sobre(Math.min(th1, frente ? 0.92 : 1.7), ph + giro * 0.6, frente ? 0.02 : 0.013)],
-      [0.009, 0.0115 + r() * 0.004, 0.0015], 14,
-    ), i % 4 === 0 ? claro : color);
+  const R = new THREE.Vector3(RX + 0.01, RY + 0.012, RZ + 0.011);
+  const d = new THREE.Vector3(...flujo.dir).normalize();
+  const N = flujo.n;
+  for (let i = 0; i < N; i++) {
+    const uy = 1 - (i / N) * 1.6, rad = Math.sqrt(Math.max(0, 1 - uy * uy)), th = i * 2.39996;
+    const u = new THREE.Vector3(rad * Math.sin(th), uy, rad * Math.cos(th));
+    const phi = Math.atan2(u.x, u.z);
+    if (u.y * R.y < linea(phi) + 0.022) continue;
+    // dirección del mechón, pegada a la superficie
+    const tg = d.clone().add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.45));
+    tg.addScaledVector(u, -tg.dot(u)).normalize();
+    const frente = Math.max(0, u.z) * Math.max(0, u.y); // zona del tupé
+    const largo = flujo.largo * (0.8 + r() * 0.4);
+    const punto = (k: number, sube: number): V3 => {
+      const q = u.clone().multiply(R).addScaledVector(tg, largo * k);
+      const e = Math.hypot(q.x / R.x, q.y / R.y, q.z / R.z);
+      q.multiplyScalar(1 / e);
+      const n = new THREE.Vector3(q.x / (R.x * R.x), q.y / (R.y * R.y), q.z / (R.z * R.z)).normalize();
+      q.addScaledVector(n, sube);
+      return [q.x, CY + 0.004 + q.y, CZ + q.z];
+    };
+    const alza = flujo.alza + flujo.tupe * frente * frente * 3;
+    b.add(head, trazo([punto(-0.45, -0.002), punto(0.05, alza * 0.7), punto(0.55, alza)], [flujo.grueso * 0.6, flujo.grueso * (1 + r() * 0.25), 0.0012], 12, 8), i % 7 === 0 ? claro : color);
+  }
+  if (flujo.puntas) {
+    // tupé de puntas (la seña de «tú»): mechones grandes que suben desde la frente hacia un lado
+    const sobre = (x: number, th: number, k: number): V3 => {
+      const c = Math.sqrt(Math.max(0, 1 - (x / R.x) ** 2));
+      return [x * (1 + k), CY + 0.004 + (R.y + k) * c * Math.cos(th), CZ + (R.z + k) * c * Math.sin(th)];
+    };
+    [[-0.085, 0.022], [-0.052, 0.04], [-0.018, 0.052], [0.018, 0.056], [0.054, 0.046], [0.088, 0.028]].forEach(([x, h], i) => {
+      const base = sobre(x - 0.02, 0.68, -0.004), medio = sobre(x, 0.6, 0.022), fin = sobre(x + 0.035, 0.42, 0.02 + h * 0.5);
+      fin[1] += h * 0.55;
+      b.add(head, trazo([base, medio, fin], [0.016, 0.021, 0.001], 16, 10), i % 3 === 1 ? claro : color);
+    });
   }
 };
 
 /** barba con relieve: cientos de matitas sobre la mandíbula ("corta") o mechones largos ("completa") */
 export const barbaVolumen = (b: RigBuilder, head: THREE.Object3D, hz: (x: number, y: number) => number, color: string, completa: boolean) => {
   const r = azar(7);
-  const n = completa ? 750 : 1300;
+  const n = completa ? 750 : 2600;
   let puestos = 0;
-  for (let i = 0; i < 12000 && puestos < n; i++) {
+  for (let i = 0; i < 24000 && puestos < n; i++) {
     const x = (r() - 0.5) * 0.25, y = 0.012 + r() * 0.13;
     const ax = Math.abs(x);
     const techo = 0.092 + 0.058 * Math.min(1, Math.max(0, (ax - 0.035) / 0.07));
@@ -156,7 +184,7 @@ export const barbaVolumen = (b: RigBuilder, head: THREE.Object3D, hz: (x: number
     puestos++;
     const nrm = new THREE.Vector3(x / 0.025, (y - 0.175) / 0.04, (z - 0.005) / 0.029).normalize();
     const largo = completa ? 0.01 + r() * 0.012 : 0.0028;
-    const g = completa ? 0.0085 : 0.0019;
+    const g = completa ? 0.0085 : 0.0015;
     const a: V3 = [x, y, z - 0.002];
     const fin: V3 = [x + nrm.x * largo * 0.6, y + nrm.y * largo * 0.6 - (completa ? largo * 0.75 : 0.003), z + nrm.z * largo * 0.7];
     b.add(head, trazo([a, fin], [g, completa ? g * 0.75 : 0.0009], 3, 5), color);

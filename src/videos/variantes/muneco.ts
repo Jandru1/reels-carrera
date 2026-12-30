@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rig, RigBuilder, ellipsoid, hairShell, limb, loftY, makeMats, smooth, tubeAlong } from "./rig";
 import { pelo as peloProta, mano as manoMuneco } from "./piezas";
-import { barbaVolumen, caraNueva, mechones } from "./caraNueva";
+import { barbaVolumen, caraNueva, peloNuevo, trazo } from "./caraNueva";
 
 export type Expr =
   | "triste" | "concentrado" | "neutral" | "alegre" | "celebracion"
@@ -310,6 +310,26 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     }
     b.add(spine, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 24, 0.006, 8, false), R.cremallera);
   }
+  if (cfg.nuevo) {
+    // ropa "cosida": dobladillo, pliegues en la cintura y, en chaquetas, solapas y bolsillos
+    const sombra = mixHex(R.colorTorso, "#1c1410", 0.22);
+    const en = (x: number, y: number, d = 0.003): [number, number, number] => {
+      const ss = surfTorso(y);
+      return [x, y, ss.rz * Math.sqrt(Math.max(0, 1 - (x / ss.rx) ** 2)) + d];
+    };
+    const bajo = surfTorso(-0.05);
+    b.add(spine, new THREE.TorusGeometry(1, 0.045, 8, 48), sombra, [0, -0.07, 0], [Math.PI / 2, 0, 0], [bajo.rx + 0.008, bajo.rz + 0.008, 0.2]);
+    for (const [x0, y0, x1, y1] of [[-0.13, 0.07, -0.05, 0.045], [0.13, 0.1, 0.06, 0.06], [-0.12, 0.015, -0.06, 0.008]]) {
+      b.add(spine, trazo([en(x0, y0, 0), en((x0 + x1) / 2, (y0 + y1) / 2 - 0.006, 0.004), en(x1, y1, 0)], [0.001, 0.0055, 0.001], 10), sombra);
+    }
+    if (ropaLarga) {
+      for (const s of [1, -1]) {
+        b.add(spine, trazo([en(s * 0.062, 0.438, 0.006), en(s * 0.05, 0.39, 0.012), en(s * 0.008, 0.33, 0.006)], [0.012, 0.019, 0.003], 12), R.colorTorso2);
+        b.add(spine, trazo([en(s * 0.05, 0.13), en(s * 0.085, 0.125, 0.006), en(s * 0.12, 0.115)], [0.004, 0.006, 0.004], 10), R.colorTorso2);
+        b.add(spine, trazo([en(s * 0.055, 0.118, 0.001), en(s * 0.085, 0.075, 0.002), en(s * 0.115, 0.105, 0.001)], [0.0016, 0.0022, 0.0016], 10), sombra);
+      }
+    }
+  }
   if (R.dorsal !== undefined) {
     const str = String(R.dorsal);
     const Hn = 0.076, dx = Hn * 0.82;
@@ -339,7 +359,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   b.add(neck, loftY([{ y: -0.045, rx: 0.07, rz: 0.064 }, { y: 0.02, rx: 0.06, rz: 0.057 }, { y: 0.075, rx: 0.058, rz: 0.058 }], 28), PIEL);
   const head = b.joint("head", neck, [0, 0.065, 0]);
   if (cfg.cabeza) head.scale.set(cfg.cabeza.ancho, cfg.cabeza.alto, 1);
-  if (cfg.nuevo) head.scale.multiplyScalar(1.13);
+  if (cfg.nuevo) head.scale.multiplyScalar(1.03);
   const RX = 0.158, RY = 0.198, RZ = 0.17, CY = 0.175, CZ = 0.005;
   const g = new THREE.SphereGeometry(1, 56, 40);
   g.deleteAttribute("uv"); g.deleteAttribute("normal");
@@ -373,7 +393,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
   const cGrosor = rCejas.grosor ?? 1, cAltura = rCejas.altura ?? 0, cInclin = rCejas.inclinacion ?? 0;
 
   if (cfg.nuevo) {
-    caraNueva({ b, head, hz, mix: mixHex, piel: PIEL, iris: IRIS, ceja: CEJA, expr, gaze, grosorCeja: cGrosor });
+    caraNueva({ b, head, hz, mix: mixHex, piel: PIEL, iris: IRIS, ceja: mixHex(CEJA, PELO, 0.45), expr, gaze, grosorCeja: cGrosor });
   } else {
   // orejas, ojos, cejas y nariz
   for (const s of [1, -1] as const) {
@@ -544,7 +564,7 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
 
   if (cfg.nuevo && (cfg.barba === "pocos_dias" || cfg.barba === "completa")) {
     const completa = cfg.barba === "completa";
-    barbaVolumen(b, head, hz, mixHex(cfg.barbaColor ?? PELO, PIEL, completa ? 0.05 : 0.34), completa);
+    barbaVolumen(b, head, hz, mixHex(cfg.barbaColor ?? PELO, PIEL, completa ? 0.08 : 0.3), completa);
   }
 
   // ---- barba / bigote: sombra suave y uniforme (geometría ceñida a la cara + textura de opacidad) ----
@@ -594,9 +614,17 @@ export const buildMuneco = (cfg: MunecoConfig, expr: Expr = "alegre", gaze: Gaze
     for (const s of [1, -1] as const) b.add(head, ellipsoid(rx, ry, 0.026), PELO2, [(RX + 0.004) * s, CY + h, z]);
   };
   const protagonista = cfg.nombre === "tu" || cfg.nombre.startsWith("hermano");
-  if (protagonista && (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado")) {
+  if (cfg.nuevo && protagonista) {
+    // tú y tu hermano: rubio barrido a un lado con tupé
+    peloNuevo(b, head, PELO, mixHex(PELO, "#fff0b8", 0.3), RX, RY, RZ, CY, CZ, hlineCrop, { dir: [0.8, 0.2, 0.55], largo: 0.11, alza: 0.007, tupe: 0.006, n: 130, grueso: 0.0135, puntas: true });
+  } else if (cfg.nuevo) {
+    // resto (de momento, el padre): corto peinado hacia un lado, con entradas suaves
+    peloNuevo(b, head, PELO, mixHex(PELO, "#e8d2b0", 0.18), RX, RY, RZ, CY, CZ, (p) => {
+      const a = Math.abs(p);
+      return 0.104 - 0.05 * smooth(0.45, 1.1, a) - 0.13 * smooth(1.4, 2.8, a);
+    }, { dir: [-0.9, 0.05, 0.35], largo: 0.085, alza: 0.005, tupe: 0.006, n: 170, grueso: 0.0105 });
+  } else if (protagonista && (cfg.pelo.estilo === "crop" || cfg.pelo.estilo === "despeinado")) {
     head.add(peloProta(cfg.pelo.estilo, PELO, RX, RY, RZ, CY, CZ));
-    if (cfg.nuevo) mechones(b, head, PELO, mixHex(PELO, "#fff0b8", 0.35), RX, RY, RZ, CY, CZ);
   } else if (cfg.pelo.estilo === "crop") {
     b.add(head, hairShell(RX + 0.011, RY + 0.014, RZ + 0.012, 0, CY + 0.004, CZ, hlineCrop), PELO);
     b.add(head, ellipsoid(0.128, 0.058, 0.145), PELO, [0.014, CY + 0.166, -0.014], [-0.15, 0, 0.12]);
