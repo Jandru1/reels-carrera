@@ -76,6 +76,8 @@ export type MotorPersonaje = {
   /** personajes nuevos: cambios de cara dentro del plano y tramos en los que mueve la boca (segundos) */
   caras?: CambioCara[];
   habla?: Array<[number, number]>;
+  /** hacia dónde apunta la cabeza: "camara" o el nombre de otro personaje */
+  vista?: string;
   /** objeto que sujeta con las dos manos delante del pecho (solo personajes sentados) */
   sostiene?: "camiseta16" | "movil" | "movil_pasa";
 };
@@ -669,7 +671,7 @@ const Escena3D: React.FC<{
       })}
       <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={fa} frames={frames} u={u} />
       {hayMejoras() && escNom === "CampoPueblo" && <Mejoras foco={enc.objetivo} />}
-      <Caras personajes={shot.personajes ?? []} frame={fa} fps={FPS} />
+      <Caras personajes={shot.personajes ?? []} frame={fa} fps={FPS} camara={enc.posicion} />
       <EstiloComic suave={!!(getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos} />
     </ThreeCanvas>
     </>

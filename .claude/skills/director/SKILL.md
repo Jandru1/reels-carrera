@@ -135,6 +135,7 @@ Lecciones aprendidas (léelas siempre y amplíalas)
 Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 
 * Miradas: ver guiones/FORMATO.md («Miradas (`mira_a`)»).
+* Quien habla nunca mira al suelo (personajes nuevos): ver guiones/FORMATO.md (campo `vista`).
 * Ojeadores en la grada: ver guiones/FORMATO.md (tabla de encuadres).
 * El abrigo azul largo del ojeador 2 no es un error: es su ropa.
 * Caras: nunca contornos gruesos en los ojos ni líneas marrones en los labios, tampoco con la boca abierta. (La línea de contorno del estilo cómic, alrededor de la silueta, sí está aprobada.)

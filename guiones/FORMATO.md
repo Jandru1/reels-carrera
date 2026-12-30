@@ -82,6 +82,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `animacion` | texto | sí | Clip de `assets/mixamo/biblioteca.json` (sin notas) |
 | `expresion` | texto | no | `alegre`, `sonrisa` (sonrisa enorme con dientes, ojos cerrados en arco de felicidad y cejas altas, nada fruncidas), `neutral`, `concentrado`, `preocupacion`, `sorpresa`, `enfado`, `triste`, `celebracion`, `ambicion`, `ilusion`, `chuleria` |
 | `sostiene` | texto | no | Solo con animaciones de sentado: `camiseta16` = sujeta con las dos manos la camiseta blanca del 16 delante del pecho (pose de brazos por código sobre el clip). Se levanta en los primeros 0,6 s del plano |
+| `vista` | texto | no | Solo con `personajes_nuevos`: la cabeza y los ojos apuntan a `"camara"` o a otro personaje. Quien habla o aplaude mira a cámara o a quien le escucha, nunca al suelo; quien usa un objeto (móvil, libreta) lo mira y no lleva este campo. |
 | `mira_a` | texto | no | Hacia dónde se orienta el personaje **con el cuerpo entero** (sin girar la cabeza aparte): `"campo"`, `"tele"`, `"grada"`, `"porteria"` (puntos definidos en `miradas` del encuadre), `"camara"` (mira a la cámara) o el `nombre` de otro personaje del mismo plano (p. ej. `"ojeador1"`). Si falta, usa la orientación del sitio (`yaw`) |
 
 No se admiten `posicion`, `yaw`, `hasta` ni `asiento` en el guion: los dan el sitio del encuadre y la
