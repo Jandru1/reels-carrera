@@ -4,7 +4,7 @@
 import React from "react";
 import { Img, getInputProps, spring, staticFile, useCurrentFrame } from "remotion";
 
-export type MotorTarjeta = { quien: "tu" | "hermano"; media: number };
+export type MotorTarjeta = { quien: "tu" | "hermano"; media: number; detalle?: string };
 
 const TINTA = "#171019";
 const FUENTE = "'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif";
@@ -41,7 +41,7 @@ export const Tarjeta: React.FC<{ tarjeta: MotorTarjeta }> = ({ tarjeta }) => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 150, background: j.banda, borderTop: `8px solid ${TINTA}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: FUENTE, fontWeight: 900, color: j.letra, textTransform: "uppercase" }}>
         <div style={{ fontSize: tarjeta.quien === "tu" ? 78 : 62, lineHeight: 1 }}>{j.nombre}</div>
-        <div style={{ fontSize: 32, lineHeight: 1 }}>{j.detalle}</div>
+        <div style={{ fontSize: 32, lineHeight: 1 }}>{tarjeta.detalle ?? j.detalle}</div>
       </div>
     </div>
   );

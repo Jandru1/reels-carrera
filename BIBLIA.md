@@ -46,7 +46,7 @@ Frases de la temporada 1:
 | Ep. | Momento | Frase |
 |---|---|---|
 | 1 | Las dos ofertas | Padre, sin mirarte: "Elige el que quieras, los dos son muy malos. A tu edad, tu hermano ya estaba en el Atleti." |
-| 2 | Antes de elegir posición | Entrenador: "¿Vienes a ser delantero, como tu hermano?" |
+| 2 | Al irte de casa | Padre: "Haz lo que puedas." |
 | 3 | La fiesta | Madre: "Tu hermano no iba a fiestas... o eso nos decía." |
 | 4 | El penalti | Narrador: "Tu padre no ha venido. Hoy juega tu hermano en la tele." |
 
@@ -214,15 +214,22 @@ El resultado se ve al empezar el episodio 2:
 
 Después se enseña cuánto ha subido tu media.
 
-#### Episodio 2: ¿dónde juegas?
+#### Episodio 2: ¿sigues de delantero?
 
-El entrenador te pregunta por tu posición. Son tres opciones y no hay ruleta. La media no cambia: cambia qué atributos contarán desde ahora.
+Se ve lo que se votó (con ruleta si fue el Miraflor), te despides de casa (tu madre y tú juntáis las frentes) y llegas al club nuevo como delantero, igual que tu hermano. Hay otro delantero:
+
+- **Eres titular:** le has quitado el puesto y te mira mal.
+- **Eres suplente:** el puesto ya es suyo; marca mientras tú miras desde el banquillo.
+
+El entrenador ha visto tus cualidades y te deja elegir. Son tres opciones y no hay ruleta. La media no cambia: cambia qué atributos contarán desde ahora.
 
 | Opción | Cuentan |
 |---|---|
 | A: extremo | Ritmo, regate y tiro |
 | B: delantero centro, como tu hermano | Tiro, físico y ritmo |
 | C: mediapunta | Pase, regate y tiro |
+
+**Secreto (no se dice al votar):** si eras suplente y cambias de posición, pasas a ser titular.
 
 #### Episodio 3: la fiesta
 

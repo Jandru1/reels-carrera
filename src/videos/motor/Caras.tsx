@@ -41,16 +41,19 @@ export const Caras: React.FC<{ personajes: GestoPersonaje[]; frame: number; fps:
       if (!cara) return;
       const p = personajes.find((q) => q.nombre === cara.quien);
       const t = frame / fps, n = semilla(cara.quien);
+      // "frente:<nombre>": agacha la cabeza hasta juntar la frente con la del otro, con los ojos cerrados (despedida)
+      const enFrente = !!p?.vista?.startsWith("frente:");
       if (p?.vista && o.parent) {
-        const otro = carasVivas.get(p.vista);
-        if (p.vista !== "camara" && !personajes.some((q) => q.nombre === p.vista)) throw new Error(`Caras: vista desconocida '${p.vista}'`);
+        const mira = p.vista.replace("frente:", "");
+        const otro = carasVivas.get(mira);
+        if (mira !== "camara" && !personajes.some((q) => q.nombre === mira)) throw new Error(`Caras: vista desconocida '${mira}'`);
         // el otro personaje puede no haber terminado de cargar: se apunta en el fotograma siguiente
-        if (p.vista === "camara" || otro) apuntar(o.parent, otro ? otro.localToWorld(new THREE.Vector3(0, 0.18, 0)) : new THREE.Vector3(...camara));
+        if (mira === "camara" || otro) apuntar(o.parent, otro ? otro.localToWorld(new THREE.Vector3(0, 0.18, 0)).add(new THREE.Vector3(0, enFrente ? -0.34 : 0, 0)) : new THREE.Vector3(...camara));
       }
       const cambio = p?.caras?.filter((c) => t >= c.en).pop();
       const ciclo = 66 + (n % 30), k = (frame + (n % ciclo)) % ciclo;
       const habla = p?.habla?.some(([a, b]) => t >= a && t <= b) ? BOCA[Math.floor((frame + n) / 3) % BOCA.length] : 0;
-      cara.pinta((cambio?.expresion ?? p?.expresion) as NombreCara | undefined, PARPADEO[k] ?? 0, habla);
+      cara.pinta((cambio?.expresion ?? p?.expresion) as NombreCara | undefined, enFrente && t > 0.7 ? 1 : PARPADEO[k] ?? 0, habla);
     });
   });
   return null;

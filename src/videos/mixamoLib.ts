@@ -279,7 +279,7 @@ export type ActorLook = { cfg?: MunecoConfig; expr?: Expr; gaze?: Gaze };
 /** Carga los FBX de la biblioteca (todos, o solo los nombres indicados) una sola vez y devuelve actor + rig.
  *  Con `look` se construye el muñeco V4 con la configuración de un personaje del reparto (por defecto, protagonista). */
 export const loadMixamoLibrary = async (onlyNames?: string[], look?: ActorLook) => {
-  const key = (onlyNames ? [...onlyNames].sort().join("|") : "__all__") + "@" + (look?.cfg?.nombre ?? "protagonista") + ":" + (look?.expr ?? "alegre");
+  const key = (onlyNames ? [...onlyNames].sort().join("|") : "__all__") + "@" + (look?.cfg?.nombre ?? "protagonista") + ":" + (look?.cfg?.ropa?.colorTorso ?? "") + ":" + (look?.expr ?? "alegre");
   let cache = caches.get(key) || null;
   if (!cache) {
     cache = (async () => {

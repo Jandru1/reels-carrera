@@ -102,8 +102,9 @@ def main():
     ap.add_argument("guion", help="guion JSON con el campo 'decision'")
     ap.add_argument("--votos-a", type=int, required=True)
     ap.add_argument("--votos-b", type=int, required=True)
+    ap.add_argument("--votos-c", type=int, default=None, help="solo si la decisión tiene opción C")
     ap.add_argument("--episodio", type=int, default=None)
-    ap.add_argument("--empate", choices=["A", "B"], default=None)
+    ap.add_argument("--empate", choices=["A", "B", "C"], default=None)
     ap.add_argument("--estado", default=os.path.join(ROOT, "estado.json"))
     ap.add_argument("--fecha", default=None)
     ap.add_argument("--efectos", type=json.loads, default=None)
@@ -119,22 +120,33 @@ def main():
     estado = cargar(args.estado)
 
     episodio = args.episodio if args.episodio is not None else int(estado.get("episodio_actual", 0))
-    va, vb = args.votos_a, args.votos_b
-    empate = va == vb
-    if not empate:
-        ganadora = "A" if va > vb else "B"
-        desempate = None
-    else:
-        ra, rb = riesgo_opcion(decision, "A"), riesgo_opcion(decision, "B")
-        if ra > rb:
-            ganadora, desempate = "A", "mas_arriesgada"
-        elif rb > ra:
-            ganadora, desempate = "B", "mas_arriesgada"
+    letras = ["A", "B"] + (["C"] if decision.get("C") else [])
+    if ("C" in letras) != (args.votos_c is not None):
+        raise SystemExit("ERROR: --votos-c va con (y solo con) una decisión de tres opciones")
+    votos = {"A": args.votos_a, "B": args.votos_b}
+    if "C" in letras:
+        votos["C"] = args.votos_c
+    mejores = [k for k in letras if votos[k] == max(votos.values())]
+    empate = len(mejores) > 1
+    desempate = None
+    if empate:
+        riesgos = {k: riesgo_opcion(decision, k) for k in mejores}
+        arriesgadas = [k for k in mejores if riesgos[k] == max(riesgos.values())]
+        if len(arriesgadas) == 1:
+            ganadora, desempate = arriesgadas[0], "mas_arriesgada"
         else:
-            ganadora = args.empate or "A"
-            desempate = "indicada" if args.empate else "sin_diferencia_de_riesgo"
+            ganadora = args.empate if args.empate in arriesgadas else arriesgadas[0]
+            desempate = "indicada" if args.empate == ganadora else "sin_diferencia_de_riesgo"
+    else:
+        ganadora = mejores[0]
 
     cambios = args.efectos if args.efectos is not None else efectos_opcion(decision, ganadora)
+    nueva_posicion = (decision.get("posicion") or {}).get(ganadora)
+    if nueva_posicion:
+        if nueva_posicion not in PRINCIPALES:
+            raise SystemExit(f"ERROR: posición desconocida: {nueva_posicion}")
+        estado["posicion"] = nueva_posicion
+        estado["media"] = calcular_media(estado)
     aplicados = aplicar(estado, cambios)
 
     fecha = args.fecha or datetime.date.today().isoformat()
@@ -143,9 +155,9 @@ def main():
         "episodio": episodio,
         "fecha": fecha,
         "titulo": guion.get("titulo"),
-        "opciones": {"A": texto_opcion(decision, "A"), "B": texto_opcion(decision, "B")},
-        "riesgo": {"A": riesgo_opcion(decision, "A"), "B": riesgo_opcion(decision, "B")},
-        "votos": {"A": va, "B": vb},
+        "opciones": {k: texto_opcion(decision, k) for k in letras},
+        "riesgo": {k: riesgo_opcion(decision, k) for k in letras},
+        "votos": votos,
         "ganadora": ganadora,
         "empate": empate,
         "desempate": desempate,
@@ -167,7 +179,7 @@ def main():
             json.dump(estado, f, ensure_ascii=False, indent=2)
             f.write("\n")
 
-    print(f"Episodio {episodio}: {va} votos a A / {vb} votos a B" + (" (empate)" if empate else ""))
+    print(f"Episodio {episodio}: " + " / ".join(f"{votos[k]} votos a {k}" for k in letras) + (" (empate)" if empate else ""))
     if empate:
         print(f"  Empate -> gana la opción más arriesgada: {ganadora}" + (f" (desempate {desempate})" if desempate else ""))
     print(f"  {resultado}")

@@ -68,6 +68,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `narrador` | texto | no | Lo que locuta el narrador en este plano; los subtítulos palabra a palabra se sincronizan con la voz |
 | `locucion` | texto | no | El mismo texto de `narrador` (o de `pregunta`, en `decision`) con indicaciones de emoción en inglés entre corchetes, para la voz: `[sad, slow] Pero tu familia no ha venido.` No salen en los subtítulos. Poner una en cada frase según la historia. Vale en planos, `ruleta`, `decision` y `cierre` |
 | `tarjeta` | objeto | no | Tarjeta de jugador abajo a la izquierda: `{ "quien": "tu" o "hermano", "media": 1-99 }`. La media es la de `estado.json` |
+| `camiseta_club` | texto | no | Solo `Vestuario.camiseta_club`: camiseta colgada del club (`robledal` o `miraflor`, colores en `assets/equipaciones.json`) |
 | `palabra_clave` | texto | no | Palabra del `narrador` que se destaca en el subtítulo (serif cursiva, más grande y con animación de entrada). **Solo se destaca si el guion la marca**: no hay elección automática; si falta, ninguna palabra de la frase se destaca. Como máximo 3 palabras clave por episodio (la validación avisa si hay más) |
 | `palabras_clave` | lista de textos | no | Varias palabras clave en un mismo plano (cada una debe aparecer en `narrador`; cuentan para el máximo de 3 por episodio). Sin elección automática |
 | `sfx` | lista | no | `[{ "nombre": "chute" | "red" | "destello" | "aplauso" | "ambiente_tele", "en": 0.0, "volumen": 0.55 }]`; `en` = segundos desde el inicio del plano. Añade efectos donde haya acción (aplauso de los ojeadores, ambiente de la tele...) |
@@ -83,6 +84,8 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `expresion` | texto | no | `alegre`, `sonrisa` (sonrisa enorme con dientes, ojos cerrados en arco de felicidad y cejas altas, nada fruncidas), `neutral`, `concentrado`, `preocupacion`, `sorpresa`, `enfado`, `triste`, `celebracion`, `ambicion`, `ilusion`, `chuleria` |
 | `sostiene` | texto | no | Solo con animaciones de sentado: `camiseta16` = sujeta con las dos manos la camiseta blanca del 16 delante del pecho (pose de brazos por código sobre el clip). Se levanta en los primeros 0,6 s del plano |
 | `vista` | texto | no | Solo con `personajes_nuevos`: la cabeza y los ojos apuntan a `"camara"` o a otro personaje. Quien habla o aplaude mira a cámara o a quien le escucha, nunca al suelo; quien usa un objeto (móvil, libreta) lo mira y no lleva este campo. |
+| `equipacion` | texto | no | Club cuya ropa lleva el personaje en este plano (`robledal`, `miraflor`) |
+| `vista: "frente:<nombre>"` | texto | no | Agacha la cabeza hasta juntar la frente con la de ese personaje, con los ojos cerrados (despedida) |
 | `mira_a` | texto | no | Hacia dónde se orienta el personaje **con el cuerpo entero** (sin girar la cabeza aparte): `"campo"`, `"tele"`, `"grada"`, `"porteria"` (puntos definidos en `miradas` del encuadre), `"camara"` (mira a la cámara) o el `nombre` de otro personaje del mismo plano (p. ej. `"ojeador1"`). Si falta, usa la orientación del sitio (`yaw`) |
 
 No se admiten `posicion`, `yaw`, `hasta` ni `asiento` en el guion: los dan el sitio del encuadre y la
@@ -129,6 +132,9 @@ animación en ambos planos y la coherencia entre `continua_chute` y `ruleta.resu
 | `detalle_A`, `detalle_B` | lista de 1-2 textos | no | Datos clave de cada opción (≤ 30 caracteres), bajo su nombre. Con detalles, `duracion` de 5 s |
 | `miniatura_A`, `miniatura_B` | objeto | no | `{ "de_plano": N, "en": s }`: fotograma 3D del plano N del propio guion que se usa como miniatura. Por defecto: A = primer plano 3D al 50 %, B = último plano 3D al 50 % |
 | `riesgo` | objeto | no | `{ "A": 2, "B": 1 }`: nivel de riesgo de cada opción para la regla de empate (`scripts/registrar_voto.py`) |
+| `C`, `detalle_C`, `miniatura_C` | texto / lista / objeto | no | Tercera opción (excepcional, p. ej. la posición). La pantalla pide «Comenta A, B o C» |
+| `posicion` | objeto | no | `{ "A": "extremo", ... }`: posición que queda en `estado.json` si gana esa opción |
+| `miniatura_X` con `plano` | objeto | no | `{ "plano": {plano completo}, "en": s }`: miniatura de un plano que no sale en el vídeo |
 | `efectos` | objeto | no | `{ "A": { "media": 3 }, "B": { "moral": -10 } }`: cambios seguros al ganar esa opción (claves: `media`, `moral`, `ritmo`, `tiro`, `pase`, `regate`, `fisico`, `defensa`; reglas en `BIBLIA.md` §5) (se aplican en `estado.json` al registrar la votación) |
 
 La pantalla final usa como fondo el **último plano congelado y desenfocado** con un zoom lento, rótulo
@@ -263,6 +269,7 @@ Para registrar una votación:
 
 ```bash
 python3 scripts/registrar_voto.py guiones/prueba_formato.json --votos-a 120 --votos-b 95
+# con tres opciones se añade --votos-c N
 ```
 
 - Lee la decisión A/B y los `riesgo`/`efectos` del guion.

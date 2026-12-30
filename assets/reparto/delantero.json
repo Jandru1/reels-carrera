@@ -1,0 +1,16 @@
+{
+  "nombre": "delantero",
+  "piel": "#b9805a",
+  "iris": "#3a2618",
+  "pelo": { "estilo": "tupe", "color": "#1d1613", "color2": "#110c0a", "ceja": "#110c0a" },
+  "altura": 1.05,
+  "complexion": 1.08,
+  "hombros": 1.1,
+  "barba": "pocos_dias",
+  "ropa": {
+    "torso": "camiseta", "manga": "corta", "colorTorso": "#f7f5ef", "colorTorso2": "#a51d3c",
+    "pantalon": "corto", "colorPantalon": "#21409a", "medias": "#f5f2ea", "medias2": "#a51d3c",
+    "calzado": "botas", "colorCalzado": "#f2f2ee", "colorSuela": "#1b1c22"
+  },
+  "rasgos": { "cejas": { "grosor": 1.4, "altura": -0.004, "inclinacion": 0.012 }, "nariz": { "ancho": 1.1, "largo": 1.06, "punta": 1.08 } }
+}

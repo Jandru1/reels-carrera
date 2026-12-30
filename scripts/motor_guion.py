@@ -40,6 +40,7 @@ SENTADO = [
     "sentado", "sentado_hablar", "sentado_hablar_2", "sentado_hablar_2_espejo",
     "sentado_aplaudir", "sentado_celebrar", "sentado_gritar",
 ]
+CLUBES = list(json.load(open(os.path.join(ROOT, "assets", "equipaciones.json"), encoding="utf-8")))
 SOSTIENE = ["camiseta16", "movil", "movil_pasa"]
 EXPRESIONES = [
     "triste", "concentrado", "neutral", "alegre", "celebracion",
@@ -166,7 +167,9 @@ def validar(guion, personajes_ok, anims_ok):
             if "duracion" in decision and (not es_num(decision["duracion"])
                                            or not (DECISION_DUR_MIN <= decision["duracion"] <= DECISION_DUR_MAX)):
                 err(f"'decision.duracion' debe estar entre {DECISION_DUR_MIN} y {DECISION_DUR_MAX} s (pantalla A/B)")
-            for k in ("detalle_A", "detalle_B"):
+            if "C" in decision and (not isinstance(decision["C"], str) or not decision["C"].strip()):
+                err("'decision.C' (tercera opción) debe ser texto no vacío")
+            for k in ("detalle_A", "detalle_B", "detalle_C"):
                 d = decision.get(k)
                 if d is not None and not (isinstance(d, list) and 1 <= len(d) <= 2
                                           and all(isinstance(x, str) and 0 < len(x) <= 30 for x in d)):
@@ -177,8 +180,8 @@ def validar(guion, personajes_ok, anims_ok):
                     err("'decision.riesgo' debe ser { \"A\": número, \"B\": número }")
                 else:
                     for o, v in r.items():
-                        if o not in ("A", "B"):
-                            err(f"'decision.riesgo': opción desconocida '{o}' (A o B)")
+                        if o not in ("A", "B", "C"):
+                            err(f"'decision.riesgo': opción desconocida '{o}' (A, B o C)")
                         elif not es_num(v) or v < 0:
                             err(f"'decision.riesgo.{o}' debe ser un número >= 0")
             if "efectos" in decision:
@@ -187,15 +190,17 @@ def validar(guion, personajes_ok, anims_ok):
                     err("'decision.efectos' debe ser { \"A\": {atributo: número}, \"B\": {...} }")
                 else:
                     for o, ef in e.items():
-                        if o not in ("A", "B") or not isinstance(ef, dict):
+                        if o not in ("A", "B", "C") or not isinstance(ef, dict):
                             err(f"'decision.efectos.{o}' debe ser un objeto de atributos (A o B)")
                         else:
                             for k, v in ef.items():
                                 if not es_num(v):
                                     err(f"'decision.efectos.{o}.{k}' debe ser un número")
-            for letra in ("A", "B"):
+            for letra in ("A", "B", "C"):
                 m = decision.get(f"miniatura_{letra}")
                 if m is not None:
+                    if isinstance(m, dict) and isinstance(m.get("plano"), dict) and es_num(m.get("en")):
+                        continue
                     if not isinstance(m, dict) or not isinstance(m.get("de_plano"), int) or isinstance(m.get("de_plano"), bool) \
                             or not es_num(m.get("en")) or m["en"] < 0:
                         err(f"'decision.miniatura_{letra}' debe ser {{ \"de_plano\": N, \"en\": s }}")
@@ -381,6 +386,8 @@ def validar(guion, personajes_ok, anims_ok):
                     if not isinstance(mira, str) or mira not in validas:
                         err(f"{cp2} mirada desconocida '{mira}' en el encuadre '{enc}' "
                             f"(válidas: {', '.join(validas) or 'ninguna'})")
+                if "equipacion" in c and c["equipacion"] not in CLUBES:
+                    err(f"{cp2} equipación desconocida '{c['equipacion']}' (válidas: {', '.join(CLUBES)})")
                 anim = c.get("animacion")
                 if anim not in anims_ok:
                     err(f"{cp2} animación desconocida '{anim}' (debe existir en assets/mixamo/biblioteca.json)")
@@ -410,6 +417,8 @@ def validar(guion, personajes_ok, anims_ok):
                     elif bdef.get("desde") not in nombres_plano:
                         err(f"{pref} el balón del encuadre '{enc}' se ancla a '{bdef.get('desde')}', que no está en personajes")
 
+        if "camiseta_club" in p and p["camiseta_club"] not in CLUBES:
+            err(f"{pref} 'camiseta_club' desconocido (válidos: {', '.join(CLUBES)})")
         if "tarjeta" in p:
             tj = p["tarjeta"]
             if not isinstance(tj, dict) or tj.get("quien") not in ("tu", "hermano") \
@@ -574,9 +583,11 @@ def validar(guion, personajes_ok, anims_ok):
                      if isinstance(planos[n - 1], dict) and not isinstance(planos[n - 1].get("vineta"), dict)]
         if not planos_3d:
             err("la decisión A/B necesita al menos un plano 3D para generar las miniaturas")
-        for letra in ("A", "B"):
+        for letra in ("A", "B", "C"):
             m = decision.get(f"miniatura_{letra}")
             if not isinstance(m, dict):
+                continue
+            if "plano" in m:
                 continue
             ref = m.get("de_plano")
             info = infos[ref - 1] if isinstance(ref, int) and not isinstance(ref, bool) and 1 <= ref <= len(planos) else None
@@ -887,16 +898,22 @@ def generar_miniaturas(guion, slug):
     if not planos_3d:
         raise SystemExit("ERROR: la decisión A/B necesita al menos un plano 3D para las miniaturas.")
     tmp_dir = os.path.join(ROOT, "out", "motor_vinetas")
-    for letra, defecto in (("A", planos_3d[0]), ("B", planos_3d[-1])):
+    opciones = [("A", planos_3d[0]), ("B", planos_3d[-1])] + ([("C", planos_3d[-1])] if dec.get("C") else [])
+    for letra, defecto in opciones:
         ref = dec.get(f"miniatura_{letra}")
-        if isinstance(ref, dict):
+        base = guion
+        if isinstance(ref, dict) and isinstance(ref.get("plano"), dict):
+            # miniatura con un plano propio que no sale en el vídeo
+            base = {**guion, "planos": [ref["plano"]]}
+            plano_n, t = 1, float(ref.get("en", 0))
+        elif isinstance(ref, dict):
             plano_n, t = ref["de_plano"], float(ref.get("en", 0))
         else:
             plano_n, p = defecto
             t = round(p["duracion"] * 0.5, 2)
         png_tmp = os.path.join(tmp_dir, f"{slug}_miniatura_{letra}.png")
         print(f"Generando miniatura {letra} de la decisión desde el plano 3D {plano_n} (t={t:.2f} s)...")
-        render_cuadro(guion, plano_n, t, png_tmp, f"min_{letra}", slug)
+        render_cuadro(base, plano_n, t, png_tmp, f"min_{letra}", slug)
         dst_rel = f"motor/miniatura_{slug}_{letra}.png"
         dst_abs = os.path.join(ROOT, "public", dst_rel)
         os.makedirs(os.path.dirname(dst_abs), exist_ok=True)

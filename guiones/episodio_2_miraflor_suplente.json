@@ -1,0 +1,463 @@
+{
+  "formato": "reel-carrera-guion/1",
+  "titulo": "Tu sitio",
+  "episodio": 2,
+  "prueba": false,
+  "duracion_objetivo": 38.83,
+  "voz": "config/voz.json",
+  "gancho": {
+    "que_se_ve": "Tú en la puerta de casa con la maleta.",
+    "que_se_dice": "Por vuestro voto, hoy te vas de casa."
+  },
+  "musica": "musica_tension",
+  "resultado_anterior": null,
+  "ruleta": {
+    "titulo": "¿TITULAR O SUPLENTE?",
+    "opciones": [
+      {
+        "texto": "Titular",
+        "probabilidad": 60
+      },
+      {
+        "texto": "Suplente",
+        "probabilidad": 40
+      }
+    ],
+    "resultado": "Suplente",
+    "despues_de_plano": 2,
+    "duracion": 3,
+    "narrador": "Y ahora, la ruleta."
+  },
+  "decision": {
+    "A": "Extremo",
+    "B": "Delantero",
+    "C": "Mediapunta",
+    "pregunta": "¿Sigues los pasos de tu hermano, o haces tu propio camino?",
+    "duracion": 5,
+    "riesgo": {
+      "A": 2,
+      "B": 1,
+      "C": 2
+    },
+    "posicion": {
+      "A": "extremo",
+      "B": "delantero",
+      "C": "mediapunta"
+    },
+    "miniatura_A": {
+      "plano": {
+        "duracion": 3.0,
+        "escenario": {
+          "nombre": "CampoPueblo",
+          "hora": "atardecer",
+          "publico": false
+        },
+        "encuadre": "CampoPueblo.tu_balon",
+        "camara": "seguimiento",
+        "personajes": [
+          {
+            "nombre": "tu",
+            "animacion": "correr_2_alta_calidad",
+            "expresion": "ambicion",
+            "equipacion": "miraflor"
+          }
+        ],
+        "balon": "pie",
+        "narrador": "",
+        "sfx": [],
+        "vineta": null
+      },
+      "en": 1.0
+    },
+    "miniatura_B": {
+      "plano": {
+        "duracion": 3.0,
+        "escenario": {
+          "nombre": "CampoPueblo",
+          "hora": "atardecer",
+          "publico": false
+        },
+        "encuadre": "CampoPueblo.antes_chute",
+        "camara": "fijo",
+        "personajes": [
+          {
+            "nombre": "tu",
+            "animacion": "quieto_ofensivo",
+            "expresion": "concentrado",
+            "equipacion": "miraflor"
+          }
+        ],
+        "balon": "chute",
+        "narrador": "",
+        "sfx": [],
+        "vineta": null
+      },
+      "en": 1.0
+    },
+    "miniatura_C": {
+      "plano": {
+        "duracion": 3.0,
+        "escenario": {
+          "nombre": "CampoPueblo",
+          "hora": "atardecer",
+          "publico": false
+        },
+        "encuadre": "CampoPueblo.calentamiento",
+        "camara": "fijo",
+        "personajes": [
+          {
+            "nombre": "tu",
+            "animacion": "trotar_adelante",
+            "expresion": "ambicion",
+            "equipacion": "miraflor"
+          }
+        ],
+        "balon": null,
+        "narrador": "",
+        "sfx": [],
+        "vineta": null
+      },
+      "en": 1.0
+    }
+  },
+  "cierre": null,
+  "planos": [
+    {
+      "duracion": 3.47,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.puerta_maleta",
+      "camara": "acercamiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "quieto_2",
+          "expresion": "preocupacion",
+          "vista": "camara",
+          "caras": [
+            {
+              "en": 0,
+              "expresion": "neutral"
+            },
+            {
+              "en": 1.3,
+              "expresion": "preocupacion"
+            }
+          ],
+          "congelar": 0.2
+        }
+      ],
+      "balon": null,
+      "narrador": "Por vuestro voto, hoy te vas de casa.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.25
+      },
+      "locucion": "[calm, serious, storytelling] Por vuestro voto, hoy te vas de casa."
+    },
+    {
+      "duracion": 2.83,
+      "escenario": {
+        "nombre": "Vestuario",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "Vestuario.camiseta_club",
+      "camara": "acercamiento",
+      "personajes": [],
+      "balon": null,
+      "narrador": "Habéis elegido el Atlético Miraflor.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.25
+      },
+      "camiseta_club": "miraflor"
+    },
+    {
+      "duracion": 3.71,
+      "escenario": {
+        "nombre": "Vestuario",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "Vestuario.camiseta_club",
+      "camara": "acercamiento",
+      "personajes": [],
+      "balon": null,
+      "narrador": "Suplente. Tu media sube solo a cincuenta y tres.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.25
+      },
+      "camiseta_club": "miraflor",
+      "tarjeta": {
+        "quien": "tu",
+        "media": 53,
+        "detalle": "16 años · Atlético Miraflor"
+      },
+      "palabra_clave": "Suplente."
+    },
+    {
+      "duracion": 2.43,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.despedida",
+      "camara": "acercamiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "quieto_2",
+          "expresion": "triste",
+          "vista": "frente:madre",
+          "caras": [
+            {
+              "en": 1.2,
+              "expresion": "neutral"
+            }
+          ],
+          "congelar": 0.2
+        },
+        {
+          "nombre": "madre",
+          "animacion": "quieto_2",
+          "expresion": "triste",
+          "vista": "frente:tu",
+          "caras": [
+            {
+              "en": 1.4,
+              "expresion": "sonrisa"
+            }
+          ],
+          "congelar": 0.2
+        }
+      ],
+      "balon": null,
+      "narrador": "Tu madre no quiere soltarte.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.12
+      },
+      "locucion": "[warm, tender, softly] Tu madre no quiere soltarte."
+    },
+    {
+      "duracion": 2.0,
+      "escenario": {
+        "nombre": "CasaFamiliar",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CasaFamiliar.padre_primer_plano",
+      "camara": "acercamiento",
+      "personajes": [
+        {
+          "nombre": "padre",
+          "animacion": "sentado",
+          "expresion": "neutral",
+          "sostiene": "movil_pasa",
+          "caras": [
+            {
+              "en": 0,
+              "expresion": "aburrido"
+            }
+          ],
+          "habla": [
+            [
+              0.08,
+              1.52
+            ]
+          ]
+        }
+      ],
+      "balon": null,
+      "narrador": "«Haz lo que puedas.»",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.25
+      },
+      "locucion": "[flat, bored, indifferent] «Haz lo que puedas.»"
+    },
+    {
+      "duracion": 3.07,
+      "escenario": {
+        "nombre": "Vestuario",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "Vestuario.llegada",
+      "camara": "acercamiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "quieto_2",
+          "expresion": "ilusion",
+          "vista": "entrenador",
+          "caras": [
+            {
+              "en": 1.8,
+              "expresion": "ambicion"
+            }
+          ],
+          "equipacion": "miraflor",
+          "congelar": 0.2
+        },
+        {
+          "nombre": "entrenador",
+          "animacion": "hablar_1",
+          "expresion": "neutral",
+          "vista": "tu",
+          "equipacion": "miraflor"
+        }
+      ],
+      "balon": null,
+      "narrador": "Llegas como delantero. Como tu hermano.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.1
+      },
+      "palabra_clave": "hermano."
+    },
+    {
+      "duracion": 2.8,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.gol_delantero",
+      "camara": "fijo",
+      "personajes": [
+        {
+          "nombre": "delantero",
+          "animacion": "chutar_derecha",
+          "expresion": "concentrado",
+          "luego": {
+            "animacion": "celebrar_2_vitorea",
+            "en": 1.35,
+            "yaw": 2.0
+          },
+          "caras": [
+            {
+              "en": 1.35,
+              "expresion": "celebracion"
+            }
+          ],
+          "equipacion": "miraflor"
+        },
+        {
+          "nombre": "portero",
+          "animacion": "portero_estirada_izquierda",
+          "expresion": "sorpresa",
+          "congelar": 1.7,
+          "caras": [
+            {
+              "en": 1.6,
+              "expresion": "triste"
+            }
+          ]
+        }
+      ],
+      "balon": "chute",
+      "narrador": "Pero el puesto ya tiene dueño.",
+      "sfx": [
+        {
+          "nombre": "chute",
+          "en": 0.43
+        },
+        {
+          "nombre": "red",
+          "en": 1.25
+        }
+      ],
+      "vineta": null
+    },
+    {
+      "duracion": 2.0,
+      "escenario": {
+        "nombre": "CampoPueblo",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "CampoPueblo.banquillo_tu",
+      "camara": "acercamiento",
+      "personajes": [
+        {
+          "nombre": "tu",
+          "animacion": "sentado",
+          "expresion": "triste",
+          "vista": "camara",
+          "caras": [
+            {
+              "en": 0.7,
+              "expresion": "preocupacion"
+            }
+          ],
+          "equipacion": "miraflor"
+        }
+      ],
+      "balon": null,
+      "narrador": "Y tú, a mirar.",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.3
+      }
+    },
+    {
+      "duracion": 8.52,
+      "escenario": {
+        "nombre": "Vestuario",
+        "hora": "atardecer",
+        "publico": false
+      },
+      "encuadre": "Vestuario.entrenador_primer_plano",
+      "camara": "acercamiento",
+      "personajes": [
+        {
+          "nombre": "entrenador",
+          "animacion": "hablar_1",
+          "expresion": "concentrado",
+          "vista": "camara",
+          "habla": [
+            [
+              0.09,
+              8.17
+            ]
+          ],
+          "caras": [
+            {
+              "en": 2.0,
+              "expresion": "alegre"
+            },
+            {
+              "en": 5.2,
+              "expresion": "neutral"
+            }
+          ],
+          "equipacion": "miraflor"
+        }
+      ],
+      "balon": null,
+      "narrador": "«Te he estado mirando. Eres rápido, te atreves a encarar y ves el pase antes que nadie. Quizá tu sitio no sea el de delantero.»",
+      "sfx": [],
+      "vineta": null,
+      "camara_parametros": {
+        "zoom": 1.2
+      },
+      "locucion": "[calm, thoughtful, coach talking to a player] «Te he estado mirando. Eres rápido, te atreves a encarar y ves el pase antes que nadie. Quizá tu sitio no sea el de delantero.»"
+    }
+  ],
+  "personajes_nuevos": true,
+  "mejoras": true
+}

@@ -288,6 +288,84 @@
     ],
     "pie": "right"
    }
+  },
+  "gol_delantero": {
+   "descripcion": "El otro delantero chuta a portería.",
+   "posicion": [
+    4.3,
+    1.9,
+    3.1
+   ],
+   "objetivo": [
+    15.0,
+    0.7,
+    0.2
+   ],
+   "fov": 56,
+   "personajes": {
+    "delantero": {
+     "posicion": [
+      10.2,
+      0,
+      0.45
+     ],
+     "yaw": -1.5249
+    },
+    "portero": {
+     "posicion": [
+      19.3,
+      0,
+      -0.5
+     ],
+     "yaw": 1.5708
+    }
+   },
+   "miradas": {
+    "porteria": [
+     20,
+     1.22,
+     0
+    ]
+   },
+   "balon": {
+    "modo": "chute",
+    "desde": "delantero",
+    "contacto": 0.433,
+    "vuelo": 0.8,
+    "objetivo": [
+     20.02,
+     1.3,
+     1.9
+    ],
+    "pie": "right"
+   }
+  },
+  "banquillo_tu": {
+   "descripcion": "Tú en el banquillo, mirando.",
+   "posicion": [
+    6.0,
+    1.25,
+    10.7
+   ],
+   "objetivo": [
+    6.6,
+    0.85,
+    12.9
+   ],
+   "fov": 42,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      6.6,
+      0,
+      12.9
+     ],
+     "yaw": 0.0,
+     "asiento": 0.45
+    }
+   },
+   "miradas": {},
+   "diaPartido": true
   }
  },
  "GradaPueblo": {
@@ -867,6 +945,76 @@
     }
    },
    "miradas": {}
+  },
+  "puerta_maleta": {
+   "descripcion": "Tú en la puerta de casa con la maleta.",
+   "posicion": [
+    -0.35,
+    1.4,
+    -0.5
+   ],
+   "objetivo": [
+    2.6,
+    0.92,
+    -1.3
+   ],
+   "fov": 48,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      2.35,
+      0,
+      -1.05
+     ],
+     "yaw": 1.25
+    }
+   },
+   "miradas": {},
+   "maleta": [
+    2.15,
+    0,
+    -1.6,
+    1.45
+   ]
+  },
+  "despedida": {
+   "descripcion": "Tu madre y tú juntáis las frentes junto a la puerta.",
+   "posicion": [
+    -0.55,
+    1.5,
+    -1.06
+   ],
+   "objetivo": [
+    2.3,
+    1.18,
+    -1.06
+   ],
+   "fov": 40,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      2.2,
+      0,
+      -0.83
+     ],
+     "yaw": 0.0
+    },
+    "madre": {
+     "posicion": [
+      2.2,
+      0,
+      -1.29
+     ],
+     "yaw": 3.142
+    }
+   },
+   "miradas": {},
+   "maleta": [
+    2.6,
+    0,
+    -0.45,
+    1.2
+   ]
   }
  },
  "Vestuario": {
@@ -901,6 +1049,114 @@
      "asiento": 0.42
     }
    }
+  },
+  "camiseta_club": {
+   "descripcion": "La camiseta del club nuevo colgada.",
+   "posicion": [
+    0.0,
+    1.42,
+    -2.05
+   ],
+   "objetivo": [
+    0.0,
+    1.25,
+    0.55
+   ],
+   "fov": 40,
+   "personajes": {},
+   "miradas": {}
+  },
+  "llegada": {
+   "descripcion": "Llegas al club: tú y tu nuevo entrenador de pie.",
+   "posicion": [
+    0.0,
+    1.45,
+    -3.1
+   ],
+   "objetivo": [
+    0.0,
+    1.08,
+    0.4
+   ],
+   "fov": 44,
+   "personajes": {
+    "tu": {
+     "posicion": [
+      0.37,
+      0,
+      0.35
+     ],
+     "yaw": 1.0
+    },
+    "entrenador": {
+     "posicion": [
+      -0.39,
+      0,
+      0.4
+     ],
+     "yaw": -1.0
+    }
+   },
+   "miradas": {}
+  },
+  "delantero_banco": {
+   "descripcion": "El otro delantero sentado; tú de pie delante de él.",
+   "posicion": [
+    -0.15,
+    1.55,
+    -2.75
+   ],
+   "objetivo": [
+    0.05,
+    0.95,
+    0.8
+   ],
+   "fov": 44,
+   "personajes": {
+    "delantero": {
+     "posicion": [
+      0.4,
+      0,
+      0.99
+     ],
+     "yaw": 0.3,
+     "asiento": 0.42
+    },
+    "tu": {
+     "posicion": [
+      -0.34,
+      0,
+      0.1
+     ],
+     "yaw": -2.0
+    }
+   },
+   "miradas": {}
+  },
+  "entrenador_primer_plano": {
+   "descripcion": "Primer plano del entrenador hablándote.",
+   "posicion": [
+    0.12,
+    1.62,
+    -1.35
+   ],
+   "objetivo": [
+    0.0,
+    1.5,
+    0.4
+   ],
+   "fov": 40,
+   "personajes": {
+    "entrenador": {
+     "posicion": [
+      0.0,
+      0,
+      0.4
+     ],
+     "yaw": 0.0
+    }
+   },
+   "miradas": {}
   }
  },
  "EstadioGrande": {

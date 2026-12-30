@@ -133,6 +133,16 @@ export const CasaFamiliar: React.FC<EscenarioProps & { tele?: TelePrograma }> = 
         <planeGeometry args={[D, H]} />
       </mesh>
 
+      {/* ---- puerta de casa (pared derecha) ---- */}
+      <group position={[W / 2 - 0.03, 0, -1.1]}>
+        <mesh position={[0, 1.07, 0]} material={mat("#f2ece2", 0.6)}><boxGeometry args={[0.05, 2.14, 1.1]} /></mesh>
+        <mesh position={[-0.02, 1.04, 0]} material={mat("#8a5a36", 0.7)}><boxGeometry args={[0.05, 2.06, 0.94]} /></mesh>
+        {[1.52, 0.62].map((y) => (
+          <mesh key={y} position={[-0.047, y, 0]} material={mat("#7a4d2d", 0.7)}><boxGeometry args={[0.012, 0.7, 0.66]} /></mesh>
+        ))}
+        <mesh position={[-0.08, 1.05, 0.34]} material={mat("#d9b35a", 0.35, 0.7)}><sphereGeometry args={[0.045, 14, 10]} /></mesh>
+      </group>
+
       {/* ---- ventana con la hora del día ---- */}
       <group position={[0.45, 1.98, D / 2 - 0.02]} rotation={[0, Math.PI, 0]}>
         <mesh material={new THREE.MeshBasicMaterial({ map: winTex, toneMapped: false })}>

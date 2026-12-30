@@ -37,6 +37,10 @@ import portero from "../../../assets/reparto/portero.json";
 import rival from "../../../assets/reparto/rival.json";
 import companero1 from "../../../assets/reparto/companero1.json";
 import companero2 from "../../../assets/reparto/companero2.json";
+import delantero from "../../../assets/reparto/delantero.json";
+import equipaciones from "../../../assets/equipaciones.json";
+import { Maleta } from "../escenarios/maleta";
+import { buildCamiseta16 } from "../escenarios/camiseta";
 
 export const FPS = 30;
 const W = 1080, H = 1920;
@@ -67,6 +71,8 @@ export type MotorPersonaje = {
   nombre: string;
   animacion: string;
   expresion?: Expr;
+  /** club cuya ropa lleva en este plano (assets/equipaciones.json) */
+  equipacion?: Club;
   /** nombre de una mirada del encuadre con nombre (p. ej. "tele" o "campo") */
   mira_a?: string;
   /** segunda animación a partir del segundo `en`; `yaw` = hacia dónde se gira al empezarla */
@@ -107,6 +113,8 @@ export type MotorPlano = {
   palabras_clave?: string[];
   /** exposición de la luz de este plano (1.12 por defecto); baja para primeros planos contra el sol */
   exposicion?: number;
+  /** camiseta del club colgada (solo Vestuario) */
+  camiseta_club?: Club;
   /** tarjeta de jugador superpuesta (cara, media y club) */
   tarjeta?: MotorTarjeta;
 };
@@ -114,6 +122,11 @@ export type MotorPlano = {
 export type MotorDecision = {
   A: string;
   B: string;
+  /** tercera opción (excepcional, p. ej. la posición) */
+  C?: string;
+  detalle_C?: string[];
+  miniatura_C?: { de_plano: number; en: number };
+  imagen_C?: string;
   /** pregunta que dice el narrador en la pantalla A/B (p. ej. "¿Qué haces con los ojeadores?") */
   pregunta: string;
   duracion?: number; // 3-4 s (por defecto 3.5)
@@ -218,6 +231,32 @@ const REPARTO: Record<string, MunecoConfig> = {
   rival: rival as MunecoConfig,
   companero1: companero1 as MunecoConfig,
   companero2: companero2 as MunecoConfig,
+  delantero: delantero as MunecoConfig,
+};
+
+export type Club = keyof typeof equipaciones;
+// mismo objeto para la misma pareja personaje+club (los efectos de carga dependen de la referencia)
+const CON_EQUIPACION = new Map<string, MunecoConfig>();
+const vestir = (nombre: string, club?: Club): MunecoConfig | undefined => {
+  const base = REPARTO[nombre];
+  if (!base || !club) return base;
+  const eq = equipaciones[club];
+  if (!eq) throw new Error(`Equipación desconocida: ${club}`);
+  const clave = `${nombre}:${club}`;
+  if (!CON_EQUIPACION.has(clave)) CON_EQUIPACION.set(clave, { ...base, ropa: { ...base.ropa, ...eq } });
+  return CON_EQUIPACION.get(clave);
+};
+
+/** Camiseta del club nuevo colgada de una percha, mirando a la cámara y con un leve balanceo */
+const CamisetaClub: React.FC<{ club: Club; frame: number }> = ({ club, frame }) => {
+  const obj = React.useMemo(() => buildCamiseta16({ color: equipaciones[club].colorTorso, ribete: equipaciones[club].colorTorso2 }), [club]);
+  return (
+    <group position={[0, 1.62, 0.55]} rotation={[0, Math.PI + 0.09 * Math.sin(frame * 0.07), 0.025 * Math.sin(frame * 0.09)]}>
+      <mesh position={[0, 0.09, 0]}><torusGeometry args={[0.07, 0.012, 8, 20, Math.PI * 1.4]} /><meshStandardMaterial color="#9aa0aa" metalness={0.7} roughness={0.35} /></mesh>
+      <primitive object={obj} dispose={null} />
+      <pointLight position={[0.3, 0.1, 0.8]} intensity={1.2} distance={3} color="#fff2dc" />
+    </group>
+  );
 };
 
 const SENTADO = new Set([
@@ -242,6 +281,8 @@ type EncuadreDef = {
   vecinos?: [number, number][];
   /** programa que se ve en la tele de casa ("partido" por defecto, "prensa" = presentación) */
   tele?: TelePrograma;
+  /** maleta en el suelo: [x, y, z, yaw] */
+  maleta?: [number, number, number, number];
 };
 const ENCUADRES = encuadresJson as unknown as Record<string, Record<string, EncuadreDef>>;
 
@@ -280,7 +321,7 @@ const posEnPlano = (p: P, u: number): Vec3 => {
 const yawHacia = (desde: Vec3, hacia: Vec3) => Math.atan2(-(hacia[0] - desde[0]), -(hacia[2] - desde[2]));
 
 type Resuelto = {
-  nombre: string; animacion: string; expresion?: Expr; sostiene?: "camiseta16" | "movil" | "movil_pasa";
+  nombre: string; equipacion?: Club; animacion: string; expresion?: Expr; sostiene?: "camiseta16" | "movil" | "movil_pasa";
   luego?: MotorPersonaje["luego"]; congelar?: number;
   posicion: Vec3; hasta?: Vec3; yaw: number; asiento?: number;
 };
@@ -303,7 +344,7 @@ const resolverPersonajes = (shot: MotorPlano, enc: EncuadreDef): Resuelto[] =>
       yaw = yawHacia(slot.posicion, obj);
     }
     return {
-      nombre: c.nombre, animacion: c.animacion, expresion: c.expresion, sostiene: c.sostiene, luego: c.luego, congelar: c.congelar,
+      nombre: c.nombre, equipacion: c.equipacion, animacion: c.animacion, expresion: c.expresion, sostiene: c.sostiene, luego: c.luego, congelar: c.congelar,
       posicion: slot.posicion, hasta: slot.hasta, yaw, asiento: slot.asiento, lineal: slot.lineal, desfase: slot.desfase,
     };
   });
@@ -632,8 +673,10 @@ const Escena3D: React.FC<{
       {escNom === "Vestuario" && <Vestuario hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} />}
       {escNom === "EstadioGrande" && <EstadioGrande hora={shot.escenario?.hora} publico={shot.escenario?.publico} />}
       <Camara shot={shot} u={u} t={tLin} enc={enc} personajes={personajes} />
+      {enc.maleta && <Maleta posicion={[enc.maleta[0], enc.maleta[1], enc.maleta[2]]} yaw={enc.maleta[3]} />}
+      {shot.camiseta_club && <CamisetaClub club={shot.camiseta_club} frame={fa} />}
       {personajes.map((p, i) => {
-        const cfg = REPARTO[p.nombre];
+        const cfg = vestir(p.nombre, p.equipacion);
         if (!cfg) throw new Error(`Personaje desconocido en el motor: ${p.nombre}`);
         const pos = posEnPlano(p, u);
         const continuaClip = !!shot.continua_chute && p.nombre === muestraPara && animacionPrevia === p.animacion;
@@ -1028,12 +1071,15 @@ const Decision: React.FC<{
   const head = spring({ frame: frame + 4, fps: FPS, config: { damping: 14, stiffness: 160, mass: 0.8 } });
   const ctaIn = spring({ frame: frame - 30, fps: FPS, config: { damping: 9, stiffness: 190, mass: 0.6 } });
   const ctaPulso = 1 + 0.045 * Math.sin(Math.max(0, frame - 30) * 0.24);
-  if (!decision.imagen_A || !decision.imagen_B) {
+  const tres = !!decision.C;
+  const altoTarjeta = tres ? 380 : 560;
+  if (!decision.imagen_A || !decision.imagen_B || (tres && !decision.imagen_C)) {
     throw new Error("Decisión sin miniaturas generadas: el motor debe crear miniatura_A/B antes de renderizar");
   }
   const tarjetas = [
     { letra: "A", texto: decision.A, detalle: decision.detalle_A, imagen: decision.imagen_A, color: "#22c55e", glow: "34,197,94", desde: -130, delay: 0, fase: 0 },
     { letra: "B", texto: decision.B, detalle: decision.detalle_B, imagen: decision.imagen_B, color: "#ef4444", glow: "239,68,68", desde: 130, delay: 9, fase: 1.7 },
+    ...(tres ? [{ letra: "C", texto: decision.C!, detalle: decision.detalle_C, imagen: decision.imagen_C!, color: "#3b82f6", glow: "59,130,246", desde: -130, delay: 18, fase: 3.1 }] : []),
   ];
   const fsp = decision.pregunta.length <= 18 ? 74 : decision.pregunta.length <= 30 ? 60 : decision.pregunta.length <= 42 ? 50 : 44;
   return (
@@ -1050,7 +1096,7 @@ const Decision: React.FC<{
           {decision.pregunta}
         </div>
       </div>
-      <div style={{ marginTop: 30, display: "flex", flexDirection: "column", gap: 30, zIndex: 2 }}>
+      <div style={{ marginTop: 30, display: "flex", flexDirection: "column", gap: tres ? 22 : 30, zIndex: 2 }}>
         {tarjetas.map((tc) => {
           const s = spring({ frame: frame - tc.delay, fps: FPS, config: { damping: 14, stiffness: 150, mass: 0.8 } });
           const tt = Math.max(0, t - tc.delay / FPS);
@@ -1063,7 +1109,7 @@ const Decision: React.FC<{
             <div
               key={tc.letra}
               style={{
-                width: 950, height: 560, display: "flex", borderRadius: 40, overflow: "hidden",
+                width: 950, height: altoTarjeta, display: "flex", borderRadius: 40, overflow: "hidden",
                 background: "linear-gradient(135deg, #261c36 0%, #16101f 100%)",
                 border: `5px solid ${tc.color}`,
                 boxShadow: `0 18px 50px rgba(0,0,0,0.55), 0 0 ${40 + 14 * Math.sin(tt * 2.3 + tc.fase)}px rgba(${tc.glow},${pulso})`,
@@ -1071,7 +1117,7 @@ const Decision: React.FC<{
                 opacity: Math.min(1, s * 1.7),
               }}
             >
-              <div style={{ width: 372, height: 560, padding: 24, boxSizing: "border-box", flexShrink: 0 }}>
+              <div style={{ width: 372, height: altoTarjeta, padding: tres ? 18 : 24, boxSizing: "border-box", flexShrink: 0 }}>
                 <div style={{ width: "100%", height: "100%", borderRadius: 26, overflow: "hidden", position: "relative", background: "#000" }}>
                   <Img
                     src={staticFile(tc.imagen)}
@@ -1082,8 +1128,8 @@ const Decision: React.FC<{
               </div>
               <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: "20px 30px 20px 6px" }}>
                 <div style={{
-                  width: 162, height: 162, borderRadius: 999, background: tc.color, display: "flex", alignItems: "center", justifyContent: "center",
-                  fontFamily: SANS_BLACK, fontWeight: 900, fontSize: 114, color: "#fff", lineHeight: 1, paddingBottom: 10,
+                  width: tres ? 140 : 162, height: tres ? 140 : 162, borderRadius: 999, background: tc.color, display: "flex", alignItems: "center", justifyContent: "center",
+                  fontFamily: SANS_BLACK, fontWeight: 900, fontSize: tres ? 98 : 114, color: "#fff", lineHeight: 1, paddingBottom: 10,
                   border: "5px solid rgba(255,255,255,0.92)", boxShadow: `0 12px 34px rgba(${tc.glow},0.5)`,
                 }}>
                   {tc.letra}
@@ -1104,14 +1150,14 @@ const Decision: React.FC<{
           );
         })}
       </div>
-      <div style={{ marginTop: 36, zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+      <div style={{ marginTop: tres ? 26 : 36, zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
         <div style={{
           position: "relative", overflow: "hidden",
           transform: `scale(${(0.6 + 0.4 * ctaIn) * ctaPulso})`, opacity: Math.min(1, ctaIn * 1.5),
           fontFamily: SANS_BLACK, fontWeight: 900, fontSize: 68, color: "#140d1e", background: "#ffffff",
           padding: "24px 58px", borderRadius: 999, boxShadow: "0 14px 40px rgba(0,0,0,0.5)", letterSpacing: 0.5, whiteSpace: "nowrap",
         }}>
-          Comenta <span style={{ color: "#16a34a" }}>A</span> o <span style={{ color: "#dc2626" }}>B</span>
+          Comenta <span style={{ color: "#16a34a" }}>A</span>{tres ? ", " : " o "}<span style={{ color: "#dc2626" }}>B</span>{tres && <> o <span style={{ color: "#2563eb" }}>C</span></>}
         </div>
         <div style={{
           opacity: Math.min(1, ctaIn), fontFamily: SANS, fontSize: 30, fontWeight: 700, letterSpacing: 3,

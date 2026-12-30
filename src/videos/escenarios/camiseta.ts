@@ -24,11 +24,11 @@ const curv = (x: number) => -0.5 * x * x;
 /** Cara delantera de la tela tras el extruido (antes de curvarla). */
 const Z_TELA = 0.013;
 
-export const buildCamiseta16 = (): THREE.Group => {
+export const buildCamiseta16 = (club?: { color: string; ribete: string }): THREE.Group => {
   const g = new THREE.Group();
   g.name = "camiseta16";
-  const mTela = new THREE.MeshStandardMaterial({ color: BLANCO_CAMISETA, roughness: 0.86, metalness: 0 });
-  const mNavy = new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.6, metalness: 0 });
+  const mTela = new THREE.MeshStandardMaterial({ color: club?.color ?? BLANCO_CAMISETA, roughness: 0.86, metalness: 0 });
+  const mNavy = new THREE.MeshStandardMaterial({ color: club?.ribete ?? NAVY, roughness: 0.6, metalness: 0 });
   const mDentro = new THREE.MeshStandardMaterial({ color: NAVY_OSCURO, roughness: 0.95 });
 
   // silueta (vista de frente): cuello redondo hundido, hombros, mangas cortas, costados y bajo recto
@@ -74,7 +74,8 @@ export const buildCamiseta16 = (): THREE.Group => {
   const w = H * 0.46;
   const dx = w + 0.04;
   const yN = -0.21;
-  "16".split("").forEach((ch, i) => {
+  // la camiseta de un club nuevo va todavía sin dorsal
+  (club ? "" : "16").split("").forEach((ch, i) => {
     const off = (i - 0.5) * dx;
     for (const geo of geoDigito(parseInt(ch, 10), H)) {
       geo.translate(off, yN, Z_TELA + 0.006);
