@@ -1,7 +1,7 @@
 
-# BIBLIA DEL PROYECTO – "Tu carrera"
+# BIBLIA DEL PROYECTO – "Modo Carrera"
 
-Fuente de verdad del proyecto. Todo episodio debe respetar este documento.
+Fuente de verdad del proyecto. Todo episodio debe respetar este documento. El mapa de las temporadas 1 y 2 está en `MAPA.md`.
 
 ## 1. El producto
 
@@ -110,6 +110,8 @@ No hay fama ni forma física como atributos.
 La historia de Instagram con la ficha muestra edad, fecha, club, media, moral y la media de tu hermano. Se publica
 **después** del episodio que enseña las consecuencias, para no destripar el resultado.
 
+Los atributos se enseñan en la ficha de la media a partir del episodio 2.
+
 Todo el estado se guarda en `estado.json`. Claude lo lee antes y lo actualiza después de cada episodio.
 
 ## 6. Decisiones
@@ -160,7 +162,8 @@ Antes de presentarlo, un concepto no cambia ni aparece en pantalla.
 
 ## 7. Tiempo
 
-- 1 Reel = 1 decisión. El tiempo entre Reels es variable.
+- 1 Reel = 1 decisión. El tiempo que pasa en la historia entre Reels es variable.
+- Se publica cada 2 días; alguna vez, a diario.
 - Momentos clave a cámara lenta (un partido puede ocupar un Reel entero).
 - Épocas tranquilas en montaje rápido ("Seis meses después...").
 - Siempre visible en pantalla: tu edad, la fecha y la temporada.
@@ -172,7 +175,7 @@ Antes de presentarlo, un concepto no cambia ni aparece en pantalla.
 2. Resultado de la votación anterior ("Elegisteis B...") y ruleta si había porcentaje.
 3. Consecuencias: escena 3D y cambios de atributos.
 4. Nueva situación: el problema o la oportunidad.
-5. Decisión A/B con el riesgo insinuado.
+5. Decisión A/B (excepcionalmente A/B/C) con el riesgo insinuado.
 6. Cierre: "Comenta A o B". Votación de 24 h: publicamos nosotros dos comentarios, "A" y "B", y gana el que
    tenga más "me gusta" (no se cuentan los comentarios sueltos); en caso de empate, gana la opción más
    arriesgada. El guion y la pantalla siguen diciendo "comenta".
@@ -302,39 +305,16 @@ El resultado se ve al empezar la temporada 3.
 
 ## 12. Reglas de coherencia
 
-- No contradecir nunca lo ya publicado. Guardar un resumen de cada episodio publicado en historial.md.
-- Antes de escribir un episodio, leer BIBLIA.md, estado.json e historial.md.
+- No contradecir nunca lo ya publicado. Guardar un resumen de cada episodio publicado en `estado.json` (campo `historial`).
+- Antes de escribir un episodio, leer BIBLIA.md, MAPA.md y estado.json.
 
-## 13. Estilo de personajes
+## 13. Estilo de personajes (aprobado)
 
-Los personajes de todos los vídeos salen del módulo `src/videos/pruebaC/toonV2.ts` (hoja de referencia:
-`out/hoja_personajes.png`). Usar SIEMPRE este estilo, no los personajes antiguos de toon.ts (v1).
-
-- **Base:** cartoon 2D plano tipo tarjeta con contorno grueso de tinta ciruela (`#241726`, más grueso en el lado
-  en sombra), cabezas de caricatura grandes (~4,5 cabezas de alto), colores planos con sombreado a dos tonos.
-- **Cuerpo masculino realista y estilizado:** hombros redondeados (nunca cuadrados), deltoides más anchos que el
-  pecho, tronco que se estrecha hacia la cintura, cadera más estrecha que los hombros. Brazos largos: la mano llega
-  a medio muslo. Extremidades con volumen anatómico (deltoides → bíceps → codo → antebrazo → muñeca) y manos
-  simples tipo manopla con pulgar (no bolas ni dedos sueltos). Mandíbula cuadrada.
-- **Ropa de calle, no deportiva (de momento):** tú llevas sudadera verde con cremallera, capucha, cordones y
-  bolsillo, pantalón gris azulado y zapatillas blancas. Tu hermano: chupa azul con franja dorada curvada y bajo
-  acanalado, vaqueros. Ojeador 1: cazadora oliva, libreta rectangular clara en una mano y bolígrafo en la otra
-  (mano levantada). Ojeador 2: abrigo azul, bufanda de rayas granate y crema cruzada al cuello con nudo y extremo
-  colgante, gorra plana de tweed, señala con el brazo (hombro de ese lado algo elevado).
-- **Caras:** ojos con forma (esclerótica blanca, iris de color, pupila, brillo, línea de párpado gruesa, sin
-  rabillo de pestañas ni arcos marcados), cejas bajas, rectas y gruesas del color del pelo oscurecido, nariz de
-  trazo simple, boca según expresión (tú y tu hermano: medio sonrisa `confident`).
-- **Tú (16 años):** pelo rubio corto tipo crop (laterales degradados, flequillo corto y desfilado, orejas a la
-  vista), ojos azules `#4f74c4`, piel `#f8d5b0`.
-- **Tu hermano (21 años):** un poco más alto y de hombros más anchos que tú, pelo castaño oscuro despeinado,
-  mandíbula más marcada, barba de pocos días (sombra + puntitos), MISMO color de ojos azul y misma nariz que tú
-  para que se note que sois hermanos.
-- **Ojeadores:** adultos (uno más alto y delgado, otro más corpulento), pelo canoso, bigote; ropa de invierno.
-- **Reglas de dibujo:** las mangas van debajo del tronco para que el hombro redondeado del torso tape la costura;
-  los contornos cerrados (tronco) deben tener coordenadas Y monótonas a lo largo del lado para que Catmull-Rom no
-  forme bucles en las esquinas. Revisar siempre con Gemini (nota mínima 7/10) antes de aprobar cambios.
-- Pendiente: la copia animada de `src/videos/simFinal/toonV2.ts` todavía tiene la versión anterior; al hacer el
-  próximo vídeo hay que portar estas reglas a los personajes animados.
+- Muñecos 3D tipo juguete hechos por código (muñeco V4 en `src/videos/variantes/`), sin imágenes de IA.
+- Aspecto de cómic: contorno negro, colores planos y vivos, sobre campo de tierra. Sin brillos; sombras solo en el campo.
+- Versión «personajes nuevos» (`personajes_nuevos: true` en el guion) con caras expresivas. Quien habla mira a la cámara o a quien le escucha.
+- La ropa, el pelo y los colores de cada personaje están en `assets/reparto/`; las camisetas de club, en `assets/equipaciones.json`.
+- Tu hermano lleva el 16 (el 9, mucho más adelante). Las camisetas de tu club no llevan número.
 
 ## 14. Hoja de ruta (aprobada el 26-12-2026; es variable)
 
