@@ -107,8 +107,7 @@ No hay fama ni forma física como atributos.
 - **Titular o suplente:** lo decide la elección de club, como en el episodio 1. Si no cambias de club, eres titular cuando tu media llega al nivel del equipo.
 - **Duelos con tu hermano:** mueven sobre todo la moral. Ganas: +10. Pierdes: -10.
 
-La historia de Instagram con la ficha muestra edad, fecha, club, media, moral y la media de tu hermano. Se publica
-**después** del episodio que enseña las consecuencias, para no destripar el resultado.
+El usuario solo dice qué opción ha ganado. Si hay ruleta, Claude la sortea al hacer el vídeo respetando los porcentajes, y apunta el resultado.
 
 Los atributos se enseñan en la ficha de la media a partir del episodio 2.
 

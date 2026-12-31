@@ -42,7 +42,7 @@ Modelo: Sonnet. Si no lo consigue, cambia a Opus.
 ## Después de publicar (a las 24 h)
 
 1. Mira los "me gusta" de tus dos comentarios.
-2. Di: "Votos del episodio N: A <me gusta>, B <me gusta>".
+2. Di quién ha ganado: "En el episodio N ha ganado la B". Del resto, también de la ruleta, me encargo yo.
 
 ## Si algo falla
 

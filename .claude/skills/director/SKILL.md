@@ -127,7 +127,7 @@ Pregunta al usuario, para cada cosa, si acepta la opción rápida o prefiere cre
 
 Modo registrar votos (cuando el usuario da el resultado de una votación)
 
-1. Pide, si faltan, el número del episodio y los votos de A y de B.
+1. Pide, si faltan, el número del episodio y qué opción ha ganado (bastan el nombre o la letra; si no da cifras, pásale al script 1 a la ganadora y 0 al resto). Si hay ruleta, sortéala tú respetando los porcentajes.
 2. Ejecuta scripts/registrar_voto.py, que aplica los efectos y la regla de empate.
 3. Dile en 2 líneas qué opción ganó y cómo cambian los atributos. Commit y push.
 
