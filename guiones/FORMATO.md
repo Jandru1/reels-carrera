@@ -68,6 +68,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `narrador` | texto | no | Lo que locuta el narrador en este plano; los subtítulos palabra a palabra se sincronizan con la voz |
 | `locucion` | texto | no | El mismo texto de `narrador` (o de `pregunta`, en `decision`) con indicaciones de emoción en inglés entre corchetes, para la voz: `[sad, slow] Pero tu familia no ha venido.` No salen en los subtítulos. Poner una en cada frase según la historia. Vale en planos, `ruleta`, `decision` y `cierre` |
 | `tarjeta` | objeto | no | Tarjeta de jugador abajo a la izquierda: `{ "quien": "tu" o "hermano", "media": 1-99 }`. La media es la de `estado.json` |
+| `tarjeta.atributos` | objeto | no | Tres atributos de la posición bajo la media, p. ej. `{ "Tiro": 55, "Físico": 53, "Ritmo": 57 }`; su promedio es la media |
 | `camiseta_club` | texto | no | Solo `Vestuario.camiseta_club`: camiseta colgada del club (`robledal` o `miraflor`, colores en `assets/equipaciones.json`) |
 | `palabra_clave` | texto | no | Palabra del `narrador` que se destaca en el subtítulo (serif cursiva, más grande y con animación de entrada). **Solo se destaca si el guion la marca**: no hay elección automática; si falta, ninguna palabra de la frase se destaca. Como máximo 3 palabras clave por episodio (la validación avisa si hay más) |
 | `palabras_clave` | lista de textos | no | Varias palabras clave en un mismo plano (cada una debe aparecer en `narrador`; cuentan para el máximo de 3 por episodio). Sin elección automática |

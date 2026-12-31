@@ -26,7 +26,7 @@
     "resultado": "Titular",
     "despues_de_plano": 2,
     "duracion": 3,
-    "narrador": "Y ahora, la ruleta."
+    "narrador": "Esto ya no lo decidís vosotros."
   },
   "decision": {
     "A": "Extremo",
@@ -199,7 +199,12 @@
       "tarjeta": {
         "quien": "tu",
         "media": 57,
-        "detalle": "16 años · Atlético Miraflor"
+        "detalle": "16 años · Atlético Miraflor",
+        "atributos": {
+          "Tiro": 57,
+          "Físico": 55,
+          "Ritmo": 59
+        }
       },
       "palabra_clave": "Titular."
     },

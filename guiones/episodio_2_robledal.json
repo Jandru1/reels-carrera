@@ -164,7 +164,12 @@
       "tarjeta": {
         "quien": "tu",
         "media": 55,
-        "detalle": "16 años · UD Robledal"
+        "detalle": "16 años · UD Robledal",
+        "atributos": {
+          "Tiro": 55,
+          "Físico": 53,
+          "Ritmo": 57
+        }
       }
     },
     {

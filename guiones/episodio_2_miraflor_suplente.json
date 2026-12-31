@@ -26,7 +26,7 @@
     "resultado": "Suplente",
     "despues_de_plano": 2,
     "duracion": 3,
-    "narrador": "Y ahora, la ruleta."
+    "narrador": "Esto ya no lo decidís vosotros."
   },
   "decision": {
     "A": "Extremo",
@@ -199,7 +199,12 @@
       "tarjeta": {
         "quien": "tu",
         "media": 53,
-        "detalle": "16 años · Atlético Miraflor"
+        "detalle": "16 años · Atlético Miraflor",
+        "atributos": {
+          "Tiro": 53,
+          "Físico": 51,
+          "Ritmo": 55
+        }
       },
       "palabra_clave": "Suplente."
     },

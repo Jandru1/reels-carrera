@@ -4,7 +4,7 @@
 import React from "react";
 import { Img, getInputProps, spring, staticFile, useCurrentFrame } from "remotion";
 
-export type MotorTarjeta = { quien: "tu" | "hermano"; media: number; detalle?: string };
+export type MotorTarjeta = { quien: "tu" | "hermano"; media: number; detalle?: string; atributos?: Record<string, number> };
 
 const TINTA = "#171019";
 const FUENTE = "'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif";
@@ -28,7 +28,7 @@ export const Tarjeta: React.FC<{ tarjeta: MotorTarjeta }> = ({ tarjeta }) => {
   return (
     <div
       style={{
-        position: "absolute", left: 46, top: 1178, width: 430, height: 590, overflow: "hidden",
+        position: "absolute", left: 46, top: tarjeta.atributos ? 1090 : 1178, width: 430, height: tarjeta.atributos ? 710 : 590, overflow: "hidden",
         border: `10px solid ${TINTA}`, borderRadius: 34, boxShadow: `14px 16px 0 ${TINTA}`,
         background: `repeating-conic-gradient(from 0deg at 50% 45%, ${j.fondo[0]} 0deg 9deg, ${j.fondo[1]} 9deg 18deg)`,
         opacity: Math.min(1, ent * 2), transformOrigin: "0 0", transform: `scale(0.74) translateY(${(1 - ent) * 220}px) rotate(${-3 - (1 - ent) * 8}deg)`,
@@ -39,9 +39,19 @@ export const Tarjeta: React.FC<{ tarjeta: MotorTarjeta }> = ({ tarjeta }) => {
         <div style={{ ...rotulo, fontSize: 150 }}>{media}</div>
         <div style={{ ...rotulo, fontSize: 40, letterSpacing: 2, WebkitTextStroke: `8px ${TINTA}` }}>Media</div>
       </div>
+      {tarjeta.atributos && (
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 150, height: 122, background: "#ffffff", borderTop: `8px solid ${TINTA}`, display: "flex", justifyContent: "space-around", alignItems: "center", fontFamily: FUENTE, fontWeight: 900, color: TINTA, textTransform: "uppercase", lineHeight: 1 }}>
+          {Object.entries(tarjeta.atributos).map(([nombre, valor]) => (
+            <div key={nombre} style={{ textAlign: "center" }}>
+              <div style={{ fontSize: 68 }}>{Math.round(valor * (1 - Math.pow(1 - u, 2)))}</div>
+              <div style={{ fontSize: 34 }}>{nombre}</div>
+            </div>
+          ))}
+        </div>
+      )}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 150, background: j.banda, borderTop: `8px solid ${TINTA}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: FUENTE, fontWeight: 900, color: j.letra, textTransform: "uppercase" }}>
         <div style={{ fontSize: tarjeta.quien === "tu" ? 78 : 62, lineHeight: 1 }}>{j.nombre}</div>
-        <div style={{ fontSize: 32, lineHeight: 1 }}>{tarjeta.detalle ?? j.detalle}</div>
+        <div style={{ fontSize: (tarjeta.detalle ?? j.detalle).length > 24 ? 27 : 32, lineHeight: 1, whiteSpace: "nowrap" }}>{tarjeta.detalle ?? j.detalle}</div>
       </div>
     </div>
   );

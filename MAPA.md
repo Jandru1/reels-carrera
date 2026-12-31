@@ -33,6 +33,5 @@ Lo marcado como *propuesta* aún no está decidido.
 
 ## Pendiente antes de lanzar
 
-1. Episodio 2: cambiar la frase de la ruleta y enseñar los atributos en la ficha.
-2. Probar una subida a Instagram con el episodio 0.
-3. Enseñar en pantalla la fecha y la temporada (la biblia lo pide y hoy solo sale el número de episodio).
+1. Probar una subida a Instagram con el episodio 0.
+2. Enseñar en pantalla la fecha y la temporada (la biblia lo pide y hoy solo sale el número de episodio).
