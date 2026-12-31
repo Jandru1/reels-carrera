@@ -27,7 +27,7 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS = 30
 
-ESCENARIOS = ["CampoPueblo", "GradaPueblo", "CasaFamiliar", "Vestuario", "EstadioGrande", "SalaPrensa"]
+ESCENARIOS = ["CampoClub", "CampoPueblo", "GradaPueblo", "CasaFamiliar", "Vestuario", "EstadioGrande", "SalaPrensa"]
 HORAS = ["atardecer", "noche"]
 CAMARAS = ["fijo", "travelling lateral", "acercamiento", "seguimiento", "giro alrededor",
            "descenso_esquina", "paneo", "zoom_vertiginoso", "latigo", "sobre_hombra", "zoom_seco"]
@@ -94,6 +94,7 @@ def recursos():
             reparto[data.get("nombre", os.path.splitext(f)[0])] = f
     biblio = json.load(open(os.path.join(ROOT, "assets", "mixamo", "biblioteca.json"), encoding="utf-8"))
     anims = [e["nombre"] for e in biblio if e.get("archivo") and e.get("tipo") != "nota"]
+    anims += ["de_pie", "de_pie_hablando"]  # posturas por código (personajes.tsx, DE_PIE)
     return set(reparto), set(anims)
 
 

@@ -48,11 +48,11 @@
       "plano": {
         "duracion": 3.0,
         "escenario": {
-          "nombre": "CampoPueblo",
+          "nombre": "CampoClub",
           "hora": "atardecer",
           "publico": false
         },
-        "encuadre": "CampoPueblo.tu_balon",
+        "encuadre": "CampoClub.tu_balon",
         "camara": "seguimiento",
         "personajes": [
           {
@@ -73,11 +73,11 @@
       "plano": {
         "duracion": 3.0,
         "escenario": {
-          "nombre": "CampoPueblo",
+          "nombre": "CampoClub",
           "hora": "atardecer",
           "publico": false
         },
-        "encuadre": "CampoPueblo.antes_chute",
+        "encuadre": "CampoClub.antes_chute",
         "camara": "fijo",
         "personajes": [
           {
@@ -98,11 +98,11 @@
       "plano": {
         "duracion": 3.0,
         "escenario": {
-          "nombre": "CampoPueblo",
+          "nombre": "CampoClub",
           "hora": "atardecer",
           "publico": false
         },
-        "encuadre": "CampoPueblo.calentamiento",
+        "encuadre": "CampoClub.calentamiento",
         "camara": "fijo",
         "personajes": [
           {
@@ -134,7 +134,7 @@
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "quieto_2",
+          "animacion": "de_pie",
           "expresion": "preocupacion",
           "vista": "camara",
           "caras": [
@@ -146,8 +146,7 @@
               "en": 1.3,
               "expresion": "preocupacion"
             }
-          ],
-          "congelar": 0.2
+          ]
         }
       ],
       "balon": null,
@@ -220,7 +219,7 @@
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "quieto_2",
+          "animacion": "de_pie",
           "expresion": "triste",
           "vista": "frente:madre",
           "caras": [
@@ -228,12 +227,11 @@
               "en": 1.2,
               "expresion": "neutral"
             }
-          ],
-          "congelar": 0.2
+          ]
         },
         {
           "nombre": "madre",
-          "animacion": "quieto_2",
+          "animacion": "de_pie",
           "expresion": "triste",
           "vista": "frente:tu",
           "caras": [
@@ -241,8 +239,7 @@
               "en": 1.4,
               "expresion": "sonrisa"
             }
-          ],
-          "congelar": 0.2
+          ]
         }
       ],
       "balon": null,
@@ -304,7 +301,7 @@
       "personajes": [
         {
           "nombre": "tu",
-          "animacion": "quieto_2",
+          "animacion": "de_pie",
           "expresion": "ilusion",
           "vista": "entrenador",
           "caras": [
@@ -313,12 +310,11 @@
               "expresion": "ambicion"
             }
           ],
-          "equipacion": "miraflor",
-          "congelar": 0.2
+          "equipacion": "miraflor"
         },
         {
           "nombre": "entrenador",
-          "animacion": "hablar_1",
+          "animacion": "de_pie_hablando",
           "expresion": "neutral",
           "vista": "tu",
           "equipacion": "miraflor"
@@ -336,41 +332,41 @@
     {
       "duracion": 2.8,
       "escenario": {
-        "nombre": "CampoPueblo",
+        "nombre": "CampoClub",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CampoPueblo.gol_delantero",
+      "encuadre": "CampoClub.gol_desde_banquillo",
       "camara": "fijo",
       "personajes": [
         {
-          "nombre": "delantero",
-          "animacion": "chutar_derecha",
-          "expresion": "concentrado",
-          "luego": {
-            "animacion": "celebrar_2_vitorea",
-            "en": 1.35,
-            "yaw": 2.0
-          },
-          "caras": [
-            {
-              "en": 1.35,
-              "expresion": "celebracion"
-            }
-          ],
+          "nombre": "tu",
+          "animacion": "de_pie",
+          "expresion": "preocupacion",
           "equipacion": "miraflor"
         },
         {
-          "nombre": "portero",
-          "animacion": "portero_estirada_izquierda",
-          "expresion": "sorpresa",
-          "congelar": 1.7,
+          "nombre": "delantero",
+          "animacion": "chutar_en_carrera",
+          "expresion": "concentrado",
+          "equipacion": "miraflor",
+          "luego": {
+            "animacion": "celebrar_1",
+            "en": 1.3,
+            "yaw": 2.4
+          },
           "caras": [
             {
-              "en": 1.6,
-              "expresion": "triste"
+              "en": 1.4,
+              "expresion": "celebracion"
             }
           ]
+        },
+        {
+          "nombre": "portero",
+          "animacion": "portero_estirada_derecha",
+          "expresion": "sorpresa",
+          "congelar": 1.7
         }
       ],
       "balon": "chute",
@@ -378,11 +374,11 @@
       "sfx": [
         {
           "nombre": "chute",
-          "en": 0.43
+          "en": 0.6
         },
         {
           "nombre": "red",
-          "en": 1.25
+          "en": 1.3
         }
       ],
       "vineta": null
@@ -390,11 +386,11 @@
     {
       "duracion": 2.0,
       "escenario": {
-        "nombre": "CampoPueblo",
+        "nombre": "CampoClub",
         "hora": "atardecer",
         "publico": false
       },
-      "encuadre": "CampoPueblo.banquillo_tu",
+      "encuadre": "CampoClub.banquillo_tu",
       "camara": "acercamiento",
       "personajes": [
         {
@@ -460,7 +456,11 @@
       "camara_parametros": {
         "zoom": 1.2
       },
-      "locucion": "[calm, thoughtful, coach talking to a player] «Te he estado mirando. Eres rápido, te atreves a encarar y ves el pase antes que nadie. Quizá tu sitio no sea el de delantero.»"
+      "locucion": "[calm, thoughtful, coach talking to a player] «Te he estado mirando. Eres rápido, te atreves a encarar y ves el pase antes que nadie. Quizá tu sitio no sea el de delantero.»",
+      "corte": {
+        "en": 5.6,
+        "encuadre": "Vestuario.entrenador_corte"
+      }
     }
   ],
   "personajes_nuevos": true,

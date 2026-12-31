@@ -48,6 +48,7 @@ const Ready: React.FC<{ onReady: () => void }> = ({ onReady }) => {
 // Dirección horizontal (x, z) hacia la luz principal de cada escenario (la del sol / ventana cálida).
 export const SOL_ESCENARIO: Record<string, [number, number]> = {
   CampoPueblo: [0.14, 0.99],
+  CampoClub: [0.14, 0.99],
   GradaPueblo: [0.14, 0.99],
   CasaFamiliar: [0.75, 0.66],
   Vestuario: [-0.99, -0.11],
@@ -120,6 +121,12 @@ const leerPies = (actor: MixamoActor): PiesPose => ({
   right: actor.boneParentPos("RightFoot"),
 });
 
+/** Posturas de pie por código sobre un clip de la biblioteca (ver MixamoActor.ponerDePie). */
+export const DE_PIE: Record<string, { clip: string; dePie: "entero" | "piernas" }> = {
+  de_pie: { clip: "quieto_2", dePie: "entero" },
+  de_pie_hablando: { clip: "hablar_1", dePie: "piernas" },
+};
+
 /** Personaje de pie con un clip de la biblioteca Mixamo (bucle o acción única). */
 export const PersonajeAnimado: React.FC<{
   cfg: MunecoConfig; clip: string; expr?: Expr;
@@ -131,7 +138,8 @@ export const PersonajeAnimado: React.FC<{
   onListo?: () => void;
   /** segunda animación que arranca en el frame `desde`, fundida con la primera */
   luego?: { clip: string; desde: number };
-}> = ({ cfg, clip, expr = "alegre", position, yaw = 0, cabezaYaw = 0, frame = 0, escala = 1, onPies, framesMuestra, onListo, luego }) => {
+}> = ({ cfg, clip: nombreClip, expr = "alegre", position, yaw = 0, cabezaYaw = 0, frame = 0, escala = 1, onPies, framesMuestra, onListo, luego }) => {
+  const clip = DE_PIE[nombreClip]?.clip ?? nombreClip;
   const [handle] = useState(() => delayRender(`Mixamo ${cfg.nombre} · ${clip}`));
   const [actor, setActor] = useState<MixamoActor | null>(null);
 
@@ -154,6 +162,7 @@ export const PersonajeAnimado: React.FC<{
       center: true,
       expr,
       gaze: { x: 0, y: -0.003 },
+      dePie: DE_PIE[nombreClip]?.dePie,
     };
     const posar = () => {
       actor.apply(frame, clip, opts);
@@ -161,7 +170,7 @@ export const PersonajeAnimado: React.FC<{
       const peso = Math.min(1, (frame - luego.desde + 1) / 8);
       const antes = new Map<string, THREE.Quaternion>();
       if (peso < 1) actor.bones.forEach((b, n) => antes.set(n, b.quaternion.clone()));
-      actor.apply(frame, luego.clip, { ...opts, startFrame: luego.desde });
+      actor.apply(frame, luego.clip, { ...opts, dePie: undefined, startFrame: luego.desde });
       if (peso < 1) actor.bones.forEach((b, n) => { const a = antes.get(n); if (a) b.quaternion.slerp(a, 1 - peso); });
     };
     posar();

@@ -53,6 +53,8 @@ export class MixamoActor {
   private restInv3: Map<string, THREE.Matrix4> = new Map();
   private restPos: Map<string, THREE.Vector3> = new Map();
   private pelvisJoint: THREE.Group;
+  private bindQuat: Map<string, THREE.Quaternion> = new Map();
+  private bindPos: Map<string, THREE.Vector3> = new Map();
   shadow = { x: 0, z: 0 };
   visible = true;
 
@@ -74,6 +76,8 @@ export class MixamoActor {
         if (this.bones.has(k)) return;
         const bone = o as THREE.Bone;
         this.bones.set(k, bone);
+        this.bindQuat.set(k, bone.quaternion.clone());
+        this.bindPos.set(k, bone.position.clone());
         this.restPos.set(k, bone.getWorldPosition(new THREE.Vector3()));
         const m = new THREE.Matrix4().copy(bone.matrixWorld);
         m.setPosition(0, 0, 0);
@@ -153,6 +157,34 @@ export class MixamoActor {
     this.mixer.update(0);
   }
 
+  /** Postura de pie natural: piernas rectas bajo las caderas y, con "entero", tronco recto y brazos
+   *  relajados a los lados con respiración suave. `t` en segundos. */
+  private ponerDePie(modo: "entero" | "piernas", t: number) {
+    const reposo = ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"];
+    if (modo === "entero") {
+      reposo.push("Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
+        "RightShoulder", "RightArm", "RightForeArm", "RightHand");
+    }
+    for (const n of reposo) {
+      const q = this.bindQuat.get(n);
+      if (q) this.bones.get(n)!.quaternion.copy(q);
+    }
+    this.bones.get("Hips")!.position.copy(this.bindPos.get("Hips")!);
+    this.container.updateMatrixWorld(true);
+    if (modo !== "entero") return;
+
+    const aire = Math.sin((t * 2 * Math.PI) / 3.4);
+    const pecho = this.bones.get("Spine1") ?? this.bones.get("Spine");
+    pecho?.rotateX(0.015 * aire);
+    this.container.updateMatrixWorld(true);
+    const abajo = new THREE.Vector3(0, -1, 0);
+    const lado = this.boneWorldPos("LeftArm").sub(this.boneWorldPos("RightArm")).setY(0).normalize();
+    for (const [pref, s] of [["Left", 1], ["Right", -1]] as const) {
+      this.aimBone(`${pref}Arm`, `${pref}ForeArm`, abajo.clone().addScaledVector(lado, s * (0.2 + 0.012 * aire)));
+      this.aimBone(`${pref}ForeArm`, `${pref}Hand`, abajo.clone().addScaledVector(lado, s * 0.09));
+    }
+  }
+
   /** Posición de un hueso en el espacio local del contenedor del actor */
   boneRigPos(name: string, out = new THREE.Vector3()) {
     const b = this.bones.get(name);
@@ -203,11 +235,14 @@ export class MixamoActor {
     gaze?: Gaze;               // mirada opcional
     expr?: "triste" | "concentrado" | "alegre" | "celebracion";
     center?: boolean;          // cancelar desplazamiento horizontal del root motion (catálogo)
+    /** "entero": de pie natural por código; "piernas": conserva el clip de cintura para arriba */
+    dePie?: "entero" | "piernas";
   }) {
     if (!this.visible) return;
 
     const localT = (f - opts.startFrame) / 30; // tiempo local en segundos
     this.setClip(clipName, localT);
+    if (opts.dePie) this.ponerDePie(opts.dePie, localT);
 
     const c = this.container;
     if (opts.containerPos) c.position.copy(opts.containerPos(f));

@@ -43,6 +43,28 @@ const dirtCanvas = (w: number, h: number, seed: number, base = "#a98257") => {
 
 // el campo ocupa x ∈ [-20, 24], z ∈ [-14, 14]
 const FX0 = -20, FX1 = 24, FZ0 = -14, FZ1 = 14;
+/** Césped del club: franjas en dos tonos y líneas blancas (mismas medidas que la parcela de tierra) */
+const grassCanvas = () => {
+  const W = 2048, H = 1304;
+  const [c, g] = cv(W, H);
+  const px = (x: number) => ((x - FX0) / (FX1 - FX0)) * W;
+  const pz = (z: number) => ((z - FZ0) / (FZ1 - FZ0)) * H;
+  for (let i = 0, x = FX0; x < FX1; i++, x += 3.4) {
+    g.fillStyle = i % 2 ? "#3f9143" : "#4aa24b";
+    g.fillRect(px(x), 0, px(x + 3.4) - px(x) + 1, H);
+  }
+  g.strokeStyle = "#f4f6ee"; g.lineWidth = (0.12 / (FX1 - FX0)) * W;
+  const rect = (x0: number, z0: number, x1: number, z1: number) => g.strokeRect(px(x0), pz(z0), px(x1) - px(x0), pz(z1) - pz(z0));
+  rect(-18, -12.3, GOAL_X, 12.3);
+  rect(GOAL_X - 9, -7, GOAL_X, 7);
+  rect(GOAL_X - 3, -3.6, GOAL_X, 3.6);
+  g.beginPath(); g.moveTo(px(0), pz(-12.3)); g.lineTo(px(0), pz(12.3)); g.stroke();
+  g.beginPath(); g.ellipse(px(0), pz(0), (4 / (FX1 - FX0)) * W, (4 / (FZ1 - FZ0)) * H, 0, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = "#f4f6ee";
+  g.beginPath(); g.ellipse(px(GOAL_X - 6.5), pz(0), 9, 9, 0, 0, Math.PI * 2); g.fill();
+  return c;
+};
+
 const pitchCanvas = () => {
   const W = 2048, H = 1024;
   const [c, g] = cv(W, H);
@@ -128,6 +150,60 @@ const gridMesh = (nx: number, ny: number, pt: (u: number, v: number) => [number,
   return new THREE.Mesh(g, mat);
 };
 
+/** Fondo del campo del club: valla baja, grada pequeña, banquillo cubierto, árboles y edificios claros */
+const fondoClub = (R: THREE.Group) => {
+  const cache = new Map<string, THREE.MeshStandardMaterial>();
+  const M = (col: string) => {
+    let m = cache.get(col);
+    if (!m) { m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 }); cache.set(col, m); }
+    return m;
+  };
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number, col: string) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(col)); m.position.set(x, y, z); R.add(m); return m;
+  };
+  // valla baja blanca y roja alrededor (banda lejana y detrás de la portería)
+  for (let x = -22; x <= 26; x += 2) box(0.1, 0.9, 0.1, x, 0.45, 15, "#e9e9e4");
+  box(48, 0.1, 0.08, 2, 0.92, 15, "#e9e9e4");
+  box(48, 0.42, 0.06, 2, 0.45, 15, "#c62b2b");
+  for (let z = -14; z <= 14; z += 2) box(0.1, 0.9, 0.1, 25.5, 0.45, z, "#e9e9e4");
+  box(0.08, 0.1, 29, 25.5, 0.92, 0, "#e9e9e4");
+  box(0.06, 0.42, 29, 25.5, 0.45, 0, "#c62b2b");
+  // grada pequeña de cuatro escalones con asientos rojos
+  const grada = (cx: number, cz: number, ancho: number, giro: number) => {
+    const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = giro; R.add(g);
+    for (let i = 0; i < 4; i++) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(ancho, 0.55 * (i + 1), 0.9), M("#cfd2d6")); b.position.set(0, 0.275 * (i + 1), i * 0.9); g.add(b);
+      for (let x = -ancho / 2 + 0.6; x < ancho / 2 - 0.3; x += 0.75) {
+        const a = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.42), M("#c62b2b")); a.position.set(x, 0.55 * (i + 1) + 0.15, i * 0.9 + 0.1); g.add(a);
+      }
+    }
+  };
+  grada(-6, 17, 18, 0);
+  grada(29, 0, 16, Math.PI / 2);
+  // banquillo cubierto junto a la banda
+  for (const x of [5.1, 8.1]) { box(0.08, 2.0, 0.08, x, 1.0, 13.55, "#e9e9e4"); }
+  box(3.2, 1.9, 0.06, 6.6, 0.95, 13.6, "#9fc4dd");
+  box(3.4, 0.1, 1.3, 6.6, 2.02, 13.1, "#c62b2b");
+  // edificios claros del club y de la ciudad
+  const r = rng(51);
+  const paredes = ["#e8e2d6", "#d9d4cc", "#cfdbe4", "#e3cfb6"];
+  for (let i = 0; i < 20; i++) {
+    const x = -55 + i * 6 + (r() - 0.5) * 2, h = 4 + r() * 7, w = 4.2 + r() * 1.4, z = 50 + r() * 12;
+    box(w, h, 5, x, h / 2, z, paredes[Math.floor(r() * paredes.length)]);
+    for (let y = 1.4; y < h - 0.6; y += 1.5) box(w - 1, 0.55, 0.08, x, y, z - 2.54, "#5d7f99");
+    const lx = 46 + r() * 10, hz = -55 + i * 6;
+    box(5, h, w, lx, h / 2, hz, paredes[Math.floor(r() * paredes.length)]);
+    for (let y = 1.4; y < h - 0.6; y += 1.5) box(0.08, 0.55, w - 1, lx - 2.54, y, hz, "#5d7f99");
+  }
+  // árboles redondos de un solo verde
+  for (let i = 0; i < 40; i++) {
+    const lado = i % 2 === 0;
+    const x = lado ? -48 + i * 2.4 : 36 + r() * 5, z = lado ? 28 + r() * 8 : -46 + i * 2.3, s = 0.9 + r() * 0.5;
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 2.1 * s, 7), M("#7a543a")); tr.position.set(x, 1.05 * s, z); R.add(tr);
+    const fo = new THREE.Mesh(new THREE.SphereGeometry(1.4 * s, 12, 9), M(i % 3 ? "#3f8c4a" : "#56a557")); fo.position.set(x, 2.7 * s, z); R.add(fo);
+  }
+};
+
 export class Field {
   root = new THREE.Group();
   fogColor = 0xee9c6c;
@@ -140,9 +216,10 @@ export class Field {
   netRest: Float32Array;
   private netGeo: THREE.BufferGeometry;
 
-  constructor(opts: { hora?: "atardecer" | "noche" } = {}) {
+  constructor(opts: { hora?: "atardecer" | "noche"; club?: boolean } = {}) {
     const R = this.root;
     const noche = opts.hora === "noche";
+    const club = !!opts.club;
     // ---- cielo, sol, niebla ----
     const sky = new THREE.Mesh(
       new THREE.SphereGeometry(420, 32, 20),
@@ -164,6 +241,14 @@ export class Field {
           }`,
       }),
     );
+    if (club) {
+      (sky.material as THREE.ShaderMaterial).fragmentShader = `varying vec3 vDir;
+        void main(){
+          float h = normalize(vDir).y;
+          vec3 c = mix(vec3(0.80, 0.91, 1.0), vec3(0.30, 0.58, 0.92), smoothstep(0.0, 0.45, h));
+          gl_FragColor = vec4(c, 1.0);
+        }`;
+    }
     sky.renderOrder = -10;
     R.add(sky);
     if (noche) {
@@ -180,7 +265,7 @@ export class Field {
       starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
       const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf2f5ff, size: 1.6, sizeAttenuation: true, fog: false }));
       stars.renderOrder = -9; R.add(stars);
-    } else {
+    } else if (!club) {
       const sun = new THREE.Mesh(new THREE.CircleGeometry(8.5, 40), new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false, toneMapped: false }));
       sun.position.set(10, 17, 168); sun.lookAt(0, 1.5, 0); R.add(sun);
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshBasicMaterial({ map: tex(glowCanvas()), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false }));
@@ -193,6 +278,11 @@ export class Field {
       const moonL = new THREE.DirectionalLight(0xa9bcff, 1.9); moonL.position.set(14, 30, 60); R.add(moonL);
       const keyN = new THREE.DirectionalLight(0xd9e2ff, 2.0); keyN.position.set(-8, 12, -22); R.add(keyN);
       R.add(new THREE.AmbientLight(0x5a68a8, 0.55));
+    } else if (club) {
+      R.add(new THREE.HemisphereLight(0xdcebff, 0x5c7a4c, 1.15));
+      const sunL = new THREE.DirectionalLight(0xfff0d8, 1.9); sunL.position.set(10, 22, 60); R.add(sunL);
+      const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-8, 12, -22); R.add(key);
+      R.add(new THREE.AmbientLight(0x93a2c0, 0.4));
     } else {
       const hemi = new THREE.HemisphereLight(0xffc59a, 0x5d4a55, 0.95);
       R.add(hemi);
@@ -204,13 +294,17 @@ export class Field {
     this.fogColor = noche ? 0x1a2340 : 0xee9c6c;
     this.fogNear = noche ? 30 : 32;
     this.fogFar = noche ? 240 : 230;
+    if (club) { this.fogColor = 0xcfe4f7; this.fogNear = 60; this.fogFar = 300; }
 
     // ---- suelo: tierra lejana + parcela con líneas de tiza ----
-    const far = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: tex(dirtCanvas(512, 512, 9, "#9c7950"), 70, 70), roughness: 1 }));
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: club ? null : tex(dirtCanvas(512, 512, 9, "#9c7950"), 70, 70), color: club ? 0x4b9a49 : 0xffffff, roughness: 1 }));
     far.rotation.x = -Math.PI / 2; far.position.set(0, -0.02, 0); R.add(far);
-    const pitch = new THREE.Mesh(new THREE.PlaneGeometry(FX1 - FX0, FZ1 - FZ0), new THREE.MeshStandardMaterial({ map: tex(pitchCanvas()), roughness: 1 }));
+    const pitch = new THREE.Mesh(new THREE.PlaneGeometry(FX1 - FX0, FZ1 - FZ0), new THREE.MeshStandardMaterial({ map: tex(club ? grassCanvas() : pitchCanvas()), roughness: 1 }));
     pitch.rotation.x = -Math.PI / 2; pitch.position.set((FX0 + FX1) / 2, 0, 0); R.add(pitch);
 
+    if (club) {
+      fondoClub(R);
+    } else {
     // ---- pueblo al fondo (+Z, detrás del jugador en el plano de perfil) ----
     const r = rng(2024);
     const matCache = new Map<string, THREE.MeshStandardMaterial>();
@@ -250,6 +344,8 @@ export class Field {
     // colinas lejanas
     for (const [x, z, sx, sy] of [[-70, 135, 70, 16], [10, 150, 90, 20], [95, 135, 70, 15], [-140, 120, 60, 12], [160, 120, 60, 13]] as const) {
       const hl = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), M("#8f6068")); hl.scale.set(sx, sy, 26); hl.position.set(x, -sy * 0.35, z); R.add(hl);
+    }
+
     }
 
     // ---- portería ----

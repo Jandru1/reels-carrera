@@ -117,6 +117,8 @@ export type MotorPlano = {
   camiseta_club?: Club;
   /** tarjeta de jugador superpuesta (cara, media y club) */
   tarjeta?: MotorTarjeta;
+  /** cambio de encuadre a mitad del plano (mismo escenario): segundo `en` */
+  corte?: { en: number; encuadre: string };
 };
 
 export type MotorDecision = {
@@ -621,7 +623,7 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     return <Balon pos={[x, y, z]} rot={[0, 0, -T * 16 - t2 * 4]} />;
   };
 
-const Escena3D: React.FC<{
+const Escena3DBase: React.FC<{
   shot: MotorPlano; frames: number; frameOverride?: number; offset?: number;
   /** plano anterior (para continuar el chute sin repetirlo) */
   prev?: MotorPlano | null;
@@ -666,6 +668,7 @@ const Escena3D: React.FC<{
     <>
     <ThreeCanvas width={W} height={H} camera={{ fov: enc.fov, near: 0.05, far: 700, position: enc.posicion }} gl={GL}>
       {escNom === "CampoPueblo" && <CampoPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
+      {escNom === "CampoClub" && <CampoPueblo club hora={shot.escenario?.hora} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
       {escNom === "GradaPueblo" && <GradaPueblo hora={shot.escenario?.hora} publico={shot.escenario?.publico} mostrarBalon={false} red={red} diaPartido={enc.diaPartido} />}
       {escNom === "GradaPueblo" && <Vecinos sitios={enc.vecinos} frame={fa} />}
       {escNom === "CasaFamiliar" && <CasaFamiliar hora={shot.escenario?.hora} publico={shot.escenario?.publico} tele={enc.tele} />}
@@ -713,7 +716,7 @@ const Escena3D: React.FC<{
         );
       })}
       <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={fa} frames={frames} u={u} />
-      {hayMejoras() && escNom === "CampoPueblo" && <Mejoras foco={enc.objetivo} />}
+      {hayMejoras() && (escNom === "CampoPueblo" || escNom === "CampoClub") && <Mejoras foco={enc.objetivo} />}
       <Caras personajes={shot.personajes ?? []} frame={fa} fps={FPS} camara={enc.posicion} />
       <EstiloComic suave={!!(getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos} />
     </ThreeCanvas>
@@ -721,8 +724,18 @@ const Escena3D: React.FC<{
   );
 };
 
+/** Aplica el corte a mitad de plano (si lo hay) antes de dibujar */
+const Escena3D: React.FC<React.ComponentProps<typeof Escena3DBase>> = (props) => {
+  const cf = useCurrentFrame();
+  const { shot, frameOverride, offset = 0 } = props;
+  const fa = (frameOverride ?? cf) - offset;
+  const cortado = !!shot.corte && fa >= Math.round(shot.corte.en * FPS);
+  return <Escena3DBase {...props} shot={cortado ? { ...shot, encuadre: shot.corte!.encuadre } : shot} />;
+};
+
 const ESCENAS: Record<string, React.FC<{ hora?: "atardecer" | "noche"; publico?: boolean }>> = {
   CampoPueblo,
+  CampoClub: CampoPueblo,
   GradaPueblo,
   CasaFamiliar,
   Vestuario,

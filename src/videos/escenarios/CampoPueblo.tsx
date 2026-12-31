@@ -11,6 +11,8 @@ export type CampoPuebloProps = EscenarioProps & {
   mostrarBalon?: boolean;
   /** abombamiento de la red tras el gol (0 = reposo) */
   red?: number;
+  /** campo de césped del club nuevo (escenario CampoClub) */
+  club?: boolean;
   /** detalles de día de partido: banquillo con petos y botellas, bolsas, nevera y conos de calentamiento */
   diaPartido?: boolean;
 };
@@ -65,8 +67,8 @@ export const DiaPartido: React.FC = () => {
   return <primitive object={g} dispose={null} />;
 };
 
-export const CampoPueblo: React.FC<CampoPuebloProps> = ({ hora = "atardecer", publico = false, mostrarBalon = true, red = 0, diaPartido = false }) => {
-  const field = useMemo(() => new Field({ hora }), [hora]);
+export const CampoPueblo: React.FC<CampoPuebloProps> = ({ hora = "atardecer", publico = false, mostrarBalon = true, red = 0, diaPartido = false, club = false }) => {
+  const field = useMemo(() => new Field({ hora, club }), [hora, club]);
   const { scene } = useThree();
   useMemo(() => {
     scene.fog = new THREE.Fog(field.fogColor, field.fogNear, field.fogFar);

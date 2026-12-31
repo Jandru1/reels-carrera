@@ -70,6 +70,7 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `tarjeta` | objeto | no | Tarjeta de jugador abajo a la izquierda: `{ "quien": "tu" o "hermano", "media": 1-99 }`. La media es la de `estado.json` |
 | `tarjeta.atributos` | objeto | no | Tres atributos de la posición bajo la media, p. ej. `{ "Tiro": 55, "Físico": 53, "Ritmo": 57 }`; su promedio es la media |
 | `camiseta_club` | texto | no | Solo `Vestuario.camiseta_club`: camiseta colgada del club (`robledal` o `miraflor`, colores en `assets/equipaciones.json`) |
+| `corte` | objeto | no | Cambia de encuadre a mitad del plano sin cortar la voz: `{ "en": 5.6, "encuadre": "Vestuario.entrenador_corte" }` (mismo escenario) |
 | `palabra_clave` | texto | no | Palabra del `narrador` que se destaca en el subtítulo (serif cursiva, más grande y con animación de entrada). **Solo se destaca si el guion la marca**: no hay elección automática; si falta, ninguna palabra de la frase se destaca. Como máximo 3 palabras clave por episodio (la validación avisa si hay más) |
 | `palabras_clave` | lista de textos | no | Varias palabras clave en un mismo plano (cada una debe aparecer en `narrador`; cuentan para el máximo de 3 por episodio). Sin elección automática |
 | `sfx` | lista | no | `[{ "nombre": "chute" | "red" | "destello" | "aplauso" | "ambiente_tele", "en": 0.0, "volumen": 0.55 }]`; `en` = segundos desde el inicio del plano. Añade efectos donde haya acción (aplauso de los ojeadores, ambiente de la tele...) |
@@ -188,6 +189,8 @@ Cada escenario tiene una lista de slots. Cada slot define cámara base (`posicio
 | `GradaPueblo.ojeadores_plano_medio` | `ojeador1`, `ojeador2` | `campo` | — |
 | `GradaPueblo.ojeador_robledal` | `ojeador1` (primer plano; pareja de `ojeadores_primer_plano`, donde se ve `ojeador2`) | `campo` | — |
 | `CampoPueblo.porteria_portero` | `tu` (usar `chutar_derecha`), `portero` (usar `portero_estirada_izquierda`) | `porteria` | `chute` con el pie derecho (contacto 0.433 s) |
+| `CampoClub.gol_desde_banquillo` | `tu` (de espaldas, `de_pie`), `delantero` (`chutar_en_carrera` y luego `celebrar_1`), `portero` | — | `chute` desde `delantero` (contacto 0.6 s) |
+| `CampoClub.` `tu_balon`, `antes_chute`, `calentamiento`, `banquillo_tu` | Como los de `CampoPueblo`, en el césped del club | — | igual |
 | `CasaFamiliar.padre_contigo` | `tu` (de espaldas, hablándole), `padre` | — | — |
 | `CasaFamiliar.padre_primer_plano` | `padre` (primer plano) | — | — |
 | `GradaPueblo.ojeadores_primer_plano` | `ojeador1`, `ojeador2` | `campo` | — |
@@ -214,7 +217,9 @@ Para añadir un encuadre, edita `encuadres.json` (mismo formato) y pruébalo con
 
 ## Valores válidos (se comprueban antes de renderizar)
 
-- **Escenarios**: `CampoPueblo`, `GradaPueblo`, `CasaFamiliar`, `Vestuario`, `EstadioGrande`, `SalaPrensa` (rueda de prensa de presentación: mesa con micrófonos, pared azul y rótulo de canal en la tele de casa).
+- **Posturas de pie**: para alguien de pie y quieto usar `de_pie` (natural, con respiración); si además habla, `de_pie_hablando`. No usar `quieto_2`: es un futbolista esperando el balón.
+- **Campos**: `CampoPueblo` (tierra, tu pueblo) y `CampoClub` (césped, el club nuevo). Desde que te vas de casa, los planos de campo van en `CampoClub`.
+- **Escenarios**: `CampoClub`, `CampoPueblo`, `GradaPueblo`, `CasaFamiliar`, `Vestuario`, `EstadioGrande`, `SalaPrensa` (rueda de prensa de presentación: mesa con micrófonos, pared azul y rótulo de canal en la tele de casa).
   `hora`: `atardecer` o `noche`. `publico`: `true` o `false` (en interiores no tiene efecto).
 - **Cámaras**: `fijo`, `travelling lateral`, `acercamiento`, `seguimiento`, `giro alrededor`.
   `seguimiento` sigue al primer personaje del plano manteniéndolo siempre encuadrado.

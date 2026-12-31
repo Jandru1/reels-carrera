@@ -134,6 +134,7 @@ Modo registrar votos (cuando el usuario da el resultado de una votación)
 Lecciones aprendidas (léelas siempre y amplíalas)
 Cuando el usuario corrija algo que se repite, añade aquí una línea nueva.
 
+* Posturas, campo del club y no reciclar jugadas entre protagonistas: ver guiones/FORMATO.md («Valores válidos»). Un gol de otro jugador necesita su propio encuadre, no el de los tuyos.
 * Miradas: ver guiones/FORMATO.md («Miradas (`mira_a`)»).
 * Quien habla nunca mira al suelo (personajes nuevos): ver guiones/FORMATO.md (campo `vista`).
 * Ojeadores en la grada: ver guiones/FORMATO.md (tabla de encuadres).
