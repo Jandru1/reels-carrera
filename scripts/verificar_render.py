@@ -138,7 +138,10 @@ def linea_tiempo(props):
 
 
 def cortes_planificados(segs):
-    return sorted({round(s["ini"], 3) for s in segs[1:]})
+    cortes = {round(s["ini"], 3) for s in segs[1:]}
+    # cambios de encuadre a mitad de plano (campo "corte" del guion)
+    cortes |= {round(s["ini"] + float(s["plano"]["corte"]["en"]), 3) for s in segs if s["plano"] and s["plano"].get("corte")}
+    return sorted(cortes)
 
 
 def blanco_planificado(t, segs):
