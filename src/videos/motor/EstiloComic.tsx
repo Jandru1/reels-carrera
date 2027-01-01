@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { getInputProps } from "remotion";
 import { useFrame } from "@react-three/fiber";
+import { conBorde, crearSombras, esMuneco } from "./Relieve";
 
 const degradado = (suave = false) => {
   const niveles = suave ? [120, 138, 158, 180, 202, 220, 234, 242] : [140, 190, 235, 235];
@@ -92,7 +93,11 @@ const Activo: React.FC<{ verde: boolean; suave?: boolean; foco?: [number, number
     return { grad, rt, mat, sc, cam: new THREE.OrthographicCamera(), hechos: new WeakMap<THREE.Material, THREE.Material>() };
   }, []);
 
+  const pies = useMemo(() => crearSombras(), []);
+  const conFilo = useMemo(() => new WeakMap<THREE.Material, THREE.Material>(), []);
   useFrame(({ gl, scene, camera }) => {
+    const g = (getInputProps() as { guion?: { borde_luz?: boolean; sombra_pies?: boolean } }).guion;
+    if (g?.sombra_pies) pies(scene);
     gl.toneMapping = THREE.NeutralToneMapping;
     gl.toneMappingExposure = 0.95;
     if (verde && scene.fog) (scene.fog as THREE.Fog).color.set("#a9d3f2");
@@ -124,7 +129,9 @@ const Activo: React.FC<{ verde: boolean; suave?: boolean; foco?: [number, number
         return;
       }
       if (!mm.isMeshStandardMaterial || mm.userData.comic) return;
-      let nuevo = r.hechos.get(mm) as THREE.MeshToonMaterial | undefined;
+      const filo = !!g?.borde_luz && esMuneco(m);
+      const hechos = filo ? conFilo : r.hechos;
+      let nuevo = hechos.get(mm) as THREE.MeshToonMaterial | undefined;
       if (!nuevo) {
         const geo = m.geometry as THREE.PlaneGeometry;
         const suelo = geo.type === "PlaneGeometry" && mm.map && geo.parameters.width > 15 && geo.parameters.height > 15;
@@ -139,7 +146,8 @@ const Activo: React.FC<{ verde: boolean; suave?: boolean; foco?: [number, number
           polygonOffset: mm.polygonOffset, polygonOffsetFactor: mm.polygonOffsetFactor, polygonOffsetUnits: mm.polygonOffsetUnits,
         });
         nuevo.userData.comic = true;
-        r.hechos.set(mm, nuevo);
+        if (filo) conBorde(nuevo);
+        hechos.set(mm, nuevo);
       }
       m.material = nuevo;
     });
