@@ -1,8 +1,9 @@
 # PRUEBA (sin aprobar): un plano realista en Blender con MPFB.
-# Uso: Blender --background --python scripts/prueba_realista.py -- salida.png 0.43
+# Uso: Blender --background --python scripts/prueba_realista.py -- carpeta borrador|final
 import bpy, sys, math, random, importlib, glob
 from mathutils import Vector, Matrix
-OUT = sys.argv[sys.argv.index("--")+1]; FRAC = float(sys.argv[sys.argv.index("--")+2])
+OUT = sys.argv[sys.argv.index("--")+1]; BORRADOR = sys.argv[sys.argv.index("--")+2]=="borrador"
+N = 90  # 3 s a 30 fps
 def mod(n, k):
     for m in list(sys.modules):
         if m.endswith("mpfb.services."+n): return getattr(importlib.import_module(m), k)
@@ -86,33 +87,60 @@ def tine(o, color, fac):
             nt.links.new(mu.outputs[0],inp)
 tine(hair,(0.75,0.50,0.17),6.0)
 
+pinta(shoes, pbr("bota",(0.012,0.012,0.015),0.35,200,0.15))
 # ---- movimiento de Mixamo (chute) ----
 antes=set(bpy.data.objects)
 fbx = glob.glob("/Users/jandru/GitHub/reels-carrera/assets/mixamo/animaciones/chutar_derecha*.fbx")[0]
 bpy.ops.import_scene.fbx(filepath=fbx)
 nuevos=[o for o in bpy.data.objects if o not in antes]; src=[o for o in nuevos if o.type=="ARMATURE"][0]
 f0,f1=src.animation_data.action.frame_range
-sc.frame_set(int(f0+(f1-f0)*FRAC))
+fps_src = sc.render.fps
 def nom(n): return n.split(":")[-1]
 fuente={nom(b.name):b for b in src.pose.bones}
 def orden(bs):
     for b in bs:
         yield b
         yield from orden(b.children)
+for o in nuevos: o.hide_render=True
 S=src.matrix_world; T=rig.matrix_world
-for pb in orden([b for b in rig.pose.bones if not b.parent]):
-    s=fuente.get(nom(pb.name))
-    if not s: continue
-    delta=(S@s.matrix).to_quaternion() @ (S@s.bone.matrix_local).to_quaternion().inverted()
-    q=delta @ (T@pb.bone.matrix_local).to_quaternion()
+def posar(t):
+    f=min(f1, max(f0, f0+t*fps_src)); sc.frame_set(int(f), subframe=f-int(f))
     bpy.context.view_layer.update()
-    cab=T@pb.head
-    if nom(pb.name)=="Hips":
-        escala=(T@pb.bone.head_local).z/max(1e-4,(S@s.bone.head_local).z)
-        d=(S@s.head)-(S@s.bone.head_local); cab=(T@pb.bone.head_local)+d*escala
-    pb.matrix=T.inverted()@Matrix.LocRotScale(cab,q,T.to_scale())
-    bpy.context.view_layer.update()
-for o in nuevos: bpy.data.objects.remove(o)
+    for pb in orden([b for b in rig.pose.bones if not b.parent]):
+        s=fuente.get(nom(pb.name))
+        if not s: continue
+        delta=(S@s.matrix).to_quaternion() @ (S@s.bone.matrix_local).to_quaternion().inverted()
+        q=delta @ (T@pb.bone.matrix_local).to_quaternion()
+        bpy.context.view_layer.update()
+        cab=T@pb.head
+        if nom(pb.name)=="Hips":
+            escala=(T@pb.bone.head_local).z/max(1e-4,(S@s.bone.head_local).z)
+            d=(S@s.head)-(S@s.bone.head_local); cab=(T@pb.bone.head_local)+d*escala
+        pb.matrix=T.inverted()@Matrix.LocRotScale(cab,q,T.to_scale())
+        bpy.context.view_layer.update()
+
+def punta():
+    return rig.matrix_world@[b for b in rig.pose.bones if b.name.endswith("RightToeBase")][0].head
+# instante del golpe: cuando la punta del pie va más rápida estando baja
+dur=(f1-f0)/fps_src; tray=[]
+for k in range(int(dur*30)+1):
+    posar(k/30); tray.append(punta().copy())
+bajos=[k for k in range(1,len(tray)) if tray[k].z<0.35]
+KC=max(bajos, key=lambda k:(tray[k]-tray[k-1]).length)
+TC=KC/30; DIR=(tray[KC]-tray[KC-1]); DIR.z=0; DIR.normalize()
+posar(TC)
+g=math.pi/2-math.atan2(DIR.y,DIR.x); R=Matrix.Rotation(g,4,"Z")
+src.matrix_world=R@src.matrix_world; rig.matrix_world=R@rig.matrix_world
+bpy.context.view_layer.update(); S=src.matrix_world.copy(); T=rig.matrix_world.copy()
+DIR=(R@DIR).normalized()
+def tiempo(k):  # segundos del vídeo -> segundos del movimiento, con cámara lenta en el golpe
+    s=k/30; a=TC-0.12; b=TC+0.22
+    if s<a: return s
+    lenta=(b-a)/0.3
+    if s<a+lenta: return a+(s-a)*0.3
+    return min(dur, b+(s-a-lenta)*0.55)
+print("GOLPE", TC, "DUR", dur, "DIR", tuple(DIR))
+posar(TC)
 
 d=shirt.modifiers.new("holgura","DISPLACE"); d.strength=0.012/shirt.scale.x; d.mid_level=0.0
 # ---- campo de tierra ----
@@ -144,10 +172,21 @@ for i in range(9):
     o=obj(bpy.ops.mesh.primitive_cube_add,muro,size=1,location=(x,40,a/2)); o.scale=(5,4,a)
     o=obj(bpy.ops.mesh.primitive_cone_add,teja,vertices=4,radius1=3.7,depth=1.6,location=(x,40,a+0.8)); o.rotation_euler=(0,0,math.pi/4)
 obj(bpy.ops.mesh.primitive_cylinder_add,blanco,radius=BR if False else 0.11,depth=0.0001,location=(0,-50,0))
-def balon(p):
-    obj(bpy.ops.mesh.primitive_uv_sphere_add,pbr("cuero",(0.7,0.68,0.64),0.45,60,0.2),radius=0.11,location=p); bpy.ops.object.shade_smooth()
-pie=rig.matrix_world@[b for b in rig.pose.bones if b.name.endswith("RightToeBase")][0].head
-balon((pie.x-0.3,pie.y,pie.z+0.1))
+cuero=pbr("cuero",(0.7,0.68,0.64),0.45,60,0.2)
+nt=cuero.node_tree; b=nt.nodes["Principled BSDF"]
+tc=nt.nodes.new("ShaderNodeTexCoord"); vo=nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value=11
+nt.links.new(tc.outputs["Object"],vo.inputs["Vector"])
+rr=nt.nodes.new("ShaderNodeValToRGB"); rr.color_ramp.interpolation="CONSTANT"; e=rr.color_ramp.elements
+e[0].color=(0.02,0.02,0.025,1); e[1].position=0.34; e[1].color=(0.72,0.7,0.66,1)
+nt.links.new(vo.outputs["Distance"],rr.inputs["Fac"]); nt.links.new(rr.outputs["Color"],b.inputs["Base Color"])
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11,segments=48,ring_count=24); bola=bpy.context.object; pinta(bola,cuero); bpy.ops.object.shade_smooth()
+pie=punta()
+B0=Vector((pie.x,pie.y,0.11))+DIR*0.1
+def mover_balon(t):
+    dt=t-TC
+    if dt<=0: bola.location=B0; bola.rotation_euler=(0,0,0); return
+    bola.location=B0+(DIR+Vector((-0.11,0,0))).normalized()*min(11.0*dt, 13.0-B0.y)+Vector((0,0,max(0,3.4*dt-4.9*dt*dt)))
+    bola.rotation_euler=(dt*18, dt*7, 0)
 
 # ---- polvo volumétrico ----
 def humo(loc, esc, dens):
@@ -164,7 +203,17 @@ def humo(loc, esc, dens):
     mu=nt.nodes.new("ShaderNodeMath"); mu.operation="MULTIPLY"; nt.links.new(r.outputs[0],mu.inputs[0]); nt.links.new(ca.outputs[0],mu.inputs[1])
     nt.links.new(mu.outputs[0],v.inputs["Density"]); nt.links.new(v.outputs[0],nt.nodes["Material Output"].inputs["Volume"])
     pinta(o,m)
-humo((0.35,-0.1,0.2),(1.0,0.75,0.42),22.0)
+    return o, mu
+polvo, dens = humo((B0.x,B0.y,0.15),(0.3,0.3,0.15),22.0)
+rango = [n for n in polvo.data.materials[0].node_tree.nodes if n.type=="MAP_RANGE" and n.inputs["To Max"].default_value>1][0]
+def mover_polvo(t):
+    dt=t-TC
+    polvo.hide_render = dt<=0
+    if dt<=0: return
+    a=1-math.exp(-dt/0.35)
+    polvo.scale=(0.25+0.9*a, 0.22+0.65*a, 0.12+0.35*a)
+    polvo.location=Vector((B0.x,B0.y,0.1+0.25*a))-DIR*(0.25*a)
+    rango.inputs["To Max"].default_value=30.0*math.exp(-dt/0.8)
 
 # ---- luz de atardecer, cielo y cámara ----
 w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; nt=w.node_tree; bg=nt.nodes["Background"]
@@ -177,10 +226,11 @@ def sol(rot, col, fuerza, ang=0.02):
     o=bpy.data.objects.new("s",l); sc.collection.objects.link(o); o.rotation_euler=rot
 sol((math.radians(68),0,math.radians(48)),(1.0,0.72,0.45),4.2)
 sol((math.radians(72),0,math.radians(-140)),(1.0,0.5,0.25),5.0)
-cam=bpy.data.cameras.new("c"); cam.lens=56; co=bpy.data.objects.new("c",cam); sc.collection.objects.link(co); sc.camera=co
+cam=bpy.data.cameras.new("c"); cam.lens=46; co=bpy.data.objects.new("c",cam); sc.collection.objects.link(co); sc.camera=co
 cabeza=rig.matrix_world@[b for b in rig.pose.bones if b.name.endswith("Head")][0].head
-co.location=(3.0,-5.6,1.05)
-mira=Vector((-0.72,0.0,0.92))
+centro=Vector((rig.matrix_world@[b for b in rig.pose.bones if b.name.endswith("Hips")][0].head))
+co.location=(B0.x+2.7,B0.y-6.3,1.35)
+mira=Vector((B0.x-0.4,B0.y+1.3,0.8))
 co.rotation_euler=(mira-co.location).to_track_quat("-Z","Y").to_euler()
 cam.dof.use_dof=True; cam.dof.focus_distance=(cabeza-co.location).length; cam.dof.aperture_fstop=1.1
 sc.render.engine="CYCLES"
@@ -189,5 +239,14 @@ for d in pr.devices: d.use=True
 sc.cycles.device="GPU"; sc.cycles.samples=96; sc.cycles.use_denoising=True
 sc.render.resolution_x=1080; sc.render.resolution_y=1920
 sc.view_settings.view_transform="AgX"
-sc.render.filepath=OUT
-bpy.ops.render.render(write_still=True)
+sc.render.use_persistent_data=True
+if BORRADOR:
+    sc.render.resolution_percentage=25; sc.cycles.samples=12
+sc.render.image_settings.file_format="PNG"
+for k in (range(0,N,6) if BORRADOR else range(N)):
+    tt=tiempo(k)
+    posar(tt); mover_balon(tt); mover_polvo(tt)
+    sc.render.filepath=f"{OUT}/f{k:03d}.png"
+    if not BORRADOR and __import__("os").path.exists(sc.render.filepath): continue
+    bpy.ops.render.render(write_still=True)
+    print("HECHO", k, flush=True)
