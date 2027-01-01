@@ -48,6 +48,8 @@ El resultado de cada votación se registra con `scripts/registrar_voto.py` (ver 
 | `ruleta` | objeto o `null` | no | Ruleta animada determinista que se inserta tras el plano que decide (`despues_de_plano`). Ver «Ruleta» |
 | `planos` | lista | sí | Uno o más planos (ver abajo) |
 | `mejoras` | true/false | no | **En prueba**: sombras del sol proyectadas. Sin aprobar |
+| `desenfoque` | true/false | no | **En prueba**: fondo desenfocado en los planos sin balón. Sin aprobar |
+| `polvo` | true/false | no | **En prueba**: nube de tierra al chutar en `CampoPueblo`. Sin aprobar |
 | `personajes_nuevos` | true/false | no | **En prueba**: diseño nuevo del reparto. Con él, cada personaje de un plano admite `caras` (`[{en, expresion}]`, cambia la cara en ese segundo; hay además `aburrido`) y `habla` (`[[desde, hasta]]`, mueve la boca). Parpadean solos |
 | `decision` | objeto o `null` | no | Pantalla A/B final de 3-4 s con dos tarjetas apiladas y miniaturas 3D. Ver «Pantalla A/B y estado de la carrera». Excluyente con `cierre` |
 | `cierre` | objeto o `null` | no | Pantalla final de cierre de 2-3 s para episodios sin votación (texto grande y texto pequeño sobre el último plano desenfocado, locutados por el narrador). Excluyente con `decision`: un guion lleva uno de los dos. Ver «Pantalla de cierre» |

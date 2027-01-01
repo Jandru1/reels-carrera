@@ -35,7 +35,38 @@ const cesped = (tex: THREE.Texture, franjas: boolean) => {
   return t;
 };
 
-const Activo: React.FC<{ verde: boolean; suave?: boolean }> = ({ verde, suave }) => {
+// PRUEBA (sin aprobar): desenfoque del fondo. Lee la imagen ya terminada (con su contorno) y emborrona
+// solo lo que queda más lejos que el punto enfocado; lo enfocado sale idéntico.
+const desenfoque = () => {
+  const mat = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    uniforms: { t: { value: null }, d: { value: null }, px: { value: new THREE.Vector2() }, near: { value: 0.05 }, far: { value: 700 }, foco: { value: 5 } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: `varying vec2 vUv; uniform sampler2D t, d; uniform vec2 px; uniform float near, far, foco;
+      float radio(vec2 uv){ float z = texture2D(d, uv).x; float dist = near * far / (far - z * (far - near));
+        return smoothstep(foco * 1.25, foco * 2.6, dist); }
+      void main(){
+        float c = radio(vUv);
+        vec3 suma = texture2D(t, vUv).rgb; float peso = 1.0;
+        for (int i = 1; i < 48; i++) {
+          float r = sqrt(float(i) / 48.0) * 11.0 * c, a = float(i) * 2.39996;
+          vec2 uv = vUv + vec2(cos(a), sin(a)) * r * px;
+          float w = 0.02 + radio(uv); // lo enfocado no mancha el fondo
+          suma += texture2D(t, uv).rgb * w; peso += w;
+        }
+        gl_FragColor = vec4(suma / peso, 1.0);
+      }`,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  quad.frustumCulled = false;
+  const sc = new THREE.Scene();
+  sc.add(quad);
+  return { mat, sc };
+};
+
+const Activo: React.FC<{ verde: boolean; suave?: boolean; foco?: [number, number, number] }> = ({ verde, suave, foco }) => {
+  const df = useMemo(() => (foco ? desenfoque() : null), [!!foco]);
+  const copia = React.useRef<THREE.FramebufferTexture | null>(null);
   const r = useMemo(() => {
     const grad = degradado(suave);
     const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2) });
@@ -132,12 +163,28 @@ const Activo: React.FC<{ verde: boolean; suave?: boolean }> = ({ verde, suave })
     const auto = gl.autoClear;
     gl.autoClear = false;
     gl.render(r.sc, r.cam);
+    if (df && foco) {
+      if (!copia.current || copia.current.image.width !== s.x || copia.current.image.height !== s.y) {
+        copia.current?.dispose();
+        copia.current = new THREE.FramebufferTexture(s.x, s.y);
+      }
+      gl.copyFramebufferToTexture(copia.current);
+      const dir = cam.getWorldDirection(new THREE.Vector3());
+      const u = df.mat.uniforms;
+      u.t.value = copia.current;
+      u.d.value = r.rt.depthTexture;
+      u.px.value.set(1 / s.x, 1 / s.y).multiplyScalar(s.x / 1080);
+      u.near.value = cam.near;
+      u.far.value = cam.far;
+      u.foco.value = Math.max(1, new THREE.Vector3(...foco).sub(cam.position).dot(dir));
+      gl.render(df.sc, r.cam);
+    }
     gl.autoClear = auto;
   }, 1);
   return null;
 };
 
-export const EstiloComic: React.FC<{ suave?: boolean }> = ({ suave }) => {
-  const estilo = (getInputProps() as { estilo?: string }).estilo;
-  return estilo === "clasico" ? null : <Activo verde={estilo === "comic-cesped"} suave={suave} />;
+export const EstiloComic: React.FC<{ suave?: boolean; foco?: [number, number, number] }> = ({ suave, foco }) => {
+  const props = getInputProps() as { estilo?: string; guion?: { desenfoque?: boolean } };
+  return props.estilo === "clasico" ? null : <Activo verde={props.estilo === "comic-cesped"} suave={suave} foco={props.guion?.desenfoque ? foco : undefined} />;
 };

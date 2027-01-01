@@ -22,6 +22,7 @@ import { Vestuario } from "../escenarios/Vestuario";
 import { EstadioGrande } from "../escenarios/EstadioGrande";
 import { LuzPersonaje, PersonajeAnimado, PersonajeSentado, PiesPose, SOL_ESCENARIO } from "../escenarios/personajes";
 import { Mejoras, hayMejoras } from "./Mejoras";
+import { Nube } from "./Polvo";
 import { Expr, MunecoConfig } from "../variantes/muneco";
 import encuadresJson from "../../../assets/escenarios/encuadres.json";
 import tu from "../../../assets/reparto/tu.json";
@@ -601,13 +602,15 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     // en el plano de continuación el contacto fue el último fotograma del plano anterior: el vuelo sigue desde ahí
     const t = shot.continua_chute ? (frame + 1) / FPS : (frame - contactFrame) / FPS;
     if (!shot.continua_chute && frame <= contactFrame) return <Balon pos={K} rot={[0, 0, 0]} />;
+    const nube = hayPolvo() && shot.escenario?.nombre === "CampoPueblo" && !shot.continua_chute
+      ? <Nube pos={K} edad={frame - contactFrame} tam={2.1} /> : null;
     if (t < T) {
       const uu = t / T;
       const x = K[0] + (E[0] - K[0]) * uu;
       const z = K[2] + (E[2] - K[2]) * uu;
       const vy0 = (E[1] - 0.11 + 0.5 * 9.8 * T * T) / T;
       const y = Math.max(0.11, 0.11 + vy0 * t - 4.9 * t * t);
-      return <Balon pos={[x, y, z]} rot={[0, 0, -t * 16]} />;
+      return <>{nube}<Balon pos={[x, y, z]} rot={[0, 0, -t * 16]} /></>;
     }
     const t2 = t - T;
     if (!gol) {
@@ -622,6 +625,8 @@ const PelotaMotor: React.FC<{ shot: MotorPlano; enc: EncuadreDef; personajes: Re
     const y = Math.max(0.11, E[1] * Math.exp(-t2 / 0.26) + 0.05 * Math.abs(Math.sin(t2 * 13)) * Math.exp(-t2 / 0.3));
     return <Balon pos={[x, y, z]} rot={[0, 0, -T * 16 - t2 * 4]} />;
   };
+
+const hayPolvo = () => !!(getInputProps() as { guion?: { polvo?: boolean } }).guion?.polvo;
 
 const Escena3DBase: React.FC<{
   shot: MotorPlano; frames: number; frameOverride?: number; offset?: number;
@@ -718,7 +723,7 @@ const Escena3DBase: React.FC<{
       <PelotaMotor shot={shot} enc={enc} personajes={personajes} frame={fa} frames={frames} u={u} />
       {hayMejoras() && (escNom === "CampoPueblo" || escNom === "CampoClub") && <Mejoras foco={enc.objetivo} />}
       <Caras personajes={shot.personajes ?? []} frame={fa} fps={FPS} camara={enc.posicion} />
-      <EstiloComic suave={!!(getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos} />
+      <EstiloComic foco={shot.balon ? undefined : enc.objetivo} suave={!!(getInputProps() as { guion?: { personajes_nuevos?: boolean } }).guion?.personajes_nuevos} />
     </ThreeCanvas>
     </>
   );
