@@ -1,4 +1,7 @@
 {
+  "desenfoque": true,
+  "polvo": true,
+  "sombra_pies": true,
   "formato": "reel-carrera-guion/1",
   "titulo": "Título del episodio",
   "episodio": 0,
