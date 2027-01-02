@@ -9,7 +9,7 @@ Lo marcado como *propuesta* aún no está decidido.
 |---|---|---|---|---|---|---|
 | 0 | Quién eres y quién es tu hermano | Nada | — | Tu hermano, inalcanzable | — | Hecho |
 | 1 | Dos ojeadores te ofrecen equipo | Miraflor o Robledal | Club y color de camiseta | Tu padre pasa de ti | — | Hecho |
-| 2 | Te vas de casa y llegas al club | Extremo, delantero o mediapunta | Posición; titular o no | El otro delantero te la guarda | — | Aprobado (01-01-2027) |
+| 2 | Te vas de casa y llegas al club | Extremo, delantero o mediapunta | Posición; titular o no | El otro delantero te la guarda | — | Aprobado (01-01-2027; con efectos, 02-01-2027) |
 | 3 | Fiesta la noche antes del partido | Ir o descansar | Moral | Te llama tu hermano y no puede venir | Escena de fiesta | Sin escribir |
 | 4 | Penalti en el último minuto | Tirarlo o dejarlo | Moral y balance del año | El otro delantero quiere el penalti; tu hermano juega en la tele | Escena del penalti (campo y portero ya están) | Sin escribir |
 
