@@ -25,9 +25,9 @@ const mancha = () => {
   c.width = c.height = 128;
   const x = c.getContext("2d")!;
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(30,12,8,1)");
-  g.addColorStop(0.45, "rgba(30,12,8,0.65)");
-  g.addColorStop(1, "rgba(30,12,8,0)");
+  g.addColorStop(0, "rgba(0,0,0,1)");
+  g.addColorStop(0.45, "rgba(0,0,0,0.5)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
   x.fillStyle = g;
   x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
@@ -47,7 +47,7 @@ export const crearSombras = () => {
     d.visible = true;
     d.position.set(p.x, 0.014, p.z);
     d.scale.setScalar(radio * 2);
-    (d.material as THREE.MeshBasicMaterial).opacity = 0.7 * Math.max(0, 1 - alto / 0.6);
+    (d.material as THREE.MeshBasicMaterial).opacity = 0.38 * Math.max(0, 1 - alto / 0.6);
   };
   return (scene: THREE.Scene) => {
     if (grupo.parent !== scene) scene.add(grupo);
@@ -57,7 +57,7 @@ export const crearSombras = () => {
     scene.traverseVisible((o) => {
       if ((o as THREE.Bone).isBone && /(Left|Right)Foot$/.test(o.name)) {
         o.getWorldPosition(p);
-        if (p.y < 0.7) poner(i++, 0.27, Math.max(0, p.y - 0.12));
+        if (p.y < 0.7) poner(i++, 0.19, Math.max(0, p.y - 0.12));
         return;
       }
       const m = o as THREE.Mesh;
@@ -66,7 +66,7 @@ export const crearSombras = () => {
       const r = g.parameters.radius * m.getWorldScale(p).x;
       if (r < 0.09 || r > 0.16) return;
       m.getWorldPosition(p);
-      if (p.y < 0.8) poner(i++, r * 1.9, Math.max(0, p.y - r));
+      if (p.y < 0.8) poner(i++, r * 1.5, Math.max(0, p.y - r));
     });
   };
 };

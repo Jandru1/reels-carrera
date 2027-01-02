@@ -470,5 +470,8 @@
     "locucion": "[epic, powerful] ¡Tu carrera empieza en el episodio 1!"
   },
   "personajes_nuevos": true,
-  "mejoras": true
+  "mejoras": true,
+  "desenfoque": true,
+  "polvo": true,
+  "sombra_pies": true
 }
